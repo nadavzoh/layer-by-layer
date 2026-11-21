@@ -1,0 +1,58 @@
+import type {
+  Layout2DData,
+  ManifestData,
+  ParasiticsData,
+  PowerData,
+  SpiceSweepsData,
+  StagesData,
+  TimingData,
+  YosysLecData,
+} from '../types/chip';
+
+const jsonCache = new Map<string, Promise<unknown>>();
+
+function fetchJson<T>(url: string): Promise<T> {
+  const existing = jsonCache.get(url);
+  if (existing) return existing as Promise<T>;
+  const promise = fetch(url).then((res) => {
+    if (!res.ok) {
+      throw new Error(`Failed to load ${url} (HTTP ${res.status})`);
+    }
+    return res.json() as Promise<T>;
+  });
+  jsonCache.set(url, promise);
+  return promise;
+}
+
+export function loadManifest(): Promise<ManifestData> {
+  return fetchJson<ManifestData>('/data/manifest.json');
+}
+
+export function loadStages(specimenId: string): Promise<StagesData> {
+  return fetchJson<StagesData>(`/data/${specimenId}/stages.json`);
+}
+
+export function loadTiming(specimenId: string): Promise<TimingData> {
+  return fetchJson<TimingData>(`/data/${specimenId}/timing.json`);
+}
+
+export function loadLayout2D(specimenId: string): Promise<Layout2DData> {
+  return fetchJson<Layout2DData>(`/data/${specimenId}/layout2d.json`);
+}
+
+export function loadParasitics(specimenId: string): Promise<ParasiticsData> {
+  return fetchJson<ParasiticsData>(`/data/${specimenId}/parasitics.json`);
+}
+
+export function loadPower(specimenId: string): Promise<PowerData> {
+  return fetchJson<PowerData>(`/data/${specimenId}/power.json`);
+}
+
+export function loadSpiceSweeps(): Promise<SpiceSweepsData> {
+  return fetchJson<SpiceSweepsData>('/data/physics/spice_sweeps.json');
+}
+
+export function loadYosysLec(): Promise<YosysLecData> {
+  return fetchJson<YosysLecData>('/data/lec/yosys_proof.json');
+}
+

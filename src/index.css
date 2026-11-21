@@ -1,0 +1,157 @@
+@import "tailwindcss";
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/700.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+
+@theme {
+  --font-serif: "Source Serif 4", Georgia, Cambria, serif;
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F3F1EC;
+  --color-hairline: #E5E2DC;
+  --color-border-strong: #CFCBC2;
+  --color-ink: #17191C;
+  --color-ink-secondary: #525866;
+  --color-ink-muted: #757C8A;
+  --color-cobalt: #1D5BFF;
+  --color-cobalt-soft: #EDF2FF;
+
+  --color-status-pass: #15803D;
+  --color-status-pass-soft: #ECFDF3;
+  --color-status-warn: #B45309;
+  --color-status-warn-soft: #FFFBEB;
+  --color-status-fail: #DC2626;
+  --color-status-fail-soft: #FEF2F2;
+
+  --color-silicon-bg: #0B0F17;
+  --color-silicon-panel: #111827;
+  --color-silicon-grid: #1A2233;
+  --color-silicon-border: #263148;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: #D7E4FF;
+    color: #0F172A;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt);
+    outline-offset: 2px;
+  }
+
+  /* Custom subtle scrollbars themed to paper & obsidian */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-subtle);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #C8C3B8;
+    border-radius: 999px;
+    border: 2px solid var(--color-subtle);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #A59F93;
+  }
+
+  .silicon-scroll::-webkit-scrollbar-track {
+    background: #0F1521;
+  }
+  .silicon-scroll::-webkit-scrollbar-thumb {
+    background: #2C3954;
+    border: 2px solid #0F1521;
+  }
+}
+
+.prose-measure {
+  max-width: 66ch;
+}
+
+/* Custom hairline range sliders matching Cleanroom Monograph */
+input[type="range"].monograph-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #DFDCD4;
+  outline: none;
+}
+
+input[type="range"].monograph-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #1D5BFF;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+  cursor: pointer;
+}
+
+input[type="range"].silicon-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: #27334B;
+  outline: none;
+}
+
+input[type="range"].silicon-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #38BDF8;
+  border: 2px solid #0B0F17;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}

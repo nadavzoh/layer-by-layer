@@ -1,0 +1,26 @@
+# Node / Web
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+.playwright/
+playwright-report/
+test-results/
+screenshots/
+
+# Python virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Heavy offline EDA working outputs (regenerated via eda/scripts/)
+eda/work/
+*.odb
+*.gds
+*.gds.gz
+*.oas
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log
