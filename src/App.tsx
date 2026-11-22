@@ -12,6 +12,9 @@ import { HomePage } from './pages/HomePage';
 const FlowOverviewPage = lazy(() => import('./pages/FlowOverviewPage').then((m) => ({ default: m.FlowOverviewPage })));
 const ReferencePage = lazy(() => import('./pages/ReferencePage').then((m) => ({ default: m.ReferencePage })));
 const TimingChapterPage = lazy(() => import('./pages/TimingChapterPage').then((m) => ({ default: m.TimingChapterPage })));
+const TimingCornersPage = lazy(() => import('./pages/TimingCornersTopicPages').then((m) => ({ default: m.TimingCornersPage })));
+const TimingVariationPage = lazy(() => import('./pages/TimingCornersTopicPages').then((m) => ({ default: m.TimingVariationPage })));
+const TimingFilesPage = lazy(() => import('./pages/TimingFilesTopicPages').then((m) => ({ default: m.TimingFilesPage })));
 const ExtractionChapterPage = lazy(() => import('./pages/ExtractionChapterPage').then((m) => ({ default: m.ExtractionChapterPage })));
 const NoiseChapterPage = lazy(() => import('./pages/NoiseChapterPage').then((m) => ({ default: m.NoiseChapterPage })));
 const PowerChapterPage = lazy(() => import('./pages/PowerChapterPage').then((m) => ({ default: m.PowerChapterPage })));
@@ -280,16 +283,28 @@ export function App() {
                 onChapterCompleted={handleChapterCompleted}
               />
             ))}
-            {topicRoutes('timing', (pageSlug) => (
-              <TimingChapterPage
-                pageSlug={pageSlug}
-                manifest={manifest}
-                activeSpecimenId={activeSpecimenId}
-                onChangeSpecimen={setActiveSpecimenId}
-                completedChapters={completedChapters}
-                onChapterCompleted={handleChapterCompleted}
-              />
-            ))}
+            {topicRoutes('timing', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'corners':
+                  return <TimingCornersPage {...props} />;
+                case 'variation':
+                  return <TimingVariationPage {...props} />;
+                case 'files':
+                  return <TimingFilesPage {...props} />;
+                default:
+                  return (
+                    <TimingChapterPage
+                      pageSlug={pageSlug}
+                      manifest={manifest}
+                      activeSpecimenId={activeSpecimenId}
+                      onChangeSpecimen={setActiveSpecimenId}
+                      completedChapters={completedChapters}
+                      onChapterCompleted={handleChapterCompleted}
+                    />
+                  );
+              }
+            })}
             {topicRoutes('extraction', (pageSlug) => (
               <ExtractionChapterPage
                 pageSlug={pageSlug}

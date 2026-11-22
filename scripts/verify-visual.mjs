@@ -47,6 +47,9 @@ const ROUTES = [
   '/learn/timing/setup-hold',
   '/learn/timing/constraints',
   '/learn/timing/slack',
+  '/learn/timing/corners',
+  '/learn/timing/variation',
+  '/learn/timing/files',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -691,6 +694,64 @@ async function main() {
     await checkNoOverflow(page, '/learn/routing/files (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '99-routing-files-full.png'), fullPage: true });
     console.log('Captured 90 to 99 routing screenshots');
+
+    // 8i. Timing topic, corners and variation (3 pages: three corners, margins on one check, the scene files)
+    await page.goto(`${BASE_URL}/learn/timing/corners`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'slack -3.64 ns' }).count()) !== 1) {
+      errors.push('Corner lab: the slow step should show the worst setup slack of gcd at the slow corner');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '100-corners-slow.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(3).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'slack +0.35 ns' }).count()) !== 1) {
+      errors.push('Corner lab: the hold step should show the worst hold slack of gcd at the fast corner');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '101-corners-hold.png') });
+    await page.getByRole('radio', { name: 'riscv', exact: true }).click();
+    await page.waitForTimeout(150);
+    await checkNoOverflow(page, '/learn/timing/corners riscv (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '102-corners-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/timing/variation`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '103-variation-derate.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: '20 ps given back' }).count()) !== 1) {
+      errors.push('Margin lab: the last step should show the 20 ps given back for the shared clock path of gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '104-variation-shared.png') });
+    await page.getByRole('radio', { name: 'Setup, slow corner', exact: true }).click();
+    await page.getByRole('radio', { name: '10%', exact: true }).click();
+    await page.waitForTimeout(150);
+    await checkNoOverflow(page, '/learn/timing/variation setup (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '105-variation-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/timing/files`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.screenshot({ path: path.join(OUT_DIR, '106-scenes-script.png') });
+    await page.getByRole('tab', { name: 'The timing report', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: /clock reconvergence pessimism/ }).first().click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'The shared clock path, given back', exact: true }).count()) !== 1) {
+      errors.push('Timing file viewer did not explain the pessimism line of the report');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '107-scenes-report.png') });
+    await page.getByRole('tab', { name: 'A library header', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/timing/files A library header (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '108-scenes-liberty.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/timing/files (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '109-scenes-files-full.png'), fullPage: true });
+    console.log('Captured 100 to 109 corner and variation screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

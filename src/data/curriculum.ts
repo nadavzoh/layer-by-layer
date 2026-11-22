@@ -509,6 +509,35 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Corner (PVT)',
+    shortForm: 'PVT',
+    definition: 'One combination of process, voltage and temperature, with a cell library characterized for it. Setup is decided at the slow corners and hold at the fast ones, so a design is timed at several.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Mode & Scenario',
+    shortForm: 'MMMC',
+    definition: 'A mode is one way of operating the chip, with its own constraints file. A scenario, also called a view or a scene, is one mode with one cell corner and one wire corner. Timing has to pass in every scenario.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'On-Chip Variation & Derate',
+    shortForm: 'OCV',
+    definition: 'On-chip variation is the difference between copies of the same cell on one chip. A derate covers it by making delays on the early side of each check a little shorter and delays on the late side a little longer.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Common Path Pessimism Removal',
+    shortForm: 'CRPR',
+    definition: 'With derates, clock buffers that both the launch and the capture clock pass through are counted as early and late at once. The timer gives that difference back. Reports list it as clock reconvergence pessimism.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Clock Uncertainty',
+    definition: 'A fixed time taken off the slack of every check on a clock. It covers jitter, the variation in when a clock edge arrives, and whatever extra margin a team keeps in hand.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Slew (Transition Time)',
     definition: 'How long a voltage waveform takes to swing from logic low to logic high (or vice versa), typically measured between 20% and 80% of VDD. Slower input slew increases the next gate\'s propagation delay.',
     category: 'Chip & Signoff Basics',

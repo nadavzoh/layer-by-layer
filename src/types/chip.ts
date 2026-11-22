@@ -1271,3 +1271,114 @@ export interface RoutingDesignData {
   designs: RoutingDesign[];
   files: Record<'grtLog' | 'guide' | 'drtLog' | 'def', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Timing topic, corners and variation (public/data/corners/design.json)       */
+/* -------------------------------------------------------------------------- */
+
+export type CornerId = 'ss' | 'tt' | 'ff';
+export type TimingCheckId = 'setup' | 'hold';
+
+/** One Liberty library of the SKY130 high-density cells, with the conditions written in its header */
+export interface CornerLibrary {
+  id: CornerId;
+  label: string;
+  /** As in the file name, for example ss_100C_1v60 */
+  name: string;
+  /** Name of the scene the timer was given for this library */
+  scene: string;
+  library: string;
+  voltage: number;
+  temperatureC: number;
+  cells: number;
+}
+
+/** One table lookup made at the same input edge and load in all three libraries */
+export interface CornerSample {
+  id: 'inv' | 'nand' | 'clkbuf' | 'clk2q' | 'setup' | 'hold';
+  cell: string;
+  kind: string;
+  from: string;
+  to: string;
+  ns: Record<CornerId, number>;
+}
+
+/** One line of a path in the timer's report */
+export interface TimingReportLine {
+  delay: number;
+  time: number;
+  /** A pin, a port, or the report's own words for the line */
+  what: string;
+  /** Library cell, when the line is a pin of a cell */
+  cell?: string;
+  port?: 'in' | 'out';
+}
+
+export interface TimingReportPath {
+  start: string;
+  end: string;
+  group: string;
+  scene: string;
+  /** From the clock edge to the data arriving at the endpoint */
+  launch: TimingReportLine[];
+  /** From the clock edge to the time the data is required */
+  capture: TimingReportLine[];
+  arrival: number;
+  required: number;
+  slack: number;
+}
+
+export interface SceneCheck {
+  worst: number;
+  /** Sum of the negative slacks of all endpoints */
+  total: number;
+  failing: number;
+  endpoints: number;
+  path: TimingReportPath;
+}
+
+export interface VariationReading {
+  /** Slack of the followed path */
+  slack: number;
+  required: number;
+  /** Worst slack of the whole design for this check and scene */
+  worst: number;
+  failing: number;
+}
+
+export interface VariationStep {
+  /** Derate in percent: early delays are multiplied by 1 - pct/100, late delays by 1 + pct/100 */
+  pct: number;
+  /** With the pessimism on the shared clock path removed, as the timer does by default */
+  removed: VariationReading;
+  /** With it left in */
+  kept: VariationReading;
+  /** The path as reported with the pessimism removed */
+  path: TimingReportPath;
+}
+
+export interface CornersDesign {
+  id: string;
+  designName: string;
+  clock: string;
+  periodNs: number;
+  scenes: Record<CornerId, Record<TimingCheckId, SceneCheck>>;
+  variation: Record<TimingCheckId, { corner: CornerId; start: string; end: string; steps: VariationStep[] }>;
+}
+
+export interface CornersDesignData {
+  source: { tool: string; image: string; pdk: string; mode: string; derates: number[]; sampleEdgeNs: number; sampleLoadPf: number };
+  corners: CornerLibrary[];
+  samples: CornerSample[];
+  designs: CornersDesign[];
+  /** The example margins of eda/scripts/sta_margins.tcl, and the slack of the two paths the report shows with them */
+  margins: {
+    early: number;
+    late: number;
+    setupUncertaintyNs: number;
+    holdUncertaintyNs: number;
+    setupSlowSlackNs: number;
+    holdFastSlackNs: number;
+  };
+  files: Record<'scenes' | 'margins' | 'liberty' | 'report', RtlExcerpt>;
+}
