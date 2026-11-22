@@ -32,6 +32,9 @@ const RtlConstraintsPage = lazy(() => import('./pages/RtlFilesTopicPages').then(
 const SynthesisStagesPage = lazy(() => import('./pages/SynthesisTopicPages').then((m) => ({ default: m.SynthesisStagesPage })));
 const SynthesisMappingPage = lazy(() => import('./pages/SynthesisTopicPages').then((m) => ({ default: m.SynthesisMappingPage })));
 const SynthesisNetlistPage = lazy(() => import('./pages/SynthesisFilesTopicPages').then((m) => ({ default: m.SynthesisNetlistPage })));
+const FloorplanPlanPage = lazy(() => import('./pages/FloorplanTopicPages').then((m) => ({ default: m.FloorplanPlanPage })));
+const FloorplanGridPage = lazy(() => import('./pages/FloorplanTopicPages').then((m) => ({ default: m.FloorplanGridPage })));
+const FloorplanDefPage = lazy(() => import('./pages/FloorplanFilesTopicPages').then((m) => ({ default: m.FloorplanDefPage })));
 const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
 const TransistorBuildPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorBuildPage })));
 const TransistorOperatePage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorOperatePage })));
@@ -210,6 +213,18 @@ export function App() {
                   return <SynthesisMappingPage {...props} />;
                 default:
                   return <SynthesisNetlistPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('floorplan', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'die-rows-pins':
+                  return <FloorplanPlanPage {...props} />;
+                case 'power-grid':
+                  return <FloorplanGridPage {...props} />;
+                default:
+                  return <FloorplanDefPage {...props} />;
               }
             })}
 

@@ -400,6 +400,32 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Floorplan',
+    definition: 'The outline of a block and everything fixed inside it before placement: the core area, the rows, the pins, any macros, and the power grid. The rest of implementation works within it.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Utilization',
+    definition: 'The area of the cells divided by the area of the core that holds them. It is set at the floorplan and rises through the flow as cells are enlarged and buffers added, so a figure always belongs to a particular step.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Row & Site',
+    definition: 'A site is the smallest slot a standard cell can occupy, and a row is a line of sites one cell high. Every legal cell position is a whole number of sites along a row. Alternate rows are flipped so that neighbours share a power or ground rail.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Tap Cell',
+    definition: 'A cell with no logic that connects the wells under the transistors to power and ground. Tap cells are placed at regular intervals before any logic cell, and stay fixed.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Power Grid (PDN)',
+    shortForm: 'P-D-N',
+    definition: 'The metal that carries power and ground to every cell: thin rails along the rows, fed by wide straps on the upper layers and joined by vias wherever two shapes of the same net cross.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Setup Time & Setup Slack',
     definition: 'Setup time is the minimum window before a capturing clock edge during which a flip-flop\'s data input (D) must stay stable. Setup slack equals Required Arrival Time minus Actual Arrival Time; positive means pass, negative means the signal arrived too late.',
     category: 'Chip & Signoff Basics',

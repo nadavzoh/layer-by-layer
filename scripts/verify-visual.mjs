@@ -29,6 +29,9 @@ const ROUTES = [
   '/learn/synthesis/stages',
   '/learn/synthesis/mapping',
   '/learn/synthesis/netlist',
+  '/learn/floorplan/die-rows-pins',
+  '/learn/floorplan/power-grid',
+  '/learn/floorplan/def',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -456,6 +459,59 @@ async function main() {
     await checkNoOverflow(page, '/learn/synthesis/netlist (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '60-synthesis-netlist-full.png'), fullPage: true });
     console.log('Captured 54 to 60 logic synthesis screenshots');
+
+    // 8e. Floorplan & Power Grid topic (3 pages, both labs drawn from the floorplan DEF files of the flow)
+    await page.goto(`${BASE_URL}/learn/floorplan/die-rows-pins`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.getByText('39.3%', { exact: true }).count()) !== 1) {
+      errors.push('Floorplan lab: the first step should show the 39.3 percent the floorplan log reports for gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '61-floorplan-die.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(3).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Pins on the edge of the die' }).count()) !== 1) {
+      errors.push('Floorplan lab: the fourth step should place the pins');
+    }
+    if ((await page.locator('svg[role="img"] title').count()) !== 54) {
+      errors.push('Floorplan lab: gcd should show its 54 signal pins');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '62-floorplan-pins.png') });
+    await page.getByRole('radio', { name: 'riscv', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/floorplan/die-rows-pins (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '63-floorplan-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/floorplan/power-grid`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(3).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Vias join the layers, net by net' }).count()) !== 1) {
+      errors.push('Power grid lab: the last step should add the connections');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '64-floorplan-grid.png') });
+    await page.getByRole('radio', { name: 'VDD only', exact: true }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '65-floorplan-grid-vdd.png') });
+    await checkNoOverflow(page, '/learn/floorplan/power-grid (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '66-floorplan-grid-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/floorplan/def`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('button', { name: /FOLLOWPIN/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'A rail', exact: true }).count()) !== 1) {
+      errors.push('DEF file viewer did not explain the selected rail');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '67-floorplan-def.png') });
+    await page.getByRole('tab', { name: 'The log', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/floorplan/def The log (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '68-floorplan-log.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/floorplan/def (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '69-floorplan-def-full.png'), fullPage: true });
+    console.log('Captured 61 to 69 floorplan and power grid screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

@@ -6,6 +6,7 @@ import type {
   MosfetSweepsData,
   ParasiticsData,
   PowerData,
+  FloorplanDesignData,
   RtlDesignData,
   SynthesisDesignData,
   SpiceSweepsData,
@@ -71,6 +72,10 @@ export function loadCellLibrary(): Promise<CellLibraryData> {
 
 export function loadRtlDesign(): Promise<RtlDesignData> {
   return fetchJson<RtlDesignData>('/data/rtl/design.json');
+}
+
+export function loadFloorplanDesign(): Promise<FloorplanDesignData> {
+  return fetchJson<FloorplanDesignData>('/data/floorplan/design.json');
 }
 
 export function loadSynthesisDesign(): Promise<SynthesisDesignData> {

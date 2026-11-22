@@ -863,3 +863,72 @@ export interface SynthesisDesignData {
   designs: SynthesisDesignSummary[];
   files: Record<'netlist' | 'stat' | 'final' | 'swapLog', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Floorplan & Power Grid topic (public/data/floorplan/design.json)            */
+/* -------------------------------------------------------------------------- */
+
+export interface FloorplanStripe {
+  net: 'VDD' | 'VSS';
+  layer: string;
+  widthUm: number;
+  /** True for the rails that run along the cell rows */
+  followPin: boolean;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
+
+export interface FloorplanPin {
+  name: string;
+  direction: 'input' | 'output' | 'inout';
+  layer: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface FloorplanDesign {
+  id: string;
+  name: string;
+  designName: string;
+  /** What the design's config.mk asks for: a utilization, or explicit boxes */
+  request:
+    | { mode: 'utilization'; utilizationPct: number }
+    | { mode: 'explicit'; dieArea: number[]; coreArea: number[] };
+  /** [x0, y0, x1, y1] in micrometres, y upward as in DEF */
+  die: number[];
+  core: number[];
+  rowCount: number;
+  sitesPerRow: number;
+  rowHeightUm: number;
+  /** Lower-left corner of each tap cell */
+  taps: [number, number][];
+  tracks: { layer: string; axis: 'X' | 'Y'; startUm: number; count: number; stepUm: number }[];
+  stripes: FloorplanStripe[];
+  /** Points where the grid changes layer, with the lowest and highest layer joined there */
+  vias: { net: 'VDD' | 'VSS'; x: number; y: number; from: string; to: string }[];
+  unplacedCells: number;
+  netCount: number;
+  /** Signal pins, from the placement DEF: this flow places pins at the start of placement */
+  pins: FloorplanPin[];
+  coreAreaUm2: number;
+  instanceAreaUm2: number;
+  instances: number;
+  effectiveUtilization: number;
+  tapCount: number;
+  /** The "Design area ... utilization" line at the end of each later step */
+  steps: { id: string; label: string; areaUm2: number; utilizationPct: number }[];
+  power: { layer: string; stripes: number; sharePct: number }[];
+}
+
+export interface FloorplanDesignData {
+  site: { name: string; widthUm: number; heightUm: number };
+  layers: { name: string; direction: 'horizontal' | 'vertical'; pitchUm: number; widthUm: number; thicknessUm: number; ohmPerSquare: number }[];
+  recipe: { layer: string; widthUm: number; pitchUm: number; offsetUm: number; followPins: boolean }[];
+  tapDistanceUm: number;
+  designs: FloorplanDesign[];
+  files: Record<'config' | 'configExplicit' | 'log' | 'def' | 'placedPins' | 'pdn', RtlExcerpt>;
+}

@@ -279,7 +279,29 @@ const PART_SEEDS: PartSeed[] = [
         title: 'Floorplan & Power Grid',
         shortTitle: 'Floorplan & Grid',
         question: 'How large is the die, where do the pins sit, and how does power reach every cell?',
-        plannedPages: ['Die, rows, and pins', 'The power grid', 'The files: LEF and DEF'],
+        pages: [
+          [
+            'die-rows-pins',
+            'Die, Rows, and Pins',
+            'Die, rows, and pins',
+            'Build the floorplan of a real block in the order the flow does, and see how full it ends up.',
+            6,
+          ],
+          [
+            'power-grid',
+            'The Power Grid',
+            'The power grid',
+            'Add the rails and straps that bring power to every cell, and count what they cost.',
+            5,
+          ],
+          [
+            'def',
+            'Reading a DEF',
+            'The files: the floorplan as a DEF',
+            'Read the settings, the log, and the DEF file that together are the floorplan of a block.',
+            6,
+          ],
+        ],
       },
       {
         id: 'placement',
