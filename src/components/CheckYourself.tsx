@@ -83,7 +83,7 @@ export function CheckYourself({
         <div>
           <h2 className="font-ds-display text-[22px] font-extrabold text-ds-ink">{title}</h2>
           <p className="mt-1 text-sm text-ds-muted">
-            Test your mental model before moving to the next topic. Progress is saved locally in your browser.
+            Test your mental model before moving on. Progress is saved locally in your browser.
           </p>
         </div>
         <div className="flex items-center gap-3">

@@ -1,32 +1,42 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import type { CoursePage, CourseTopic } from '../data/course';
+import {
+  pageNeighbors,
+  rememberLastPage,
+  topicPageCheckId,
+  type CoursePage,
+  type CourseTopic,
+} from '../data/course';
+
+export { topicPageCheckId };
 
 interface TopicShellProps {
   topic: CourseTopic;
   page: CoursePage;
   /** Lead paragraph under the page title */
-  lead: ReactNode;
+  lead?: ReactNode;
   completedChapters: Set<string>;
-  /** Where the last page of a topic hands off to */
-  nextTopic?: { label: string; path: string };
   children: ReactNode;
 }
 
-/** Storage and completion id for a topic page's self-check. */
-export function topicPageCheckId(topicId: string, slug: string): string {
-  return `${topicId}-${slug}`;
-}
-
 /**
- * Shell for a short page inside a multi-page topic: a numbered page rail,
- * the page title, and previous / next links at the foot.
+ * Shell shared by every course page: a page rail for the topic, the page
+ * title, and previous / next links that continue across topic boundaries.
  */
-export function TopicShell({ topic, page, lead, completedChapters, nextTopic, children }: TopicShellProps) {
-  const idx = topic.pages.findIndex((p) => p.slug === page.slug);
-  const prev = idx > 0 ? topic.pages[idx - 1] : undefined;
-  const next = idx < topic.pages.length - 1 ? topic.pages[idx + 1] : undefined;
+export function TopicShell({ topic, page, lead, completedChapters, children }: TopicShellProps) {
+  const { prev, next, skipped } = pageNeighbors(page.path);
+
+  useEffect(() => {
+    rememberLastPage(page.path);
+  }, [page.path]);
+
+  const prevLabel = prev
+    ? prev.topic.id === topic.id
+      ? prev.page.label
+      : `${prev.topic.shortTitle}: ${prev.page.label}`
+    : 'Course Map';
+  const nextCrossesTopic = next ? next.topic.id !== topic.id : false;
 
   return (
     <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-8">
@@ -38,7 +48,7 @@ export function TopicShell({ topic, page, lead, completedChapters, nextTopic, ch
 
         <ol className="flex min-w-0 flex-1 flex-wrap items-stretch gap-1.5 rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-1.5">
           <li className="flex items-center px-2.5 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
-            Topic {topic.number} / {topic.title}
+            {topic.partTitle} / {topic.number} {topic.shortTitle}
           </li>
           {topic.pages.map((p, i) => {
             const active = p.slug === page.slug;
@@ -68,34 +78,38 @@ export function TopicShell({ topic, page, lead, completedChapters, nextTopic, ch
         <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
           {page.title}
         </h1>
-        <div className="prose-measure mt-4 text-[17px] leading-[1.65] text-ds-ink-body">{lead}</div>
+        {lead && <div className="prose-measure mt-4 text-[17px] leading-[1.65] text-ds-ink-body">{lead}</div>}
       </header>
 
       {children}
 
-      <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t-[1.5px] border-ds-line pt-8">
-        {prev ? (
-          <Link to={prev.path} className="ds-btn ds-btn-compact no-underline">
+      <footer className="mt-14 border-t-[1.5px] border-ds-line pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link to={prev ? prev.page.path : '/'} className="ds-btn ds-btn-compact no-underline">
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>{prev.label}</span>
+            <span>{prevLabel}</span>
           </Link>
-        ) : (
-          <Link to="/" className="ds-btn ds-btn-compact no-underline">
-            <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-            <span>Course Map</span>
-          </Link>
+          {next ? (
+            <Link to={next.page.path} className="ds-btn ds-btn-primary no-underline">
+              <span>
+                {nextCrossesTopic
+                  ? `Next topic: ${next.topic.shortTitle}`
+                  : `Next: ${next.page.label}`}
+              </span>
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
+            </Link>
+          ) : (
+            <Link to="/" className="ds-btn ds-btn-primary no-underline">
+              <span>Back to the Course Map</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
+            </Link>
+          )}
+        </div>
+        {skipped.length > 0 && (
+          <p className="mt-3 text-right text-[13.5px] text-ds-muted">
+            Not written yet, so skipped for now: {skipped.map((t) => t.title).join(', ')}.
+          </p>
         )}
-        {next ? (
-          <Link to={next.path} className="ds-btn ds-btn-primary no-underline">
-            <span>Next: {next.label}</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-        ) : nextTopic ? (
-          <Link to={nextTopic.path} className="ds-btn ds-btn-primary no-underline">
-            <span>{nextTopic.label}</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-        ) : null}
       </footer>
     </article>
   );

@@ -8,11 +8,16 @@ web
 
 ## Users
 
-Software engineers learning digital chip design, semiconductor device physics, and physical signoff verification from first principles, one focused topic at a time, at a desktop workstation.
+Engineers from outside chip design who work near chip teams or want to: software, CAD and tooling, systems, and test engineers. They read at a desktop workstation, one focused topic at a time, and come back to look things up rather than reading front to back once.
+
+- Assumed knowledge: basic electricity (voltage, current, resistance, capacitance) and Boolean logic. Nothing else: no Verilog, no EDA tools, only a faint memory of how a processor pipeline works.
+- What they want to be able to do: follow chip designers' conversations and reports, and build better tools for them because they understand what the designers are doing.
+- Where their friction is: the vocabulary, what is inside the files and reports designers mention, and how the flow stages depend on each other.
+- Tie-breaker for emphasis: when depth has to be rationed, Implementation (place and route) and Signoff get the most, because those are the teams this reader most often serves.
 
 ## Product Purpose
 
-Layer by Layer is an interactive visual field guide that demystifies how digital software becomes fabricated silicon and passes tape-out signoff. Success means a software engineer who has never run EDA tools can manipulate real physics and real silicon geometry to build deep, durable mental models rather than memorizing textbook formulas.
+Layer by Layer is an interactive visual field guide that demystifies how digital software becomes fabricated silicon and passes tape-out signoff. Success means an engineer who has never run EDA tools can manipulate real physics and real silicon geometry to build deep, durable mental models rather than memorizing textbook formulas, and can then read a real netlist, constraint file, or timing report and know what it is for.
 
 ## Positioning
 
@@ -30,6 +35,10 @@ Vite + React + TypeScript + Three.js + Tailwind CSS static web application serve
 - Never use the em dash character anywhere in copy, docs, UI labels, or comments (use plain hyphens, colons, commas, or parentheses).
 - All dependencies installed strictly inside the project repository (never globally).
 - Domain vocabulary governed by `CONTEXT.md`.
+- Level: high-level but professional and technical, for engineers rather than students. Intuition and real numbers first; a formula appears only where engineers use it day to day, without derivations.
+- Labs stay on the open 130 nm SKY130 process. Content about modern processes and very large chips is built from public material only and labelled as such; nothing employer-specific or confidential appears anywhere.
+- Desktop first. Phone layouts are out of scope until the course is published.
+- Before any public release: review by a practicing chip designer, and every claim marked unverified is checked or removed.
 
 ## Brand Commitments
 
@@ -50,3 +59,13 @@ Vite + React + TypeScript + Three.js + Tailwind CSS static web application serve
 2. Honest provenance always: distinguish real silicon flow outputs, SPICE physics, and educational models clearly.
 3. One concept per focus: earn attention through spatial clarity and calm pacing, never visual clutter.
 4. Real-world grounding: every equation connects to physical dimensions, voltages, and real foundry geometry.
+5. One page, one question, one lab: pages stay short, and every page of every topic shares the same shell.
+6. Teach the working day, not the textbook: every topic carries three fixed elements.
+   - The files: the real file the stage produces, explained field by field.
+   - What depends on this: what must rerun downstream when the stage changes.
+   - Words you will hear: the working vocabulary, each term tied to something the reader just manipulated.
+7. Computer architecture appears only as far as implementation needs it: registers, the logic between them, the clock, and a design as a hierarchy of blocks.
+
+## Course Outline
+
+The outline lives in `src/data/course.ts` (parts, topics, written pages, planned pages) and is the single source for the home page index and the Topics menu. Build order for unwritten topics is bottom up: Gates & Standard Cells, Specification & RTL, Logic Synthesis, then Implementation, the Signoff additions, Scale & the Leading Edge, and Manufacturing.

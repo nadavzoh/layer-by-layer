@@ -9,6 +9,36 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 const PORT = 4173;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
+/** Every route in the app; the narrow-viewport sweep visits each one. */
+const ROUTES = [
+  '/',
+  '/learn/flow/overview',
+  '/learn/transistors/switch',
+  '/learn/transistors/build',
+  '/learn/transistors/operate',
+  '/learn/transistors/cmos-pair',
+  '/learn/equivalence/miter',
+  '/learn/equivalence/proof',
+  '/learn/timing/paths',
+  '/learn/timing/setup-hold',
+  '/learn/timing/constraints',
+  '/learn/timing/slack',
+  '/learn/extraction/rc-network',
+  '/learn/extraction/wire-delay',
+  '/learn/noise/crosstalk',
+  '/learn/noise/coupling',
+  '/learn/power/ir-drop',
+  '/learn/power/breakdown',
+  '/learn/reliability/electromigration',
+  '/learn/reliability/aging',
+  '/learn/physical-verification/drc',
+  '/learn/physical-verification/lvs',
+  '/learn/physical-verification/antenna',
+  '/explorer',
+  '/reference',
+  '/licenses',
+];
+
 function startPreviewServer() {
   const proc = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -67,20 +97,32 @@ async function main() {
       if (res.status() >= 400) errors.push(`HTTP ${res.status()}: ${res.url()}`);
     });
 
-    // 1. Course Map home (course arc + lifecycle flow)
+    // 1. Home: hero, start link, and the course index (no lab content)
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(300);
     await checkNoOverflow(page, '/ (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '01-lifecycle-map-desktop.png'), fullPage: true });
-    console.log('Captured 01-lifecycle-map-desktop.png');
+    if ((await page.getByRole('link', { name: /^Start: / }).count()) !== 1) {
+      errors.push('Home should offer a Start link before any course page has been opened');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '01-home-desktop.png'), fullPage: true });
+    console.log('Captured 01-home-desktop.png');
 
-    // 2. Timing Chapter + EXPLICIT WHEEL-ZOOM SCROLL-LOCK REGRESSION TEST
-    await page.goto(`${BASE_URL}/chapter/timing`, { waitUntil: 'networkidle' });
+    // 1b. Orientation page: the lifecycle flow lab moved off the home page
+    await page.goto(`${BASE_URL}/learn/flow/overview`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1');
+    await page.getByRole('button', { name: /Extraction/ }).first().click();
+    await page.waitForTimeout(350);
+    await checkNoOverflow(page, '/learn/flow/overview (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '04-flow-overview.png'), fullPage: true });
+    console.log('Captured 04-flow-overview.png');
+
+    // 2. Timing paths page + EXPLICIT WHEEL-ZOOM SCROLL-LOCK REGRESSION TEST
+    await page.goto(`${BASE_URL}/learn/timing/paths`, { waitUntil: 'networkidle' });
     await page.waitForSelector('canvas[aria-label*="Interactive 2D SKY130 layout"]');
     await page.waitForTimeout(400);
-    await checkNoOverflow(page, '/chapter/timing (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '02-timing-chapter-top.png') });
+    await checkNoOverflow(page, '/learn/timing/paths (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '02-timing-paths-full.png'), fullPage: true });
 
     const canvasLoc = page.locator('canvas[aria-label*="Interactive 2D SKY130 layout"]').first();
     await canvasLoc.scrollIntoViewIfNeeded();
@@ -103,126 +145,85 @@ async function main() {
       console.log(`PASS: Wheel zoom on Timing 2D canvas locked page scroll (scrollY stayed ${scrollBefore}).`);
     }
 
-    // 3. Extraction Chapter (SPEF RC Graph + ngspice RC Wire Lab)
-    await page.goto(`${BASE_URL}/chapter/extraction`, { waitUntil: 'networkidle' });
+    // 2c. Page-to-page navigation inside a topic: next link, scroll reset, and the self-check
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.getByRole('link', { name: 'Next: Setup vs Hold' }).click();
+    await page.waitForURL('**/learn/timing/setup-hold');
+    await page.waitForTimeout(350);
+    const scrollAfterNav = await page.evaluate(() => window.scrollY);
+    if (scrollAfterNav > 1) errors.push(`New page did not open at the top (scrollY=${scrollAfterNav})`);
+    if ((await page.getByRole('heading', { name: 'Check yourself' }).count()) !== 1) {
+      errors.push('Setup vs Hold page should carry the timing self-check');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '02c-timing-setup-hold-full.png'), fullPage: true });
+    await page.goto(`${BASE_URL}/learn/timing/constraints`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT_DIR, '02d-timing-constraints-full.png'), fullPage: true });
+    console.log('Captured 02 timing page screenshots');
+
+    // 3. Extraction (SPEF RC graph page, then the ngspice RC wire page)
+    await page.goto(`${BASE_URL}/learn/extraction/rc-network`, { waitUntil: 'networkidle' });
     await page.waitForSelector('svg[aria-label*="SPEF RC parasitic"]');
     await page.waitForTimeout(450);
-    await checkNoOverflow(page, '/chapter/extraction (1440px)', errors);
-    // Scroll to Lab 1 (Synced Layout + SPEF RC Graph)
-    await page.evaluate(() => {
-      const el = document.querySelector('svg[aria-label*="SPEF RC parasitic"]');
-      if (el) window.scrollTo(0, Math.max(0, el.getBoundingClientRect().top + window.scrollY - 210));
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '11-extraction-spef-lab.png') });
-    // Scroll to Lab 2 (ngspice RC Wire) and select li1 200um for dramatic quadratic RC curve
+    await checkNoOverflow(page, '/learn/extraction/rc-network (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '11-extraction-spef-lab.png'), fullPage: true });
+    await page.goto(`${BASE_URL}/learn/extraction/wire-delay`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /li1/i }).click();
     await page.waitForTimeout(250);
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Quadratic RC Delay')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '12-extraction-ngspice-rc.png') });
+    await checkNoOverflow(page, '/learn/extraction/wire-delay (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '12-extraction-ngspice-rc.png'), fullPage: true });
     console.log('Captured 11-extraction-spef-lab.png & 12-extraction-ngspice-rc.png');
 
-    // 4. Noise Chapter (ngspice Aggressor-Victim Crosstalk + Coupling Table)
-    await page.goto(`${BASE_URL}/chapter/noise`, { waitUntil: 'networkidle' });
+    // 4. Noise (ngspice aggressor-victim crosstalk with a 75% coupling glitch)
+    await page.goto(`${BASE_URL}/learn/noise/crosstalk`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(400);
-    await checkNoOverflow(page, '/chapter/noise (1440px)', errors);
-    // Trigger dramatic 75% coupling glitch VIOLATED on Weak driver!
     await page.getByRole('button', { name: '75%' }).click();
     await page.waitForTimeout(250);
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Glitches & Delta-Delay')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '13-noise-crosstalk-lab.png') });
+    await checkNoOverflow(page, '/learn/noise/crosstalk (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '13-noise-crosstalk-lab.png'), fullPage: true });
     console.log('Captured 13-noise-crosstalk-lab.png');
 
-    // 5. Power & IR-Drop Chapter (PDNSim Heat Map on Core Block + Power Scaling)
-    await page.goto(`${BASE_URL}/chapter/power`, { waitUntil: 'networkidle' });
+    // 5. Power (PDNSim heat map on the Reference Block)
+    await page.goto(`${BASE_URL}/learn/power/ir-drop`, { waitUntil: 'networkidle' });
     await page.waitForSelector('svg[aria-label*="PDNSim IR drop"]');
     await page.getByRole('tab', { name: /Reference Block/i }).click();
     await page.waitForTimeout(450);
-    await checkNoOverflow(page, '/chapter/power (1440px)', errors);
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('IR Drop')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '14-power-irdrop-heatmap.png') });
+    await checkNoOverflow(page, '/learn/power/ir-drop (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '14-power-irdrop-heatmap.png'), fullPage: true });
     console.log('Captured 14-power-irdrop-heatmap.png');
 
-    // 6. Reliability Chapter (EM Black's Equation + 10-Year Aging Guardband)
-    await page.goto(`${BASE_URL}/chapter/reliability`, { waitUntil: 'networkidle' });
+    // 6. Reliability (Black's equation electromigration lab)
+    await page.goto(`${BASE_URL}/learn/reliability/electromigration`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(400);
-    await checkNoOverflow(page, '/chapter/reliability (1440px)', errors);
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Electromigration')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '15-reliability-em-lab.png') });
+    await checkNoOverflow(page, '/learn/reliability/electromigration (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '15-reliability-em-lab.png'), fullPage: true });
     console.log('Captured 15-reliability-em-lab.png');
 
-    // 7. Physical Verification Chapter (SKY130 DRC Grid + LVS Matcher + Antenna)
-    await page.goto(`${BASE_URL}/chapter/physical`, { waitUntil: 'networkidle' });
+    // 7. Physical Verification (DRC grid page, then LVS with an injected short)
+    await page.goto(`${BASE_URL}/learn/physical-verification/drc`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(350);
-    await checkNoOverflow(page, '/chapter/physical (1440px)', errors);
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Design Rule Check')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '16-physical-drc-lab.png') });
-    // Also capture LVS with injected Short fault
+    await checkNoOverflow(page, '/learn/physical-verification/drc (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '16-physical-drc-lab.png'), fullPage: true });
+    await page.goto(`${BASE_URL}/learn/physical-verification/lvs`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Stray Metal1 Bridge/i }).click();
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Layout Versus Schematic')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
     await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '17-physical-lvs-lab.png') });
+    await checkNoOverflow(page, '/learn/physical-verification/lvs (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '17-physical-lvs-lab.png'), fullPage: true });
     console.log('Captured 16-physical-drc-lab.png & 17-physical-lvs-lab.png');
 
-    // 8. LEC Chapter (Miter Circuit + Real Yosys Formal Proof)
-    await page.goto(`${BASE_URL}/chapter/lec`, { waitUntil: 'networkidle' });
+    // 8. Equivalence (miter circuit page, then the real Yosys proof page)
+    await page.goto(`${BASE_URL}/learn/equivalence/miter`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(400);
-    await checkNoOverflow(page, '/chapter/lec (1440px)', errors);
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Miter XOR Circuit')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '18-lec-miter-lab.png') });
-    await page.evaluate(() => {
-      const h = Array.from(document.querySelectorAll('h2')).find((x) =>
-        x.textContent?.includes('Real Yosys Formal Proof')
-      );
-      if (h) window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - 72);
-    });
-    await page.waitForTimeout(250);
-    await page.screenshot({ path: path.join(OUT_DIR, '19-lec-yosys-proof.png') });
+    await checkNoOverflow(page, '/learn/equivalence/miter (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '18-lec-miter-lab.png'), fullPage: true });
+    await page.goto(`${BASE_URL}/learn/equivalence/proof`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(400);
+    await checkNoOverflow(page, '/learn/equivalence/proof (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '19-lec-yosys-proof.png'), fullPage: true });
     console.log('Captured 18-lec-miter-lab.png & 19-lec-yosys-proof.png');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
@@ -263,7 +264,35 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '26-transistor-cmos-pair.png'), fullPage: true });
     console.log('Captured 20 to 26 transistor topic screenshots');
 
-    // 9. Licenses + Explorer + Narrow Laptop Overflow Sweep across all routes
+    // 8c. The last transistor page hands off across planned topics to the next written one
+    const handoff = page.getByRole('link', { name: /^Next topic: / });
+    if ((await handoff.count()) !== 1) errors.push('Last page of a topic should link to the next written topic');
+
+    // 8d. Home now remembers the last course page, and the Topics menu reaches any page in two clicks
+    await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
+    const continueLink = page.getByRole('link', { name: /^Continue: Transistors, The CMOS Pair/ });
+    if ((await continueLink.count()) !== 1) errors.push('Home did not offer to continue at the last opened page');
+    await page.screenshot({ path: path.join(OUT_DIR, '01b-home-continue.png') });
+    await page.locator('button[aria-controls="topics-menu"]').click();
+    await page.locator('#topics-menu').getByRole('button', { name: /Power & IR Drop/ }).hover();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, 'Topics menu open (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '05-topics-menu.png') });
+    await page.locator('#topics-menu').getByRole('link', { name: /Where Power Goes/ }).click();
+    await page.waitForURL('**/learn/power/breakdown');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT_DIR, '14b-power-breakdown-full.png'), fullPage: true });
+    console.log('Captured 01b-home-continue.png, 05-topics-menu.png, 14b-power-breakdown-full.png');
+
+    // 8e. Old single-page chapter addresses still resolve
+    await page.goto(`${BASE_URL}/chapter/timing`, { waitUntil: 'networkidle' });
+    if (!page.url().endsWith('/learn/timing/paths')) errors.push(`/chapter/timing redirected to ${page.url()}`);
+
+    // 9. Reference, Licenses, Explorer, then a narrow laptop sweep across every route
+    await page.goto(`${BASE_URL}/reference`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1');
+    await checkNoOverflow(page, '/reference (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '06-reference.png'), fullPage: true });
     await page.goto(`${BASE_URL}/licenses`, { waitUntil: 'networkidle' });
     await checkNoOverflow(page, '/licenses (1440px)', errors);
 
@@ -288,26 +317,23 @@ async function main() {
     await explorerPage.close();
 
     await page.setViewportSize({ width: 1024, height: 768 });
-    for (const route of [
-      '/',
-      '/chapter/timing',
-      '/chapter/extraction',
-      '/chapter/noise',
-      '/chapter/power',
-      '/chapter/reliability',
-      '/chapter/physical',
-      '/chapter/lec',
-      '/explorer',
-      '/learn/transistors/switch',
-      '/learn/transistors/build',
-      '/learn/transistors/operate',
-      '/learn/transistors/cmos-pair',
-    ]) {
+    const heights = [];
+    for (const route of ROUTES) {
       await page.goto(`${BASE_URL}${route}`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(250);
       await checkNoOverflow(page, `${route} (1024px)`, errors);
+      const h1Count = await page.locator('h1').count();
+      if (h1Count !== 1) errors.push(`${route} has ${h1Count} h1 headings (expected 1)`);
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      heights.push(`${String(height).padStart(6)} px  ${route}`);
     }
-    console.log('PASS: Narrow 1024px overflow sweep completed across all 13 routes.');
+    await page.goto(`${BASE_URL}/learn/noise/coupling`, { waitUntil: 'networkidle' });
+    await page.locator('button[aria-controls="topics-menu"]').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, 'Topics menu open (1024px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '05b-topics-menu-1024.png') });
+    console.log(`PASS: Narrow 1024px overflow sweep completed across all ${ROUTES.length} routes.`);
+    console.log('Page heights at 1024px:\n' + heights.join('\n'));
 
     await browser.close();
 

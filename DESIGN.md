@@ -185,10 +185,11 @@ Every 3D-projected isometric block uses three tonal faces (`top` +Z lightest, `f
 
 ## Layout
 
-Two primary layout archetypes cover the entire application, bounded to `max-width: 1420px` with `18px-20px` outer padding and consistent `16px-18px` inter-panel gaps.
+Three layout archetypes cover the entire application, bounded to `max-width: 1420px` with `18px-20px` outer padding and consistent `16px-18px` inter-panel gaps.
 
 - **Two-Column Interactive Lesson Grid:** Top header bar (`max-width: 1420px`) carrying the wafer brand mark, centered IC Stack Progression Rail, and provenance pill. Below it, a 2-column grid (`400px minmax(0, 1fr)`, collapsing to `1fr` below `1060px`) pairing the left narrative + live bias/mask probe sheet with the dominant right drafting stage, 4-slot instrument meter strip (`3` meters + `1` live characteristic sparkline), and horizontal step quick-jump bar.
-- **Single-Column Signoff Chapter Flow:** Reading container (`max-width: 1120px`) built from the same ink-framed white sheets, structured specification tables (`DomainDossier`), full-width interactive `LabFrame` sheets (light `#F7FAF8` drafting interior or dark `#0B0F17` silicon microscope interior), and quiz sheets.
+- **Single-Column Topic Page:** Every course page uses one shell (`TopicShell`, `max-width: 1420px`): a page rail, the page title, an optional lead, then one question answered by one full-width interactive `LabFrame` sheet (light `#F7FAF8` drafting interior or dark `#0B0F17` silicon microscope interior), an optional self-check sheet, and previous / next links that continue across topic boundaries. The first page of a signoff topic also carries the structured specification table (`DomainDossier`).
+- **Home:** Hero, a start or continue link, and the course index (parts, their topics, and page links). The home page carries no lab content; orientation and reference material live on their own pages.
 
 ### Project File Conventions
 All shared tokens, primitives, and isometric geometry math live in `src/design-system/`:
@@ -246,6 +247,8 @@ Every component is defined in `src/design-system/primitives.css` and documented 
 
 ### Navigation
 - **IC Stack Progression Rail:** Horizontal pill strip inside `#FFFFFF` container (`1.5px solid #CBD7CE`, `12px` radius, `8px 10px` padding) stepping through chip abstraction layers (`01 Transistor / 02 CMOS Gate / 03 Standard Cell / 04 Metal Stack / 05 Timing Signoff`). Active node uses Channel Mint (`#C6E6AB`), `1.5px solid #1C2620`, and `0 2px 0 #1C2620` elevation.
+- **Page Rail:** The same pill strip at the top of every course page, labelled `Part / Topic` and listing that topic's pages. It is the only in-page navigation; there is no sidebar.
+- **Topics Menu:** Two-level panel opened from the top bar. Left column lists the parts and their topics; right column lists the pages of the topic being browsed (or what a planned topic will cover), so any page is two clicks away.
 
 ## Do's and Don'ts
 

@@ -11,7 +11,8 @@ import {
   type IsoProjectionConfig,
 } from '../design-system';
 
-const VIEW: IsoProjectionConfig = { originX: 142, originY: 262, ux: 29, uy: 6, vx: -18, vy: 14.5, zy: -26 };
+/* Origin chosen so the stack (34..432 wide, 43..357 tall, shadow included) sits centred in the viewBox */
+const VIEW: IsoProjectionConfig = { originX: 142, originY: 202, ux: 29, uy: 6, vx: -18, vy: 14.5, zy: -26 };
 const STROKE = SURFACES.inkLine;
 
 interface Slab {
@@ -135,12 +136,12 @@ export function LayerStackIllustration() {
     return { layer, a };
   });
   /* Spread label rows evenly so they never collide, top layer first */
-  const rowTop = 62;
+  const rowTop = 67;
   const rowGap = 43;
 
   return (
     <svg
-      viewBox="0 0 640 400"
+      viewBox="12 21 612 358"
       role="img"
       aria-label="Cutaway of a chip layer stack: silicon at the bottom, polysilicon gates, and five metal wiring layers above, each wider than the last"
       className="block h-auto w-full"

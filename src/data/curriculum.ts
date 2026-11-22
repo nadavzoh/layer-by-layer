@@ -1,4 +1,4 @@
-import type { FlowStageId, SignoffDomainId } from '../types/chip';
+import type { FlowStageId } from '../types/chip';
 
 export interface FlowStageMeta {
   id: FlowStageId;
@@ -41,7 +41,7 @@ export const FLOW_STAGES: FlowStageMeta[] = [
     industryExamples: 'Design Compiler, Genus',
     inputs: ['Verilog RTL (.v)', 'Liberty timing library (.lib)', 'Constraints (.sdc)'],
     outputs: ['Gate-Level Netlist (.v)'],
-    linkedChapter: '/chapter/lec',
+    linkedChapter: '/learn/equivalence/miter',
   },
   {
     id: 'floorplan',
@@ -83,7 +83,7 @@ export const FLOW_STAGES: FlowStageMeta[] = [
     industryExamples: 'Innovus CCOpt, Fusion Compiler CTS',
     inputs: ['Placed DEF (.def)', 'Clock Constraints (.sdc)', 'Liberty (.lib)'],
     outputs: ['CTS DEF (.def)', 'Propagated Clock SDC'],
-    linkedChapter: '/chapter/timing',
+    linkedChapter: '/learn/timing/paths',
   },
   {
     id: 'route',
@@ -111,7 +111,7 @@ export const FLOW_STAGES: FlowStageMeta[] = [
     industryExamples: 'StarRC, Quantus',
     inputs: ['Routed DEF (.def) or GDSII', 'Process Extraction Rules'],
     outputs: ['Standard Parasitic Exchange Format (.spef)'],
-    linkedChapter: '/chapter/extraction',
+    linkedChapter: '/learn/extraction/rc-network',
   },
   {
     id: 'signoff',
@@ -125,7 +125,7 @@ export const FLOW_STAGES: FlowStageMeta[] = [
     industryExamples: 'PrimeTime, Tempus, Voltus, RedHawk, Calibre, Formality, Conformal',
     inputs: ['Final Netlist (.v)', 'SPEF (.spef)', 'SDC (.sdc)', 'Liberty (.lib)', 'Merged GDSII (.gds)'],
     outputs: ['Timing, Noise, Power, IR-Drop, EM, DRC, LVS & LEC Signoff Reports'],
-    linkedChapter: '/chapter/timing',
+    linkedChapter: '/learn/timing/paths',
   },
   {
     id: 'tapeout',
@@ -140,98 +140,6 @@ export const FLOW_STAGES: FlowStageMeta[] = [
     inputs: ['Signed-Off DEF (.def)', 'Standard-Cell GDSII (.gds)', 'Metal Fill'],
     outputs: ['Final Foundry GDSII (.gds) or OASIS (.oas)'],
     linkedChapter: '/explorer',
-  },
-];
-
-export interface ChapterMeta {
-  id: SignoffDomainId;
-  path: string;
-  title: string;
-  shortTitle: string;
-  category: 'Signoff Domain' | 'Modeling Bridge';
-  question: string;
-  ready: boolean;
-  summary: string;
-  keyFormats: string[];
-}
-
-export const CHAPTERS: ChapterMeta[] = [
-  {
-    id: 'timing',
-    path: '/chapter/timing',
-    title: 'Timing Verification (Static Timing Analysis)',
-    shortTitle: 'Timing (STA)',
-    category: 'Signoff Domain',
-    question: 'Does every signal arrive neither too late (setup) nor too early (hold) for the target clock frequency?',
-    ready: true,
-    summary: 'Trace real OpenSTA register-to-register paths, read SKY130 Liberty delay tables and SDC constraints, and manipulate clock period, skew, and buffers in a live setup/hold sandbox.',
-    keyFormats: ['SDC', 'Liberty (.lib)', 'SPEF', 'Gate Netlist (.v)'],
-  },
-  {
-    id: 'extraction',
-    path: '/chapter/extraction',
-    title: 'Parasitic Extraction',
-    shortTitle: 'Extraction',
-    category: 'Modeling Bridge',
-    question: 'What electrical resistance, ground capacitance, and neighbor coupling capacitance do our metal wires introduce?',
-    ready: true,
-    summary: 'Highlight a real routed SKY130 net on silicon beside its OpenRCX SPEF RC network graph and neighbor coupling capacitors.',
-    keyFormats: ['DEF / GDSII', 'Extraction Rules', 'SPEF'],
-  },
-  {
-    id: 'noise',
-    path: '/chapter/noise',
-    title: 'Noise Verification (Signal Integrity)',
-    shortTitle: 'Noise & Crosstalk',
-    category: 'Signoff Domain',
-    question: 'Can a fast-switching neighbor wire inject a voltage glitch or shift a victim wire delay enough to break logic?',
-    ready: true,
-    summary: 'Inspect real SKY130 coupling capacitances alongside ngspice aggressor-victim crosstalk glitch and delay pushout simulations.',
-    keyFormats: ['SPEF (Coupled)', 'Liberty (.lib)', 'SDC'],
-  },
-  {
-    id: 'power',
-    path: '/chapter/power',
-    title: 'Power & IR-Drop Verification',
-    shortTitle: 'Power & IR Drop',
-    category: 'Signoff Domain',
-    question: 'How much power does the chip burn, and does voltage drop across the power grid starve any gates of clean VDD?',
-    ready: true,
-    summary: 'Explore real OpenSTA internal/switching/leakage power breakdowns and PDNSim 2D spatial voltage-drop heat maps.',
-    keyFormats: ['Liberty (.lib)', 'SPEF', 'DEF Power Grid', 'Switching Activity'],
-  },
-  {
-    id: 'reliability',
-    path: '/chapter/reliability',
-    title: 'Reliability Verification (EM & Aging)',
-    shortTitle: 'Reliability (EM/Aging)',
-    category: 'Signoff Domain',
-    question: 'Will metal wires wear out from electromigration or transistors drift from aging over a 10-year product lifetime?',
-    ready: true,
-    summary: 'Connect real SKY130 wire widths and grid currents to Black\'s electromigration equation, BTI transistor aging, and self-heating margins.',
-    keyFormats: ['Power Grid Currents', 'Metal Tech Rules', 'Aging Models'],
-  },
-  {
-    id: 'physical',
-    path: '/chapter/physical',
-    title: 'Physical Verification (DRC, LVS & Antenna)',
-    shortTitle: 'Physical Verification',
-    category: 'Signoff Domain',
-    question: 'Does the drawn silicon obey every foundry geometry rule (DRC), match the circuit schematic (LVS), and avoid plasma gate damage (antenna)?',
-    ready: true,
-    summary: 'Trigger and fix real SKY130 DRC rules on an interactive grid, debug LVS netlist-vs-layout mismatches, and visualize antenna ratios.',
-    keyFormats: ['GDSII / OASIS', 'DRC Rule Deck', 'SPICE / CDL Netlist'],
-  },
-  {
-    id: 'lec',
-    path: '/chapter/lec',
-    title: 'Logical Equivalence Checking (LEC)',
-    shortTitle: 'Equivalence (LEC)',
-    category: 'Signoff Domain',
-    question: 'Does the synthesized and physically optimized gate netlist compute the exact same Boolean function as the original RTL?',
-    ready: true,
-    summary: 'Step through a miter-circuit formal proof comparing RTL against a synthesized netlist, inject a logic bug, and inspect the counterexample.',
-    keyFormats: ['RTL Verilog (.v)', 'Post-Route Gate Netlist (.v)', 'Cell Functional Models'],
   },
 ];
 

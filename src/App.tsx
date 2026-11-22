@@ -1,13 +1,16 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy, useCallback, useEffect, useState, type ReactElement } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import type { ManifestData } from './types/chip';
 import { loadManifest } from './data/loader';
+import { LEGACY_CHAPTER_REDIRECTS, findTopic } from './data/course';
 import { TopNav } from './components/TopNav';
 import { GlossaryDrawer } from './components/GlossaryDrawer';
 import { getCompletedChapters } from './components/CheckYourself';
-import { LifecycleMapPage } from './pages/LifecycleMapPage';
+import { HomePage } from './pages/HomePage';
 
-/* Route-level code splitting: three.js, elkjs, and each chapter load only when visited */
+/* Route-level code splitting: three.js, elkjs, and each topic load only when visited */
+const FlowOverviewPage = lazy(() => import('./pages/FlowOverviewPage').then((m) => ({ default: m.FlowOverviewPage })));
+const ReferencePage = lazy(() => import('./pages/ReferencePage').then((m) => ({ default: m.ReferencePage })));
 const TimingChapterPage = lazy(() => import('./pages/TimingChapterPage').then((m) => ({ default: m.TimingChapterPage })));
 const ExtractionChapterPage = lazy(() => import('./pages/ExtractionChapterPage').then((m) => ({ default: m.ExtractionChapterPage })));
 const NoiseChapterPage = lazy(() => import('./pages/NoiseChapterPage').then((m) => ({ default: m.NoiseChapterPage })));
@@ -30,7 +33,21 @@ function RouteFallback() {
   );
 }
 
+/** One route per page of a topic, plus a redirect from the bare topic path to its first page. */
+function topicRoutes(topicId: string, render: (pageSlug: string) => ReactElement) {
+  const topic = findTopic(topicId);
+  return [
+    ...topic.pages.map((page) => <Route key={page.path} path={page.path} element={render(page.slug)} />),
+    <Route
+      key={`${topicId}-index`}
+      path={`/learn/${topicId}`}
+      element={<Navigate to={topic.pages[0].path} replace />}
+    />,
+  ];
+}
+
 export function App() {
+  const { pathname } = useLocation();
   const [manifest, setManifest] = useState<ManifestData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [activeSpecimenId, setActiveSpecimenId] = useState<string>('micro_pipe');
@@ -51,6 +68,11 @@ export function App() {
         setError(err instanceof Error ? err.message : 'Could not load specimen manifest');
       });
   }, []);
+
+  /* Each page is short and starts at its title, so a new page always opens at the top */
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname]);
 
   const handleChapterCompleted = useCallback((chapterId: string) => {
     setCompletedChapters((prev) => {
@@ -83,140 +105,154 @@ export function App() {
         </div>
       ) : (
         <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <LifecycleMapPage
+          <Routes>
+            <Route path="/" element={<HomePage completedChapters={completedChapters} />} />
+
+            {topicRoutes('flow', () => (
+              <FlowOverviewPage
                 manifest={manifest}
                 activeSpecimenId={activeSpecimenId}
                 onChangeSpecimen={setActiveSpecimenId}
                 completedChapters={completedChapters}
               />
-            }
-          />
-          <Route
-            path="/chapter/timing"
-            element={
+            ))}
+
+            <Route
+              path="/learn/transistors/switch"
+              element={
+                <TransistorSwitchPage
+                  manifest={manifest}
+                  completedChapters={completedChapters}
+                  onChapterCompleted={handleChapterCompleted}
+                />
+              }
+            />
+            <Route
+              path="/learn/transistors/build"
+              element={
+                <TransistorBuildPage
+                  manifest={manifest}
+                  completedChapters={completedChapters}
+                  onChapterCompleted={handleChapterCompleted}
+                />
+              }
+            />
+            <Route
+              path="/learn/transistors/operate"
+              element={
+                <TransistorOperatePage
+                  manifest={manifest}
+                  completedChapters={completedChapters}
+                  onChapterCompleted={handleChapterCompleted}
+                />
+              }
+            />
+            <Route
+              path="/learn/transistors/cmos-pair"
+              element={
+                <TransistorCmosPage
+                  manifest={manifest}
+                  completedChapters={completedChapters}
+                  onChapterCompleted={handleChapterCompleted}
+                />
+              }
+            />
+            <Route path="/learn/transistors" element={<Navigate to="/learn/transistors/switch" replace />} />
+
+            {topicRoutes('equivalence', (pageSlug) => (
+              <LecChapterPage
+                pageSlug={pageSlug}
+                completedChapters={completedChapters}
+                onChapterCompleted={handleChapterCompleted}
+              />
+            ))}
+            {topicRoutes('timing', (pageSlug) => (
               <TimingChapterPage
+                pageSlug={pageSlug}
                 manifest={manifest}
                 activeSpecimenId={activeSpecimenId}
                 onChangeSpecimen={setActiveSpecimenId}
+                completedChapters={completedChapters}
                 onChapterCompleted={handleChapterCompleted}
               />
-            }
-          />
-          <Route
-            path="/chapter/extraction"
-            element={
+            ))}
+            {topicRoutes('extraction', (pageSlug) => (
               <ExtractionChapterPage
+                pageSlug={pageSlug}
                 manifest={manifest}
                 activeSpecimenId={activeSpecimenId}
                 onChangeSpecimen={setActiveSpecimenId}
+                completedChapters={completedChapters}
                 onChapterCompleted={handleChapterCompleted}
               />
-            }
-          />
-          <Route
-            path="/chapter/noise"
-            element={
+            ))}
+            {topicRoutes('noise', (pageSlug) => (
               <NoiseChapterPage
+                pageSlug={pageSlug}
                 manifest={manifest}
                 activeSpecimenId={activeSpecimenId}
                 onChangeSpecimen={setActiveSpecimenId}
+                completedChapters={completedChapters}
                 onChapterCompleted={handleChapterCompleted}
               />
-            }
-          />
-          <Route
-            path="/chapter/power"
-            element={
+            ))}
+            {topicRoutes('power', (pageSlug) => (
               <PowerChapterPage
+                pageSlug={pageSlug}
                 manifest={manifest}
                 activeSpecimenId={activeSpecimenId}
                 onChangeSpecimen={setActiveSpecimenId}
+                completedChapters={completedChapters}
                 onChapterCompleted={handleChapterCompleted}
               />
-            }
-          />
-          <Route
-            path="/chapter/reliability"
-            element={
+            ))}
+            {topicRoutes('reliability', (pageSlug) => (
               <ReliabilityChapterPage
+                pageSlug={pageSlug}
                 manifest={manifest}
                 activeSpecimenId={activeSpecimenId}
                 onChangeSpecimen={setActiveSpecimenId}
+                completedChapters={completedChapters}
                 onChapterCompleted={handleChapterCompleted}
               />
-            }
-          />
-          <Route
-            path="/chapter/physical"
-            element={
+            ))}
+            {topicRoutes('physical-verification', (pageSlug) => (
               <PhysicalVerificationPage
-                manifest={manifest}
-                onChapterCompleted={handleChapterCompleted}
-              />
-            }
-          />
-          <Route
-            path="/chapter/lec"
-            element={<LecChapterPage onChapterCompleted={handleChapterCompleted} />}
-          />
-          <Route
-            path="/explorer"
-            element={
-              <SiliconExplorerPage
-                manifest={manifest}
-                activeSpecimenId={activeSpecimenId}
-                onChangeSpecimen={setActiveSpecimenId}
-              />
-            }
-          />
-          <Route path="/licenses" element={<LicensesPage manifest={manifest} />} />
-          <Route
-            path="/learn/transistors/switch"
-            element={
-              <TransistorSwitchPage
+                pageSlug={pageSlug}
                 manifest={manifest}
                 completedChapters={completedChapters}
                 onChapterCompleted={handleChapterCompleted}
               />
-            }
-          />
-          <Route
-            path="/learn/transistors/build"
-            element={
-              <TransistorBuildPage
-                manifest={manifest}
-                completedChapters={completedChapters}
-                onChapterCompleted={handleChapterCompleted}
-              />
-            }
-          />
-          <Route
-            path="/learn/transistors/operate"
-            element={
-              <TransistorOperatePage
-                manifest={manifest}
-                completedChapters={completedChapters}
-                onChapterCompleted={handleChapterCompleted}
-              />
-            }
-          />
-          <Route
-            path="/learn/transistors/cmos-pair"
-            element={
-              <TransistorCmosPage
-                manifest={manifest}
-                completedChapters={completedChapters}
-                onChapterCompleted={handleChapterCompleted}
-              />
-            }
-          />
-          <Route path="/learn/transistors" element={<Navigate to="/learn/transistors/switch" replace />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            ))}
+
+            {/* Old single-page chapter addresses keep working */}
+            {Object.entries(LEGACY_CHAPTER_REDIRECTS).map(([from, to]) => (
+              <Route key={from} path={from} element={<Navigate to={to} replace />} />
+            ))}
+
+            <Route
+              path="/explorer"
+              element={
+                <SiliconExplorerPage
+                  manifest={manifest}
+                  activeSpecimenId={activeSpecimenId}
+                  onChangeSpecimen={setActiveSpecimenId}
+                />
+              }
+            />
+            <Route
+              path="/reference"
+              element={
+                <ReferencePage
+                  manifest={manifest}
+                  activeSpecimenId={activeSpecimenId}
+                  onChangeSpecimen={setActiveSpecimenId}
+                />
+              }
+            />
+            <Route path="/licenses" element={<LicensesPage manifest={manifest} />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
         </Suspense>
       )}
 

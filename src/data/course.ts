@@ -1,7 +1,15 @@
 /**
- * End-to-end course arc: topics in bottom-up order, each split into short pages.
- * A topic is "ready" once at least one of its pages is interactive. Planned
- * topics stay visible on the course map so the full arc is always in view.
+ * The course in one place: parts group topics, topics hold short pages.
+ * A page answers one question with one lab. Topics without pages are planned
+ * and stay visible so the full arc is always in view.
+ *
+ * Reader: an engineer from outside chip design who works near chip teams.
+ * Assumed: basic electricity and Boolean logic, nothing else.
+ *
+ * Every topic carries three fixed elements:
+ *   1. The files: the real file the stage produces, explained field by field.
+ *   2. What depends on this: what must rerun downstream when the stage changes.
+ *   3. Words you will hear: the working vocabulary, tied to something the reader just manipulated.
  */
 
 export interface CoursePage {
@@ -9,6 +17,7 @@ export interface CoursePage {
   path: string;
   /** Short label used on the page rail and in menus */
   label: string;
+  /** Page heading */
   title: string;
   summary: string;
   minutes: number;
@@ -16,8 +25,13 @@ export interface CoursePage {
 
 export interface CourseTopic {
   id: string;
+  /** Two-digit position in the whole course, assigned from the order below */
   number: string;
+  partId: string;
+  partTitle: string;
   title: string;
+  /** Short name for menus when the full title is long */
+  shortTitle: string;
   question: string;
   status: 'ready' | 'planned';
   pages: CoursePage[];
@@ -27,107 +41,541 @@ export interface CourseTopic {
   related?: { label: string; path: string }[];
 }
 
-export const TRANSISTOR_PAGES: CoursePage[] = [
-  {
-    slug: 'switch',
-    path: '/learn/transistors/switch',
-    label: 'The Switch',
-    title: 'A chip is a city of switches',
-    summary: 'Why every digital chip reduces to one component: a switch that another switch can flip.',
-    minutes: 4,
-  },
-  {
-    slug: 'build',
-    path: '/learn/transistors/build',
-    label: 'Build One',
-    title: 'Build a transistor, layer by layer',
-    summary: 'Stack doped silicon, a 4 nm glass oxide, and a polysilicon gate into an NMOS transistor.',
-    minutes: 5,
-  },
-  {
-    slug: 'operate',
-    path: '/learn/transistors/operate',
-    label: 'Switch It On',
-    title: 'Threshold, channel, current',
-    summary: 'Drive the gate and drain of a real SKY130 transistor and watch the channel form, conduct, and saturate.',
-    minutes: 7,
-  },
-  {
-    slug: 'cmos-pair',
-    path: '/learn/transistors/cmos-pair',
-    label: 'The CMOS Pair',
-    title: 'Two transistors, zero idle current',
-    summary: 'Pair an NMOS with a PMOS to get the inverter, the seed of every logic gate on the chip.',
-    minutes: 6,
-  },
-];
+export interface CoursePart {
+  id: string;
+  title: string;
+  summary: string;
+  topics: CourseTopic[];
+}
 
-export const COURSE_TOPICS: CourseTopic[] = [
+type PageSeed = [slug: string, label: string, title: string, summary: string, minutes: number];
+
+interface TopicSeed {
+  id: string;
+  title: string;
+  shortTitle?: string;
+  question: string;
+  pages?: PageSeed[];
+  plannedPages?: string[];
+  related?: { label: string; path: string }[];
+}
+
+interface PartSeed {
+  id: string;
+  title: string;
+  summary: string;
+  topics: TopicSeed[];
+}
+
+const PART_SEEDS: PartSeed[] = [
   {
-    id: 'transistors',
-    number: '01',
-    title: 'Transistors',
-    question: 'How does a sliver of silicon become a switch that electricity can flip?',
-    status: 'ready',
-    pages: TRANSISTOR_PAGES,
+    id: 'orientation',
+    title: 'Orientation',
+    summary: 'The whole flow on one page before the details.',
+    topics: [
+      {
+        id: 'flow',
+        title: 'The Design Flow',
+        question: 'Which steps turn a hardware description into a mask set, and what does each one hand to the next?',
+        pages: [
+          [
+            'overview',
+            'Flow at a Glance',
+            'The Flow at a Glance',
+            'Nine flow stages from RTL to tapeout, each with its inputs, outputs, tools, and a real SKY130 file excerpt.',
+            5,
+          ],
+        ],
+        plannedPages: ['Who does what, and what each team hands to the next'],
+      },
+    ],
   },
   {
-    id: 'gates',
-    number: '02',
-    title: 'Logic Gates & Standard Cells',
-    question: 'How do a handful of transistors compute NAND, NOR, and remember a bit?',
-    status: 'planned',
-    pages: [],
-    plannedPages: ['NAND and NOR from switches', 'Latches and flip-flops', 'Inside a SKY130 standard cell'],
+    id: 'devices',
+    title: 'Devices',
+    summary: 'The switch everything else is built from.',
+    topics: [
+      {
+        id: 'transistors',
+        title: 'Transistors',
+        question: 'How does a sliver of silicon become a switch that electricity can flip?',
+        pages: [
+          [
+            'switch',
+            'The Switch',
+            'A chip is a city of switches',
+            'Why every digital chip reduces to one component: a switch that another switch can flip.',
+            4,
+          ],
+          [
+            'build',
+            'Build One',
+            'Build a transistor, layer by layer',
+            'Stack doped silicon, a 4 nm glass oxide, and a polysilicon gate into an NMOS transistor.',
+            5,
+          ],
+          [
+            'operate',
+            'Switch It On',
+            'Threshold, channel, current',
+            'Drive the gate and drain of a real SKY130 transistor and watch the channel form, conduct, and saturate.',
+            7,
+          ],
+          [
+            'cmos-pair',
+            'The CMOS Pair',
+            'Two transistors, zero idle current',
+            'Pair an NMOS with a PMOS to get the inverter, the seed of every logic gate on the chip.',
+            6,
+          ],
+        ],
+      },
+      {
+        id: 'gates',
+        title: 'Logic Gates & Standard Cells',
+        shortTitle: 'Gates & Cells',
+        question: 'How do a handful of transistors compute NAND, NOR, and remember a bit?',
+        plannedPages: [
+          'Gates from transistor pairs',
+          'The flip-flop: remembering a bit',
+          'Inside a standard cell',
+          'The files: how a cell library describes itself to tools',
+        ],
+      },
+    ],
   },
   {
-    id: 'rtl',
-    number: '03',
-    title: 'Specification & RTL',
-    question: 'How do engineers describe what millions of gates should do on every clock tick?',
-    status: 'planned',
-    pages: [],
-    plannedPages: ['From idea to spec', 'Reading Verilog as hardware', 'Simulation and constraints'],
+    id: 'design',
+    title: 'Design',
+    summary: 'From intent to a netlist of foundry cells.',
+    topics: [
+      {
+        id: 'rtl',
+        title: 'Specification & RTL',
+        shortTitle: 'Spec & RTL',
+        question: 'How do engineers describe what millions of gates should do on every clock tick?',
+        plannedPages: [
+          'Registers, logic, and the clock',
+          'A real processor core, block by block',
+          'Reading Verilog as a software engineer',
+          'Constraints: saying what fast enough means',
+        ],
+      },
+      {
+        id: 'synthesis',
+        title: 'Logic Synthesis',
+        question: 'How does a compiler turn Verilog into a netlist of real foundry cells?',
+        plannedPages: ['From code to gates', 'Mapping to library cells', 'The files: reading a gate netlist'],
+      },
+      {
+        id: 'equivalence',
+        title: 'Logical Equivalence Checking',
+        shortTitle: 'Equivalence (LEC)',
+        question:
+          'Does the synthesized and physically optimized gate netlist compute the exact same Boolean function as the original RTL?',
+        pages: [
+          [
+            'miter',
+            'Miter Circuit',
+            'How Formal Proof Works: The Miter XOR Circuit',
+            'Compare a golden and a revised netlist through a miter, inject a bug, and jump to the counterexample.',
+            6,
+          ],
+          [
+            'proof',
+            'Yosys Proof',
+            'Real Yosys Formal Proof on Our SKY130 Micro-Circuit',
+            'Read the real proof log for the clean post-route netlist and for a netlist with one gate changed.',
+            4,
+          ],
+        ],
+      },
+    ],
   },
   {
-    id: 'synthesis',
-    number: '04',
-    title: 'Logic Synthesis',
-    question: 'How does a compiler turn Verilog into a netlist of real foundry cells?',
-    status: 'planned',
-    pages: [],
-    plannedPages: ['Elaboration and optimization', 'Technology mapping', 'Reading a gate netlist'],
-    related: [{ label: 'Equivalence (LEC)', path: '/chapter/lec' }],
-  },
-  {
-    id: 'physical',
-    number: '05',
-    title: 'Physical Implementation',
-    question: 'Where does every cell sit on the die, and how do the wires find their way?',
-    status: 'planned',
-    pages: [],
-    plannedPages: ['Floorplan and power grid', 'Placement', 'Clock tree', 'Routing'],
-    related: [{ label: 'Silicon Explorer', path: '/explorer' }],
+    id: 'implementation',
+    title: 'Implementation',
+    summary: 'Placing the cells and drawing the wires.',
+    topics: [
+      {
+        id: 'floorplan',
+        title: 'Floorplan & Power Grid',
+        shortTitle: 'Floorplan & Grid',
+        question: 'How large is the die, where do the pins sit, and how does power reach every cell?',
+        plannedPages: ['Die, rows, and pins', 'The power grid', 'The files: LEF and DEF'],
+      },
+      {
+        id: 'placement',
+        title: 'Placement & Optimization',
+        shortTitle: 'Placement',
+        question: 'Where should each cell sit so that wires stay short and timing still closes?',
+        plannedPages: ['From a cloud of cells to legal rows', 'Resizing and buffering for timing'],
+        related: [{ label: 'Silicon Explorer', path: '/explorer' }],
+      },
+      {
+        id: 'clock-tree',
+        title: 'Clock Tree',
+        question: 'How does one clock edge reach thousands of flip-flops at nearly the same instant?',
+        plannedPages: ['Why the clock needs a tree', 'Skew and insertion delay'],
+      },
+      {
+        id: 'routing',
+        title: 'Routing',
+        question: 'How do thousands of wires find their way without touching or breaking a foundry rule?',
+        plannedPages: ['Global routing and congestion', 'Detailed routing and vias', 'The files: the routed layout'],
+        related: [{ label: 'Silicon Explorer', path: '/explorer' }],
+      },
+    ],
   },
   {
     id: 'signoff',
-    number: '06',
-    title: 'Extraction & Signoff',
-    question: 'Is this exact silicon fast enough, quiet enough, cool enough, and manufacturable?',
-    status: 'ready',
-    pages: [],
+    title: 'Signoff',
+    summary: 'Proving this exact layout is fast, quiet, cool, durable, and manufacturable.',
+    topics: [
+      {
+        id: 'extraction',
+        title: 'Parasitic Extraction',
+        shortTitle: 'Extraction',
+        question:
+          'What electrical resistance, ground capacitance, and neighbor coupling capacitance do our metal wires introduce?',
+        pages: [
+          [
+            'rc-network',
+            'Metal to RC',
+            'From Routed Metal Polygons to an RC Graph',
+            'Pick a routed net and see its wires beside the resistor-capacitor network OpenRCX extracted from them.',
+            5,
+          ],
+          [
+            'wire-delay',
+            'Wire Delay',
+            'Why Metal Layer and Wire Length Matter: Quadratic RC Delay',
+            'Compare near-end and far-end waveforms across SKY130 metal layers and wire lengths.',
+            5,
+          ],
+        ],
+      },
+      {
+        id: 'timing',
+        title: 'Timing Verification (Static Timing Analysis)',
+        shortTitle: 'Timing (STA)',
+        question:
+          'Does every signal arrive neither too late (setup) nor too early (hold) for the target clock frequency?',
+        pages: [
+          [
+            'paths',
+            'Timing Paths',
+            'Anatomy of a Register-to-Register Timing Path',
+            'Trace real OpenSTA register-to-register paths cell by cell and see them routed on the die.',
+            5,
+          ],
+          [
+            'setup-hold',
+            'Setup vs Hold',
+            'Setup vs. Hold: The Core Signoff Tug-of-War',
+            'Move clock period, skew, drive strength, and buffers and watch setup and hold slack trade off.',
+            6,
+          ],
+          [
+            'constraints',
+            'SDC & Liberty',
+            'Where Do STA Numbers Come From? SDC and Liberty (.lib)',
+            'Read the real constraints and the foundry delay table every timing number is interpolated from.',
+            4,
+          ],
+          [
+            'slack',
+            'Chip-Wide Slack',
+            'Reading Chip-Wide Health: WNS, TNS, and Slack Distribution',
+            'Summarize every timed endpoint with two headline numbers and a slack histogram.',
+            3,
+          ],
+        ],
+        plannedPages: ['Corners and modes: why one design is timed dozens of times', 'Variation margins'],
+      },
+      {
+        id: 'noise',
+        title: 'Noise Verification (Signal Integrity)',
+        shortTitle: 'Noise & Crosstalk',
+        question:
+          'Can a fast-switching neighbor wire inject a voltage glitch or shift a victim wire delay enough to break logic?',
+        pages: [
+          [
+            'crosstalk',
+            'Crosstalk',
+            'Two Ways Crosstalk Breaks a Chip: Glitches and Delta-Delay',
+            'Watch an aggressor wire inject a glitch into a quiet victim, or shift its delay, in ngspice waveforms.',
+            6,
+          ],
+          [
+            'coupling',
+            'Coupling in Real Nets',
+            'Real Neighbor Coupling Inside Our SKY130 Designs',
+            'Rank real nets by how much of their capacitance couples to neighbors instead of ground.',
+            4,
+          ],
+        ],
+      },
+      {
+        id: 'power',
+        title: 'Power & IR-Drop Verification',
+        shortTitle: 'Power & IR Drop',
+        question:
+          'How much power does the chip burn, and does voltage drop across the power grid starve any gates of clean VDD?',
+        pages: [
+          [
+            'ir-drop',
+            'IR Drop',
+            'Mapping Voltage Sag Across Real Silicon (IR Drop)',
+            'Hover a PDNSim heat map to see how far VDD sags at each point of the die.',
+            5,
+          ],
+          [
+            'breakdown',
+            'Where Power Goes',
+            'Where Does Chip Power Go? Dynamic vs. Leakage Power',
+            'Read a real OpenSTA power report, then scale voltage, frequency, activity, and temperature.',
+            5,
+          ],
+        ],
+      },
+      {
+        id: 'reliability',
+        title: 'Reliability Verification (EM & Aging)',
+        shortTitle: 'Reliability',
+        question:
+          'Will metal wires wear out from electromigration or transistors drift from aging over a 10-year product lifetime?',
+        pages: [
+          [
+            'electromigration',
+            'Electromigration',
+            'Electromigration: When Electron Wind Tears Metal Wires Apart',
+            "Apply Black's equation to SKY130 metal and keep a wire alive for ten years.",
+            5,
+          ],
+          [
+            'aging',
+            'Transistor Aging',
+            '10-Year Transistor Aging (BTI and HCI) and Timing Guardbands',
+            'Watch a real critical path slow down over ten years and see the guardband it needs.',
+            5,
+          ],
+        ],
+      },
+      {
+        id: 'physical-verification',
+        title: 'Physical Verification (DRC, LVS & Antenna)',
+        shortTitle: 'Physical Verification',
+        question:
+          'Does the drawn silicon obey every foundry geometry rule (DRC), match the circuit schematic (LVS), and avoid plasma gate damage (antenna)?',
+        pages: [
+          [
+            'drc',
+            'DRC',
+            'Design Rule Check (DRC): Manufacturable Geometry',
+            'Change drawn metal and via geometry and watch violations appear against real SKY130 limits.',
+            5,
+          ],
+          [
+            'lvs',
+            'LVS',
+            'Layout Versus Schematic (LVS): Proving Electrical Identity',
+            'Inject layout faults and see how the extracted netlist stops matching the schematic.',
+            5,
+          ],
+          [
+            'antenna',
+            'Antenna',
+            'Antenna Effect and Our Real SKY130 Physical Signoff Results',
+            'Fix an antenna ratio violation, then read the real DRC and antenna results for all three specimens.',
+            5,
+          ],
+        ],
+      },
+      {
+        id: 'late-fixes',
+        title: 'Late Fixes (Engineering Change Orders)',
+        shortTitle: 'Late Fixes (ECO)',
+        question: 'How is a violation repaired on a nearly finished design without restarting the whole flow?',
+        plannedPages: ['What an engineering change order is', 'Repairing a timing violation in place', 'What has to rerun'],
+      },
+    ],
   },
   {
-    id: 'tapeout',
-    number: '07',
-    title: 'Tapeout & Fabrication',
-    question: 'How do drawn polygons become masks, wafers, and packaged chips?',
-    status: 'planned',
-    pages: [],
-    plannedPages: ['GDSII stream-out', 'Lithography and masks', 'Wafer test and packaging'],
+    id: 'scale',
+    title: 'Scale & the Leading Edge',
+    summary: 'What changes on very large chips and modern processes. Built from public material only.',
+    topics: [
+      {
+        id: 'hierarchy',
+        title: 'Building a Big Chip from Blocks',
+        shortTitle: 'Big Chips from Blocks',
+        question: 'How do many teams build one chip in parallel, and what do they hand each other?',
+        plannedPages: [
+          'Why big chips are split into blocks',
+          'Memories and other pre-built blocks',
+          'Budgets and handoffs between teams',
+        ],
+      },
+      {
+        id: 'modern-processes',
+        title: 'Modern Transistors & Manufacturing Rules',
+        shortTitle: 'Modern Processes',
+        question: 'What changed when transistors became three-dimensional, and why did the rule books grow so large?',
+        plannedPages: ['From planar transistors to fins and beyond', 'Why manufacturing rules multiplied'],
+      },
+      {
+        id: 'low-power',
+        title: 'Low-Power Techniques',
+        shortTitle: 'Low Power',
+        question: 'How do designers cut power without giving up speed where it matters?',
+        plannedPages: ['Clock gating', 'Power gating and multiple supplies', 'Choosing fast or low-leakage cells'],
+      },
+      {
+        id: 'test',
+        title: 'Design for Test',
+        question: 'How does a factory tell a good chip from a defective one in a few seconds?',
+        plannedPages: ['Why every chip is tested', 'Scan chains', 'What test adds to timing'],
+      },
+    ],
+  },
+  {
+    id: 'manufacturing',
+    title: 'Manufacturing',
+    summary: 'From drawn polygons to packaged parts.',
+    topics: [
+      {
+        id: 'tapeout',
+        title: 'Tapeout & Fabrication',
+        shortTitle: 'Tapeout & Fab',
+        question: 'How do drawn polygons become masks, wafers, and packaged chips?',
+        plannedPages: ['GDSII stream-out', 'Lithography and masks', 'Wafer test and packaging'],
+      },
+    ],
   },
 ];
 
-export function findTransistorPage(slug: string): CoursePage | undefined {
-  return TRANSISTOR_PAGES.find((p) => p.slug === slug);
+function buildParts(seeds: PartSeed[]): CoursePart[] {
+  let index = 0;
+  return seeds.map((part) => ({
+    id: part.id,
+    title: part.title,
+    summary: part.summary,
+    topics: part.topics.map((seed) => {
+      const pages = (seed.pages ?? []).map(
+        ([slug, label, title, summary, minutes]): CoursePage => ({
+          slug,
+          path: `/learn/${seed.id}/${slug}`,
+          label,
+          title,
+          summary,
+          minutes,
+        })
+      );
+      const topic: CourseTopic = {
+        id: seed.id,
+        number: String(index).padStart(2, '0'),
+        partId: part.id,
+        partTitle: part.title,
+        title: seed.title,
+        shortTitle: seed.shortTitle ?? seed.title,
+        question: seed.question,
+        status: pages.length > 0 ? 'ready' : 'planned',
+        pages,
+        plannedPages: seed.plannedPages,
+        related: seed.related,
+      };
+      index += 1;
+      return topic;
+    }),
+  }));
+}
+
+export const COURSE_PARTS: CoursePart[] = buildParts(PART_SEEDS);
+
+export const COURSE_TOPICS: CourseTopic[] = COURSE_PARTS.flatMap((part) => part.topics);
+
+export interface CoursePageRef {
+  topic: CourseTopic;
+  page: CoursePage;
+}
+
+/** Every written page in reading order, across topic boundaries. */
+export const COURSE_PAGES: CoursePageRef[] = COURSE_TOPICS.flatMap((topic) =>
+  topic.pages.map((page) => ({ topic, page }))
+);
+
+export const LEGACY_CHAPTER_REDIRECTS: Record<string, string> = {
+  '/chapter/timing': '/learn/timing/paths',
+  '/chapter/extraction': '/learn/extraction/rc-network',
+  '/chapter/noise': '/learn/noise/crosstalk',
+  '/chapter/power': '/learn/power/ir-drop',
+  '/chapter/reliability': '/learn/reliability/electromigration',
+  '/chapter/physical': '/learn/physical-verification/drc',
+  '/chapter/lec': '/learn/equivalence/miter',
+};
+
+export function findTopic(topicId: string): CourseTopic {
+  const topic = COURSE_TOPICS.find((t) => t.id === topicId);
+  if (!topic) throw new Error(`Unknown course topic: ${topicId}`);
+  return topic;
+}
+
+/** Resolve a topic page; an unknown slug falls back to the topic's first page. */
+export function findTopicPage(topicId: string, slug: string): CoursePageRef & { isFirst: boolean } {
+  const topic = findTopic(topicId);
+  const page = topic.pages.find((p) => p.slug === slug) ?? topic.pages[0];
+  return { topic, page, isFirst: page === topic.pages[0] };
+}
+
+export function findPageByPath(pathname: string): CoursePageRef | undefined {
+  return COURSE_PAGES.find((ref) => ref.page.path === pathname);
+}
+
+export interface PageNeighbors {
+  prev?: CoursePageRef;
+  next?: CoursePageRef;
+  /** Planned topics that sit between this page and the next written one */
+  skipped: CourseTopic[];
+}
+
+/** Previous and next written pages in course order, crossing topic boundaries. */
+export function pageNeighbors(path: string): PageNeighbors {
+  const idx = COURSE_PAGES.findIndex((ref) => ref.page.path === path);
+  if (idx < 0) return { skipped: [] };
+  const current = COURSE_PAGES[idx];
+  const prev = idx > 0 ? COURSE_PAGES[idx - 1] : undefined;
+  const next = idx < COURSE_PAGES.length - 1 ? COURSE_PAGES[idx + 1] : undefined;
+  let skipped: CourseTopic[] = [];
+  if (next && next.topic.id !== current.topic.id) {
+    const from = COURSE_TOPICS.indexOf(current.topic);
+    const to = COURSE_TOPICS.indexOf(next.topic);
+    skipped = COURSE_TOPICS.slice(from + 1, to).filter((t) => t.status === 'planned');
+  }
+  return { prev, next, skipped };
+}
+
+/** Storage and completion id for a topic page's self-check. */
+export function topicPageCheckId(topicId: string, slug: string): string {
+  return `${topicId}-${slug}`;
+}
+
+const LAST_PAGE_KEY = 'layer-by-layer:last-page';
+
+/** Remember the last course page opened in this browser (no account needed). */
+export function rememberLastPage(path: string): void {
+  try {
+    localStorage.setItem(LAST_PAGE_KEY, path);
+  } catch {
+    // Storage can be unavailable in private browsing; the continue link is then simply absent
+  }
+}
+
+export function readLastPage(): CoursePageRef | undefined {
+  try {
+    const path = localStorage.getItem(LAST_PAGE_KEY);
+    return path ? findPageByPath(path) : undefined;
+  } catch {
+    return undefined;
+  }
 }

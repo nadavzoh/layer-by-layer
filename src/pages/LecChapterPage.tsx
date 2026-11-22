@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, AlertTriangle, Crosshair } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Crosshair } from 'lucide-react';
 import type { YosysLecData } from '../types/chip';
 import { loadYosysLec } from '../data/loader';
 import { DomainDossier } from '../components/DomainDossier';
+import { TopicShell } from '../components/TopicShell';
+import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface LecChapterPageProps {
+  pageSlug: string;
+  completedChapters: Set<string>;
   onChapterCompleted: (chapterId: string) => void;
 }
 
@@ -46,6 +49,12 @@ const LEC_QUESTIONS: CheckQuestion[] = [
       'The SAT solver tries its hardest to make the miter XOR output equal 1 (meaning Gold != Revised). When it proves that M == 1 is UNSATISFIABLE (UNSAT), no disagreement can ever occur for any input bit pattern.',
   },
 ];
+
+/** Which page of the topic each self-check question belongs to */
+const QUESTION_PAGE: Record<string, string> = {
+  'lec-q1': 'miter',
+  'lec-q2': 'proof',
+};
 
 type VariantId = 'valid_nand' | 'valid_eco' | 'bug_xnor' | 'bug_stuck_en';
 
@@ -96,7 +105,7 @@ function evalGold(a: number, b: number, en: number): number {
   return ((a ^ b) & en) & 1;
 }
 
-export function LecChapterPage({ onChapterCompleted }: LecChapterPageProps) {
+export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted }: LecChapterPageProps) {
   const [yosys, setYosys] = useState<YosysLecData | null>(null);
   const [yosysTab, setYosysTab] = useState<'pass' | 'fail'>('pass');
 
@@ -136,420 +145,412 @@ export function LecChapterPage({ onChapterCompleted }: LecChapterPageProps) {
   const miterOut = goldOut ^ revOut;
   const isEquivalent = firstCounterexample === null;
 
+  const { topic, page, isFirst } = findTopicPage('equivalence', pageSlug);
+  const checkId = topicPageCheckId(topic.id, page.slug);
+  const pageQuestions = LEC_QUESTIONS.filter((q) => QUESTION_PAGE[q.id] === page.slug);
+
   return (
-    <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
-      <div className="mb-6">
-        <Link to="/" className="ds-btn ds-btn-compact no-underline">
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-          <span>Back to Course Map</span>
-        </Link>
-      </div>
+    <TopicShell
+      topic={topic}
+      page={page}
+      completedChapters={completedChapters}
+      lead={
+        isFirst ? (
+          <p>
+            Between RTL and final routed silicon, automated synthesis, clock-tree insertion, buffer cloning,
+            and manual timing ECOs rewrite your circuit thousands of times.{' '}
+            <strong className="text-ds-ink">Logical Equivalence Checking (LEC)</strong> uses mathematical
+            Boolean proof engines (SAT solvers) to guarantee that the final post-route gate netlist still
+            computes the exact same Boolean function as your golden RTL for every possible input state.
+          </p>
+        ) : undefined
+      }
+    >
 
-      <header className="max-w-3xl">
-        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
-          Logical Equivalence Checking (LEC)
-        </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-ds-ink-body">
-          Between RTL and final routed silicon, automated synthesis, clock-tree insertion, buffer cloning,
-          and manual timing ECOs rewrite your circuit thousands of times.{' '}
-          <strong className="text-ds-ink">Logical Equivalence Checking (LEC)</strong> uses mathematical
-          Boolean proof engines (SAT solvers) to guarantee that the final post-route gate netlist still
-          computes the exact same Boolean function as your golden RTL for every possible input state.
-        </p>
-      </header>
-
-      <DomainDossier
-        question="After synthesis, scan insertion, clock tree synthesis, and timing ECOs have reshaped the gates, is our final gate-level netlist 100% mathematically equivalent to the golden RTL?"
-        flowPosition="Runs twice: first right after Logic Synthesis (RTL vs. Synthesized Netlist), and again at Signoff after final Routing & ECOs (RTL vs. Post-Route Netlist)."
-        inputsOutputs={{
-          inputs: [
-            'Golden Reference Design (RTL .v or Pre-ECO Netlist)',
-            'Revised Implementation (Post-Route Gate Netlist 6_final.v)',
-            'Standard-Cell Functional Models (sky130_fd_sc_hd.v)',
-          ],
-          outputs: [
-            'Formal Equivalence Proof Verdict (PROVEN / NON-EQUIVALENT)',
-            'Matched Key-Point Map (Flip-Flops & Primary Outputs)',
-            'Exact SAT Counterexample Input Vector (when failing)',
-          ],
-        }}
-        tools={{
-          category: 'Formal Logical Equivalence Checker (SAT / BDD)',
-          openSource: 'Yosys (equiv_make / equiv_induct / miter + sat), SymbiYosys',
-          commercialExamples: 'Formality (Synopsys), Conformal LEC (Cadence)',
-        }}
-        realResults="A proof log certifying that every state-holding register and primary output cone is formally UNSAT on the miter XOR - or an exact failing bit vector pinpointing the broken gate."
-      />
+      {isFirst && (
+        <DomainDossier
+          question="After synthesis, scan insertion, clock tree synthesis, and timing ECOs have reshaped the gates, is our final gate-level netlist 100% mathematically equivalent to the golden RTL?"
+          flowPosition="Runs twice: first right after Logic Synthesis (RTL vs. Synthesized Netlist), and again at Signoff after final Routing & ECOs (RTL vs. Post-Route Netlist)."
+          inputsOutputs={{
+            inputs: [
+              'Golden Reference Design (RTL .v or Pre-ECO Netlist)',
+              'Revised Implementation (Post-Route Gate Netlist 6_final.v)',
+              'Standard-Cell Functional Models (sky130_fd_sc_hd.v)',
+            ],
+            outputs: [
+              'Formal Equivalence Proof Verdict (PROVEN / NON-EQUIVALENT)',
+              'Matched Key-Point Map (Flip-Flops & Primary Outputs)',
+              'Exact SAT Counterexample Input Vector (when failing)',
+            ],
+          }}
+          tools={{
+            category: 'Formal Logical Equivalence Checker (SAT / BDD)',
+            openSource: 'Yosys (equiv_make / equiv_induct / miter + sat), SymbiYosys',
+            commercialExamples: 'Formality (Synopsys), Conformal LEC (Cadence)',
+          }}
+          realResults="A proof log certifying that every state-holding register and primary output cone is formally UNSAT on the miter XOR - or an exact failing bit vector pinpointing the broken gate."
+        />
+      )}
 
       {/* Section 1: Interactive Miter Circuit & SAT Counterexample Lab */}
-      <section className="mt-14 scroll-mt-20">
-        <div className="prose-measure">
-          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
-            How Formal Proof Works: The Miter XOR Circuit
-          </h2>
-          <p className="mt-3 text-[16px] text-ds-ink-body">
-            How do you prove two totally different gate networks compute the exact same logic? LEC ties the
-            same inputs into both the <strong className="text-ds-ink">Golden</strong> and{' '}
-            <strong className="text-ds-ink">Revised</strong> circuits, and feeds their outputs into a single{' '}
-            <strong className="text-ds-ink">Miter XOR</strong> gate. If a SAT solver proves the XOR can never
-            output <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code> (<strong className="text-ds-mint-deep">UNSAT</strong>),
-            the designs are 100% equivalent. If even one combination produces <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code>,
-            that exact vector is your bug&apos;s counterexample!
-          </p>
-        </div>
-
-        <LabFrame
-          title="Interactive Miter Circuit & SAT Counterexample Explorer"
-          subtitle="Choose a Revised Netlist variant, flip input bits a/b/en, or click Jump to Counterexample to watch the Miter XOR trip."
-          provenance="Educational Model"
-          provenanceDetail="Interactive 3-input Boolean cone (out = (a ^ b) & en) showing how a Miter XOR + SAT proof separates valid synthesis rewrites from functional bugs."
-        >
-          <div className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap gap-2">
-                {VARIANTS.map((v) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setVariantId(v.id)}
-                    className={`rounded-[9px] border-[1.5px] px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
-                      variantId === v.id
-                        ? v.id.startsWith('bug')
-                          ? 'border-ds-ink-line bg-ds-rose text-ds-ink shadow-ds-chip'
-                          : 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
-                        : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
-                    }`}
-                  >
-                    {v.label}
-                  </button>
-                ))}
-              </div>
-
-              {firstCounterexample && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInA(firstCounterexample.a);
-                    setInB(firstCounterexample.b);
-                    setInEn(firstCounterexample.en);
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-ds-ink-line bg-ds-rose px-3.5 py-2 font-ds-mono text-xs font-bold text-ds-ink shadow-ds-chip hover:bg-[#FCC2CB]"
-                >
-                  <Crosshair className="h-3.5 w-3.5" strokeWidth={2} />
-                  <span>Jump to SAT Counterexample</span>
-                </button>
-              )}
-            </div>
+      {page.slug === 'miter' && (
+        <section className="mt-8">
+          <div className="prose-measure">
+            <p className="text-[16px] text-ds-ink-body">
+              How do you prove two totally different gate networks compute the exact same logic? LEC ties the
+              same inputs into both the <strong className="text-ds-ink">Golden</strong> and{' '}
+              <strong className="text-ds-ink">Revised</strong> circuits, and feeds their outputs into a single{' '}
+              <strong className="text-ds-ink">Miter XOR</strong> gate. If a SAT solver proves the XOR can never
+              output <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code> (<strong className="text-ds-mint-deep">UNSAT</strong>),
+              the designs are 100% equivalent. If even one combination produces <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code>,
+              that exact vector is your bug&apos;s counterexample!
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[1.25fr_0.75fr] lg:divide-x-[1.5px] lg:divide-y-0">
-            <div className="p-6">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-ds-mono font-bold text-ds-muted">Test Input Vector:</span>
-                  {[
-                    { name: 'a', val: inA, toggle: () => setInA((x) => 1 - x) },
-                    { name: 'b', val: inB, toggle: () => setInB((x) => 1 - x) },
-                    { name: 'en', val: inEn, toggle: () => setInEn((x) => 1 - x) },
-                  ].map((pin) => (
+          <LabFrame
+            title="Interactive Miter Circuit & SAT Counterexample Explorer"
+            subtitle="Choose a Revised Netlist variant, flip input bits a/b/en, or click Jump to Counterexample to watch the Miter XOR trip."
+            provenance="Educational Model"
+            provenanceDetail="Interactive 3-input Boolean cone (out = (a ^ b) & en) showing how a Miter XOR + SAT proof separates valid synthesis rewrites from functional bugs."
+          >
+            <div className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {VARIANTS.map((v) => (
                     <button
-                      key={pin.name}
+                      key={v.id}
                       type="button"
-                      onClick={pin.toggle}
-                      className={`rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-bold tabular-nums transition-colors ${
-                        pin.val
-                          ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
-                          : 'border-ds-line bg-ds-draft text-ds-muted hover:border-ds-ink-line'
+                      onClick={() => setVariantId(v.id)}
+                      className={`rounded-[9px] border-[1.5px] px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
+                        variantId === v.id
+                          ? v.id.startsWith('bug')
+                            ? 'border-ds-ink-line bg-ds-rose text-ds-ink shadow-ds-chip'
+                            : 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                          : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
                       }`}
                     >
-                      {pin.name} = {pin.val}
+                      {v.label}
                     </button>
                   ))}
                 </div>
 
-                <span
-                  className={`ds-badge ${
-                    isEquivalent ? 'bg-ds-mint text-ds-ink' : 'bg-ds-rose text-ds-ink'
-                  }`}
-                >
-                  {isEquivalent ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-ds-mint-deep" />
-                  ) : (
-                    <AlertTriangle className="h-3.5 w-3.5 text-[#991B1B]" />
-                  )}
-                  {isEquivalent ? 'PROVEN EQUIVALENT (UNSAT)' : 'NON-EQUIVALENT (SAT BUG)'}
-                </span>
-              </div>
-
-              <svg viewBox="0 0 660 244" className="block w-full rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft">
-                <rect x={18} y={56} width={104} height={128} rx={10} fill={SURFACES.sheet} stroke={SURFACES.inkLine} strokeWidth="1.6" />
-                <text x={70} y={80} textAnchor="middle" fill={INK.muted} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                  INPUTS
-                </text>
-                <text x={70} y={110} textAnchor="middle" fill={INK.primary} fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                  a = {inA}
-                </text>
-                <text x={70} y={136} textAnchor="middle" fill={INK.primary} fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                  b = {inB}
-                </text>
-                <text x={70} y={162} textAnchor="middle" fill={INK.primary} fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                  en = {inEn}
-                </text>
-
-                <path d="M 122 100 L 160 100 L 160 66 L 190 66" fill="none" stroke={SURFACES.inkLine} strokeWidth="1.8" />
-                <path d="M 122 140 L 160 140 L 160 174 L 190 174" fill="none" stroke={SURFACES.inkLine} strokeWidth="1.8" />
-
-                <rect x={190} y={28} width={224} height={78} rx={10} fill={SURFACES.sheet} stroke={SURFACES.inkLine} strokeWidth="1.8" />
-                <rect x={190} y={28} width={224} height={24} rx={8} fill={ACCENTS.sky} stroke={SURFACES.inkLine} strokeWidth="1.4" />
-                <text x={204} y={44} fill={INK.primary} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
-                  GOLDEN RTL CONE
-                </text>
-                <text x={204} y={72} fill={INK.primary} fontSize="12" fontFamily="JetBrains Mono, monospace">
-                  out_g = (a ^ b) &amp; en
-                </text>
-                <text x={204} y={94} fill={INK.muted} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-                  Output: <tspan fontWeight="700" fill={INK.skyLabel}>{goldOut}</tspan>
-                </text>
-
-                <rect
-                  x={190}
-                  y={134}
-                  width={224}
-                  height={78}
-                  rx={10}
-                  fill={SURFACES.sheet}
-                  stroke={SURFACES.inkLine}
-                  strokeWidth="1.8"
-                />
-                <rect
-                  x={190}
-                  y={134}
-                  width={224}
-                  height={24}
-                  rx={8}
-                  fill={isEquivalent ? ACCENTS.mint : ACCENTS.rose}
-                  stroke={SURFACES.inkLine}
-                  strokeWidth="1.4"
-                />
-                <text
-                  x={204}
-                  y={150}
-                  fill={INK.primary}
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  REVISED POST-ROUTE CONE
-                </text>
-                <text x={204} y={178} fill={INK.primary} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-                  {variant.formula}
-                </text>
-                <text x={204} y={200} fill={INK.muted} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-                  Output:{' '}
-                  <tspan fontWeight="700" fill={miterOut ? '#991B1B' : ACCENTS.mintDeep}>
-                    {revOut}
-                  </tspan>
-                </text>
-
-                <path
-                  d="M 414 66 L 460 66 L 460 106 L 492 106"
-                  fill="none"
-                  stroke={goldOut ? INK.skyLabel : SURFACES.line}
-                  strokeWidth="2.4"
-                />
-                <path
-                  d="M 414 174 L 460 174 L 460 134 L 492 134"
-                  fill="none"
-                  stroke={miterOut ? '#991B1B' : revOut ? ACCENTS.mintDeep : SURFACES.line}
-                  strokeWidth="2.4"
-                />
-
-                <rect
-                  x={492}
-                  y={84}
-                  width={150}
-                  height={72}
-                  rx={12}
-                  fill={miterOut ? ACCENTS.rose : ACCENTS.mint}
-                  stroke={SURFACES.inkLine}
-                  strokeWidth="2"
-                />
-                <text
-                  x={567}
-                  y={110}
-                  textAnchor="middle"
-                  fill={INK.primary}
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  MITER XOR
-                </text>
-                <text
-                  x={567}
-                  y={138}
-                  textAnchor="middle"
-                  fill={miterOut ? '#991B1B' : ACCENTS.mintDeep}
-                  fontSize="15"
-                  fontWeight="800"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  M = {miterOut} {miterOut ? '(BUG!)' : '(OK)'}
-                </text>
-              </svg>
-
-              <div className="ds-note mt-4 text-xs leading-relaxed">{variant.description}</div>
-            </div>
-
-            <div className="bg-ds-draft p-5">
-              <div className="mb-2.5 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
-                All 2^3 = 8 Input States (Click row)
-              </div>
-              <div className="overflow-hidden rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet">
-                <table className="w-full border-collapse text-center font-ds-mono text-xs tabular-nums">
-                  <thead>
-                    <tr className="border-b-[1.5px] border-ds-line bg-ds-draft text-xs font-bold text-ds-muted">
-                      <th className="py-2.5">a</th>
-                      <th className="py-2.5">b</th>
-                      <th className="py-2.5">en</th>
-                      <th className="py-2.5">Gold</th>
-                      <th className="py-2.5">Rev</th>
-                      <th className="py-2.5">Miter</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-ds-line">
-                    {truthTable.map((r, idx) => {
-                      const active = r.a === inA && r.b === inB && r.en === inEn;
-                      return (
-                        <tr
-                          key={idx}
-                          onClick={() => {
-                            setInA(r.a);
-                            setInB(r.b);
-                            setInEn(r.en);
-                          }}
-                          className={`cursor-pointer transition-colors ${
-                            active
-                              ? 'bg-ds-mint font-bold text-ds-ink'
-                              : r.miter
-                                ? 'bg-ds-rose/60 hover:bg-ds-rose'
-                                : 'hover:bg-ds-draft'
-                          }`}
-                        >
-                          <td className="py-2">{r.a}</td>
-                          <td className="py-2">{r.b}</td>
-                          <td className="py-2">{r.en}</td>
-                          <td className="py-2 font-bold text-ds-sky-ink">{r.gold}</td>
-                          <td className="py-2 font-bold text-ds-ink">{r.rev}</td>
-                          <td
-                            className={`py-2 font-bold ${
-                              r.miter ? 'text-[#991B1B]' : 'text-ds-mint-deep'
-                            }`}
-                          >
-                            {r.miter ? '1 FAIL' : '0'}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </LabFrame>
-      </section>
-
-      {/* Section 2: Real Yosys Formal Proof */}
-      <section className="mt-16 scroll-mt-20">
-        <div className="prose-measure">
-          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
-            Real Yosys Formal Proof on Our SKY130 Micro-Circuit
-          </h2>
-          <p className="mt-3 text-[16px] text-ds-ink-body">
-            We ran Yosys formal equivalence directly on our actual SKY130{' '}
-            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">micro_pipe</code> design: first proving our handwritten
-            Verilog RTL (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">micro_pipe.v</code>) formally equivalent to the
-            actual 56-cell post-route SKY130 netlist (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">6_final.v</code>),
-            and then injecting a single gate bug (swapping one{' '}
-            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd__xor2_1</code> cell to{' '}
-            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">xnor2_1</code>) to watch the SAT solver catch it instantly.
-          </p>
-        </div>
-
-        <LabFrame
-          title="Real Yosys Formal LEC Proof & SAT Counterexample Log"
-          subtitle="Toggle between the clean post-route formal proof and the 1-gate injected bug run."
-          provenance="Flow Output"
-          provenanceDetail={`Executed directly in ${yosys?.tool ?? 'Yosys'} comparing micro_pipe.v against post-route 6_final.v with SKY130 standard-cell functional Verilog models.`}
-          dark
-        >
-          {!yosys ? (
-            <div className="p-8 text-center font-ds-mono text-xs text-[#B8C4D8]">
-              Loading Yosys formal proof transcript...
-            </div>
-          ) : (
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ds-scope-border bg-ds-scope-panel px-5 py-3.5">
-                <div className="flex flex-wrap gap-2">
+                {firstCounterexample && (
                   <button
                     type="button"
-                    onClick={() => setYosysTab('pass')}
-                    className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
-                      yosysTab === 'pass'
-                        ? 'border-ds-mint bg-ds-mint text-ds-ink'
-                        : 'border-ds-scope-border bg-ds-scope-bg text-[#B8C4D8] hover:text-white'
+                    onClick={() => {
+                      setInA(firstCounterexample.a);
+                      setInB(firstCounterexample.b);
+                      setInEn(firstCounterexample.en);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-[10px] border-[1.5px] border-ds-ink-line bg-ds-rose px-3.5 py-2 font-ds-mono text-xs font-bold text-ds-ink shadow-ds-chip hover:bg-[#FCC2CB]"
+                  >
+                    <Crosshair className="h-3.5 w-3.5" strokeWidth={2} />
+                    <span>Jump to SAT Counterexample</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[1.25fr_0.75fr] lg:divide-x-[1.5px] lg:divide-y-0">
+              <div className="p-6">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-ds-mono font-bold text-ds-muted">Test Input Vector:</span>
+                    {[
+                      { name: 'a', val: inA, toggle: () => setInA((x) => 1 - x) },
+                      { name: 'b', val: inB, toggle: () => setInB((x) => 1 - x) },
+                      { name: 'en', val: inEn, toggle: () => setInEn((x) => 1 - x) },
+                    ].map((pin) => (
+                      <button
+                        key={pin.name}
+                        type="button"
+                        onClick={pin.toggle}
+                        className={`rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-bold tabular-nums transition-colors ${
+                          pin.val
+                            ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                            : 'border-ds-line bg-ds-draft text-ds-muted hover:border-ds-ink-line'
+                        }`}
+                      >
+                        {pin.name} = {pin.val}
+                      </button>
+                    ))}
+                  </div>
+
+                  <span
+                    className={`ds-badge ${
+                      isEquivalent ? 'bg-ds-mint text-ds-ink' : 'bg-ds-rose text-ds-ink'
                     }`}
                   >
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Run 1: Golden RTL vs. Post-Route 6_final.v (PROVEN)</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setYosysTab('fail')}
-                    className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
-                      yosysTab === 'fail'
-                        ? 'border-[#FCA5A5] bg-ds-rose text-ds-ink'
-                        : 'border-ds-scope-border bg-ds-scope-bg text-[#B8C4D8] hover:text-white'
-                    }`}
-                  >
-                    <AlertTriangle className="h-3.5 w-3.5" />
-                    <span>Run 2: 1-Gate Bug Injected (SAT COUNTEREXAMPLE)</span>
-                  </button>
+                    {isEquivalent ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 text-ds-mint-deep" />
+                    ) : (
+                      <AlertTriangle className="h-3.5 w-3.5 text-[#991B1B]" />
+                    )}
+                    {isEquivalent ? 'PROVEN EQUIVALENT (UNSAT)' : 'NON-EQUIVALENT (SAT BUG)'}
+                  </span>
                 </div>
 
-                <span className="font-ds-mono text-xs text-[#B8C4D8]">
-                  {yosysTab === 'pass'
-                    ? 'equiv_induct: 8 / 8 $equiv cells PROVEN'
-                    : 'minisat: FAIL counterexample discovered in < 0.1s'}
-                </span>
+                <svg viewBox="0 0 660 244" className="block w-full rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft">
+                  <rect x={18} y={56} width={104} height={128} rx={10} fill={SURFACES.sheet} stroke={SURFACES.inkLine} strokeWidth="1.6" />
+                  <text x={70} y={80} textAnchor="middle" fill={INK.muted} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    INPUTS
+                  </text>
+                  <text x={70} y={110} textAnchor="middle" fill={INK.primary} fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    a = {inA}
+                  </text>
+                  <text x={70} y={136} textAnchor="middle" fill={INK.primary} fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    b = {inB}
+                  </text>
+                  <text x={70} y={162} textAnchor="middle" fill={INK.primary} fontSize="12.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    en = {inEn}
+                  </text>
+
+                  <path d="M 122 100 L 160 100 L 160 66 L 190 66" fill="none" stroke={SURFACES.inkLine} strokeWidth="1.8" />
+                  <path d="M 122 140 L 160 140 L 160 174 L 190 174" fill="none" stroke={SURFACES.inkLine} strokeWidth="1.8" />
+
+                  <rect x={190} y={28} width={224} height={78} rx={10} fill={SURFACES.sheet} stroke={SURFACES.inkLine} strokeWidth="1.8" />
+                  <rect x={190} y={28} width={224} height={24} rx={8} fill={ACCENTS.sky} stroke={SURFACES.inkLine} strokeWidth="1.4" />
+                  <text x={204} y={44} fill={INK.primary} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                    GOLDEN RTL CONE
+                  </text>
+                  <text x={204} y={72} fill={INK.primary} fontSize="12" fontFamily="JetBrains Mono, monospace">
+                    out_g = (a ^ b) &amp; en
+                  </text>
+                  <text x={204} y={94} fill={INK.muted} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
+                    Output: <tspan fontWeight="700" fill={INK.skyLabel}>{goldOut}</tspan>
+                  </text>
+
+                  <rect
+                    x={190}
+                    y={134}
+                    width={224}
+                    height={78}
+                    rx={10}
+                    fill={SURFACES.sheet}
+                    stroke={SURFACES.inkLine}
+                    strokeWidth="1.8"
+                  />
+                  <rect
+                    x={190}
+                    y={134}
+                    width={224}
+                    height={24}
+                    rx={8}
+                    fill={isEquivalent ? ACCENTS.mint : ACCENTS.rose}
+                    stroke={SURFACES.inkLine}
+                    strokeWidth="1.4"
+                  />
+                  <text
+                    x={204}
+                    y={150}
+                    fill={INK.primary}
+                    fontSize="11.5"
+                    fontWeight="700"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    REVISED POST-ROUTE CONE
+                  </text>
+                  <text x={204} y={178} fill={INK.primary} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
+                    {variant.formula}
+                  </text>
+                  <text x={204} y={200} fill={INK.muted} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
+                    Output:{' '}
+                    <tspan fontWeight="700" fill={miterOut ? '#991B1B' : ACCENTS.mintDeep}>
+                      {revOut}
+                    </tspan>
+                  </text>
+
+                  <path
+                    d="M 414 66 L 460 66 L 460 106 L 492 106"
+                    fill="none"
+                    stroke={goldOut ? INK.skyLabel : SURFACES.line}
+                    strokeWidth="2.4"
+                  />
+                  <path
+                    d="M 414 174 L 460 174 L 460 134 L 492 134"
+                    fill="none"
+                    stroke={miterOut ? '#991B1B' : revOut ? ACCENTS.mintDeep : SURFACES.line}
+                    strokeWidth="2.4"
+                  />
+
+                  <rect
+                    x={492}
+                    y={84}
+                    width={150}
+                    height={72}
+                    rx={12}
+                    fill={miterOut ? ACCENTS.rose : ACCENTS.mint}
+                    stroke={SURFACES.inkLine}
+                    strokeWidth="2"
+                  />
+                  <text
+                    x={567}
+                    y={110}
+                    textAnchor="middle"
+                    fill={INK.primary}
+                    fontSize="11.5"
+                    fontWeight="700"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    MITER XOR
+                  </text>
+                  <text
+                    x={567}
+                    y={138}
+                    textAnchor="middle"
+                    fill={miterOut ? '#991B1B' : ACCENTS.mintDeep}
+                    fontSize="15"
+                    fontWeight="800"
+                    fontFamily="JetBrains Mono, monospace"
+                  >
+                    M = {miterOut} {miterOut ? '(BUG!)' : '(OK)'}
+                  </text>
+                </svg>
+
+                <div className="ds-note mt-4 text-xs leading-relaxed">{variant.description}</div>
               </div>
 
-              <div className="p-5">
-                <pre className="silicon-scroll max-h-96 overflow-auto rounded-[12px] border border-ds-scope-border bg-[#070A10] p-4 font-ds-mono text-xs leading-relaxed text-[#E2E8F0]">
-                  {yosysTab === 'pass' ? yosys.passLog : yosys.failLog}
-                </pre>
+              <div className="bg-ds-draft p-5">
+                <div className="mb-2.5 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                  All 2^3 = 8 Input States (Click row)
+                </div>
+                <div className="overflow-hidden rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet">
+                  <table className="w-full border-collapse text-center font-ds-mono text-xs tabular-nums">
+                    <thead>
+                      <tr className="border-b-[1.5px] border-ds-line bg-ds-draft text-xs font-bold text-ds-muted">
+                        <th className="py-2.5">a</th>
+                        <th className="py-2.5">b</th>
+                        <th className="py-2.5">en</th>
+                        <th className="py-2.5">Gold</th>
+                        <th className="py-2.5">Rev</th>
+                        <th className="py-2.5">Miter</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-ds-line">
+                      {truthTable.map((r, idx) => {
+                        const active = r.a === inA && r.b === inB && r.en === inEn;
+                        return (
+                          <tr
+                            key={idx}
+                            onClick={() => {
+                              setInA(r.a);
+                              setInB(r.b);
+                              setInEn(r.en);
+                            }}
+                            className={`cursor-pointer transition-colors ${
+                              active
+                                ? 'bg-ds-mint font-bold text-ds-ink'
+                                : r.miter
+                                  ? 'bg-ds-rose/60 hover:bg-ds-rose'
+                                  : 'hover:bg-ds-draft'
+                            }`}
+                          >
+                            <td className="py-2">{r.a}</td>
+                            <td className="py-2">{r.b}</td>
+                            <td className="py-2">{r.en}</td>
+                            <td className="py-2 font-bold text-ds-sky-ink">{r.gold}</td>
+                            <td className="py-2 font-bold text-ds-ink">{r.rev}</td>
+                            <td
+                              className={`py-2 font-bold ${
+                                r.miter ? 'text-[#991B1B]' : 'text-ds-mint-deep'
+                              }`}
+                            >
+                              {r.miter ? '1 FAIL' : '0'}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
-          )}
-        </LabFrame>
-      </section>
+          </LabFrame>
+        </section>
+      )}
 
-      <CheckYourself
-        chapterId="lec"
-        questions={LEC_QUESTIONS}
-        onChapterCompleted={onChapterCompleted}
-      />
+      {/* Section 2: Real Yosys Formal Proof */}
+      {page.slug === 'proof' && (
+        <section className="mt-8">
+          <div className="prose-measure">
+            <p className="text-[16px] text-ds-ink-body">
+              We ran Yosys formal equivalence directly on our actual SKY130{' '}
+              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">micro_pipe</code> design: first proving our handwritten
+              Verilog RTL (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">micro_pipe.v</code>) formally equivalent to the
+              actual 56-cell post-route SKY130 netlist (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">6_final.v</code>),
+              and then injecting a single gate bug (swapping one{' '}
+              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd__xor2_1</code> cell to{' '}
+              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">xnor2_1</code>) to watch the SAT solver catch it instantly.
+            </p>
+          </div>
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
-        <Link to="/chapter/physical" className="ds-btn ds-btn-compact no-underline">
-          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-          <span>Previous: Physical Verification (DRC, LVS, Antenna)</span>
-        </Link>
-        <Link to="/explorer" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
-          <span>Explore the Full 2D &amp; 3D Silicon Explorer</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={2} />
-        </Link>
-      </div>
-    </article>
+          <LabFrame
+            title="Real Yosys Formal LEC Proof & SAT Counterexample Log"
+            subtitle="Toggle between the clean post-route formal proof and the 1-gate injected bug run."
+            provenance="Flow Output"
+            provenanceDetail={`Executed directly in ${yosys?.tool ?? 'Yosys'} comparing micro_pipe.v against post-route 6_final.v with SKY130 standard-cell functional Verilog models.`}
+            dark
+          >
+            {!yosys ? (
+              <div className="p-8 text-center font-ds-mono text-xs text-[#B8C4D8]">
+                Loading Yosys formal proof transcript...
+              </div>
+            ) : (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ds-scope-border bg-ds-scope-panel px-5 py-3.5">
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setYosysTab('pass')}
+                      className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
+                        yosysTab === 'pass'
+                          ? 'border-ds-mint bg-ds-mint text-ds-ink'
+                          : 'border-ds-scope-border bg-ds-scope-bg text-[#B8C4D8] hover:text-white'
+                      }`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      <span>Run 1: Golden RTL vs. Post-Route 6_final.v (PROVEN)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setYosysTab('fail')}
+                      className={`inline-flex items-center gap-1.5 rounded-[9px] border px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
+                        yosysTab === 'fail'
+                          ? 'border-[#FCA5A5] bg-ds-rose text-ds-ink'
+                          : 'border-ds-scope-border bg-ds-scope-bg text-[#B8C4D8] hover:text-white'
+                      }`}
+                    >
+                      <AlertTriangle className="h-3.5 w-3.5" />
+                      <span>Run 2: 1-Gate Bug Injected (SAT COUNTEREXAMPLE)</span>
+                    </button>
+                  </div>
+
+                  <span className="font-ds-mono text-xs text-[#B8C4D8]">
+                    {yosysTab === 'pass'
+                      ? 'equiv_induct: 8 / 8 $equiv cells PROVEN'
+                      : 'minisat: FAIL counterexample discovered in < 0.1s'}
+                  </span>
+                </div>
+
+                <div className="p-5">
+                  <pre className="silicon-scroll max-h-96 overflow-auto rounded-[12px] border border-ds-scope-border bg-[#070A10] p-4 font-ds-mono text-xs leading-relaxed text-[#E2E8F0]">
+                    {yosysTab === 'pass' ? yosys.passLog : yosys.failLog}
+                  </pre>
+                </div>
+              </div>
+            )}
+          </LabFrame>
+        </section>
+      )}
+
+      {pageQuestions.length > 0 && (
+        <CheckYourself
+          key={checkId}
+          chapterId={checkId}
+          questions={pageQuestions}
+          onChapterCompleted={onChapterCompleted}
+        />
+      )}
+    </TopicShell>
   );
 }

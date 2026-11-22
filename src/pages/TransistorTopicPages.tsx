@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import type { ManifestData, MosfetSweepsData } from '../types/chip';
 import { loadMosfetSweeps } from '../data/loader';
-import { COURSE_TOPICS, TRANSISTOR_PAGES } from '../data/course';
+import { findTopic } from '../data/course';
 import { formatCurrentUa } from '../lib/mosfet';
 import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
@@ -24,8 +24,8 @@ interface TopicPageProps {
   onChapterCompleted: (chapterId: string) => void;
 }
 
-const TOPIC = COURSE_TOPICS[0];
-const [SWITCH_PAGE, BUILD_PAGE, OPERATE_PAGE, CMOS_PAGE] = TRANSISTOR_PAGES;
+const TOPIC = findTopic('transistors');
+const [SWITCH_PAGE, BUILD_PAGE, OPERATE_PAGE, CMOS_PAGE] = TOPIC.pages;
 
 function useMosfetSweeps(): { sweeps: MosfetSweepsData | null; error: string | null } {
   const [sweeps, setSweeps] = useState<MosfetSweepsData | null>(null);
@@ -192,7 +192,7 @@ export function TransistorSwitchPage({ manifest, completedChapters, onChapterCom
         <SectionHeading>Where this topic goes</SectionHeading>
         <div className="ds-sheet mt-5 overflow-hidden">
           <div className="divide-y-[1.5px] divide-ds-line">
-            {TRANSISTOR_PAGES.slice(1).map((p, i) => (
+            {TOPIC.pages.slice(1).map((p, i) => (
               <Link
                 key={p.slug}
                 to={p.path}
@@ -604,7 +604,7 @@ function OperateLabs({ sweeps }: { sweeps: MosfetSweepsData }) {
           current does not stop at the threshold. It falls off a cliff, dropping by a factor of ten for every{' '}
           {swing !== null ? `${swing.toFixed(0)} mV` : 'fraction of a volt'} the gate is lowered, but it never
           reaches zero. That residual trickle is why an idle chip still drains a battery, and it returns later
-          in the Power chapter as leakage.
+          in the Power topic as leakage.
         </p>
       </section>
 
@@ -874,11 +874,11 @@ function CmosLabs({ sweeps }: { sweeps: MosfetSweepsData }) {
           analysis. Sum the leakage and the switching current of every gate and you have the power budget.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Link to="/chapter/timing" className="ds-btn ds-btn-compact no-underline">
+          <Link to="/learn/timing/paths" className="ds-btn ds-btn-compact no-underline">
             <span>See delay become Timing (STA)</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
           </Link>
-          <Link to="/chapter/power" className="ds-btn ds-btn-compact no-underline">
+          <Link to="/learn/power/breakdown" className="ds-btn ds-btn-compact no-underline">
             <span>See leakage become Power</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
           </Link>
@@ -899,7 +899,6 @@ export function TransistorCmosPage({ completedChapters, onChapterCompleted }: To
       topic={TOPIC}
       page={CMOS_PAGE}
       completedChapters={completedChapters}
-      nextTopic={{ label: 'Back to the Course Map', path: '/' }}
       lead={
         <>
           <p>
