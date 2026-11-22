@@ -1,28 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Check, ChevronDown, ChevronRight, Layers, Scale } from 'lucide-react';
-import {
-  COURSE_PAGES,
-  COURSE_PARTS,
-  COURSE_TOPICS,
-  findPageByPath,
-  topicPageCheckId,
-  type CoursePart,
-} from '../data/course';
-
-/** Parts split into two columns of roughly equal height for the Topics menu. */
-const PART_COLUMNS: CoursePart[][] = (() => {
-  const rows = (part: CoursePart) => part.topics.length + 1;
-  const total = COURSE_PARTS.reduce((sum, part) => sum + rows(part), 0);
-  let filled = 0;
-  let split = 0;
-  for (const part of COURSE_PARTS) {
-    if (filled + rows(part) / 2 > total / 2) break;
-    filled += rows(part);
-    split += 1;
-  }
-  return [COURSE_PARTS.slice(0, split), COURSE_PARTS.slice(split)];
-})();
+import { BookOpen, Check, ChevronDown, Layers, Scale } from 'lucide-react';
+import { COURSE_PAGES, COURSE_PARTS, findPageByPath, topicPageCheckId } from '../data/course';
 
 interface TopNavProps {
   completedChapters: Set<string>;
@@ -33,7 +12,7 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
   const { pathname } = useLocation();
   const current = findPageByPath(pathname);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [browsedTopicId, setBrowsedTopicId] = useState(COURSE_TOPICS[0].id);
+  const [browsedPartId, setBrowsedPartId] = useState(COURSE_PARTS[0].id);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,11 +37,11 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
   }, []);
 
   const toggleMenu = () => {
-    if (!menuOpen) setBrowsedTopicId(current?.topic.id ?? COURSE_TOPICS[0].id);
+    if (!menuOpen) setBrowsedPartId(current?.topic.partId ?? COURSE_PARTS[0].id);
     setMenuOpen((v) => !v);
   };
 
-  const browsed = COURSE_TOPICS.find((t) => t.id === browsedTopicId) ?? COURSE_TOPICS[0];
+  const browsedPart = COURSE_PARTS.find((p) => p.id === browsedPartId) ?? COURSE_PARTS[0];
 
   return (
     <header className="sticky top-0 z-40 border-b-[1.5px] border-ds-line bg-ds-canvas/95 backdrop-blur-xs">
@@ -125,134 +104,137 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
               {menuOpen && (
                 <div
                   id="topics-menu"
-                  className="absolute left-0 top-full mt-2.5 grid whitespace-normal max-h-[calc(100dvh-96px)] w-[min(860px,calc(100vw-270px))] grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)] overflow-hidden rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-sheet shadow-ds-sheet"
+                  className="absolute left-0 top-full mt-2.5 grid max-h-[calc(100dvh-96px)] w-[min(880px,calc(100vw-270px))] grid-cols-[208px_minmax(0,1fr)] overflow-hidden whitespace-normal rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-sheet shadow-ds-sheet"
                 >
-                  {/* Level 1: parts and their topics, in two columns so the whole course fits without scrolling */}
-                  <div className="silicon-scroll col-span-2 grid max-h-[calc(100dvh-99px)] grid-cols-2 gap-x-2 overflow-y-auto border-r-[1.5px] border-ds-line bg-ds-draft p-2.5">
-                    {PART_COLUMNS.map((column, colIdx) => (
-                      <div key={colIdx}>
-                        {column.map((part, partIdx) => (
-                          <div key={part.id} className={partIdx > 0 ? 'mt-2' : ''}>
-                            <div className="px-3 pb-1 pt-1.5 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
-                              {part.title}
-                            </div>
-                            <ul className="space-y-0.5">
-                              {part.topics.map((topic) => {
-                                const isBrowsed = topic.id === browsed.id;
-                                const isCurrent = topic.id === current?.topic.id;
-                                const planned = topic.status === 'planned';
-                                return (
-                                  <li key={topic.id}>
-                                    <button
-                                      type="button"
-                                      aria-pressed={isBrowsed}
-                                      onMouseEnter={() => setBrowsedTopicId(topic.id)}
-                                      onFocus={() => setBrowsedTopicId(topic.id)}
-                                      onClick={() => setBrowsedTopicId(topic.id)}
-                                      className={`flex w-full items-center gap-2.5 rounded-[9px] border-[1.5px] px-3 py-2 text-left text-[13.5px] transition-colors ${
-                                        isBrowsed
-                                          ? 'border-ds-ink-line bg-ds-sheet font-semibold text-ds-ink'
-                                          : 'border-transparent text-ds-ink hover:bg-ds-sheet'
-                                      }`}
-                                    >
-                                      <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-muted">
-                                        {topic.number}
-                                      </span>
-                                      <span className={`min-w-0 flex-1 truncate ${planned ? 'text-ds-muted' : ''}`}>
-                                        {topic.shortTitle}
-                                      </span>
-                                      {isCurrent && (
-                                        <span
-                                          className="h-2 w-2 shrink-0 rounded-full border border-ds-ink-line bg-ds-mint-deep"
-                                          aria-label="You are here"
-                                        />
-                                      )}
-                                      <ChevronRight
-                                        className={`h-3.5 w-3.5 shrink-0 ${isBrowsed ? 'text-ds-ink' : 'text-ds-sep'}`}
-                                        strokeWidth={2}
-                                      />
-                                    </button>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </div>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Level 2: the pages of the topic being browsed */}
-                  <div className="silicon-scroll flex max-h-[calc(100dvh-99px)] flex-col overflow-y-auto p-4">
-                    <div className="font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
-                      {browsed.partTitle} / Topic {browsed.number}
-                    </div>
-                    <div className="mt-1 font-ds-display text-[18px] font-bold leading-snug text-ds-ink">
-                      {browsed.title}
-                    </div>
-                    <p className="mt-1.5 text-[13.5px] leading-relaxed text-ds-muted">{browsed.question}</p>
-
-                    {browsed.status === 'ready' ? (
-                      <ol className="mt-3 space-y-1">
-                        {browsed.pages.map((pg, i) => {
-                          const active = pathname === pg.path;
-                          const solved = completedChapters.has(topicPageCheckId(browsed.id, pg.slug));
-                          return (
-                            <li key={pg.slug}>
-                              <Link
-                                to={pg.path}
-                                aria-current={active ? 'page' : undefined}
-                                className={`flex items-center gap-2.5 rounded-[9px] border-[1.5px] px-3 py-2 text-[13.5px] no-underline transition-colors ${
-                                  active
-                                    ? 'border-ds-ink-line bg-ds-mint font-semibold text-ds-ink'
-                                    : 'border-ds-line text-ds-ink hover:border-ds-ink-line hover:bg-ds-mint-tint'
-                                }`}
-                              >
-                                <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-muted">
-                                  {String(i + 1).padStart(2, '0')}
-                                </span>
-                                <span className="min-w-0 flex-1 truncate">{pg.label}</span>
-                                {solved && (
-                                  <Check className="h-3.5 w-3.5 shrink-0 text-ds-mint-deep" strokeWidth={2.6} aria-label="Completed" />
-                                )}
-                                <span className="shrink-0 font-ds-mono text-xs text-ds-muted">{pg.minutes} min</span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                        {browsed.plannedPages && (
-                          <li className="px-3 pt-2 text-[13px] leading-relaxed text-ds-muted">
-                            Planned next: {browsed.plannedPages.join('; ')}
-                          </li>
-                        )}
-                      </ol>
-                    ) : (
-                      <div className="mt-3 rounded-[11px] border-[1.5px] border-dashed border-ds-line px-3.5 py-3">
-                        <div className="font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
-                          Planned, not yet written
-                        </div>
-                        <ul className="mt-2 space-y-1 text-[13.5px] text-ds-muted">
-                          {(browsed.plannedPages ?? []).map((name) => (
-                            <li key={name}>{name}</li>
-                          ))}
-                        </ul>
-                        {browsed.related && (
-                          <p className="mt-2.5 text-[13.5px] text-ds-muted">
-                            Available now:{' '}
-                            {browsed.related.map((rel, i) => (
-                              <span key={rel.path}>
-                                {i > 0 && ', '}
-                                <Link to={rel.path} className="font-semibold text-ds-mint-deep underline">
-                                  {rel.label}
-                                </Link>
+                  {/* Level 1: the parts. They switch on click only, never on hover, so the pointer can take any route to a page link. */}
+                  <ul
+                    aria-label="Course parts"
+                    className="silicon-scroll max-h-[calc(100dvh-99px)] space-y-1 overflow-y-auto border-r-[1.5px] border-ds-line bg-ds-draft p-2.5"
+                  >
+                    {COURSE_PARTS.map((part) => {
+                      const isBrowsed = part.id === browsedPart.id;
+                      const isCurrent = part.id === current?.topic.partId;
+                      const pageCount = part.topics.reduce((sum, topic) => sum + topic.pages.length, 0);
+                      const topicCount = part.topics.length === 1 ? '1 topic' : `${part.topics.length} topics`;
+                      return (
+                        <li key={part.id}>
+                          <button
+                            type="button"
+                            aria-pressed={isBrowsed}
+                            onClick={() => setBrowsedPartId(part.id)}
+                            className={`flex w-full items-center gap-2.5 rounded-[10px] border-[1.5px] px-3 py-2 text-left transition-colors ${
+                              isBrowsed
+                                ? 'border-ds-ink-line bg-ds-sheet shadow-ds-chip'
+                                : 'border-transparent hover:bg-ds-sheet'
+                            }`}
+                          >
+                            <span className="min-w-0 flex-1">
+                              <span className="block text-[14.5px] font-semibold leading-snug text-ds-ink">
+                                {part.title}
                               </span>
-                            ))}
-                          </p>
-                        )}
-                      </div>
-                    )}
+                              <span className="mt-0.5 block font-ds-mono text-xs text-ds-muted">
+                                {pageCount > 0
+                                  ? `${topicCount}, ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}`
+                                  : `${topicCount}, planned`}
+                              </span>
+                            </span>
+                            {isCurrent && (
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full border border-ds-ink-line bg-ds-mint-deep"
+                                aria-label="You are here"
+                              />
+                            )}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
 
-                    <div className="mt-auto pt-4">
+                  {/* Level 2: every topic of the selected part, with its pages as direct links */}
+                  <div className="silicon-scroll flex max-h-[calc(100dvh-99px)] min-h-[440px] flex-col overflow-y-auto p-4">
+                    <div className="font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                      {browsedPart.title} / {browsedPart.topics.length === 1 ? '1 topic' : `${browsedPart.topics.length} topics`}
+                    </div>
+                    <p className="mt-1 text-[13.5px] leading-relaxed text-ds-muted">{browsedPart.summary}</p>
+
+                    <ul className="mt-3.5 columns-2 gap-x-5">
+                      {browsedPart.topics.map((topic) => (
+                        <li key={topic.id} className="break-inside-avoid pb-4">
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-muted">
+                              {topic.number}
+                            </span>
+                            <span className="min-w-0 flex-1 font-ds-display text-[15.5px] font-bold leading-snug text-ds-ink">
+                              {topic.shortTitle}
+                            </span>
+                            {topic.status === 'planned' && (
+                              <span className="shrink-0 font-ds-mono text-xs font-semibold text-ds-muted">Planned</span>
+                            )}
+                          </div>
+
+                          {topic.status === 'ready' ? (
+                            <>
+                              <ol className="mt-2 space-y-1">
+                                {topic.pages.map((pg, i) => {
+                                  const active = pathname === pg.path;
+                                  const solved = completedChapters.has(topicPageCheckId(topic.id, pg.slug));
+                                  return (
+                                    <li key={pg.slug}>
+                                      <Link
+                                        to={pg.path}
+                                        aria-current={active ? 'page' : undefined}
+                                        className={`flex items-center gap-2.5 rounded-[9px] border-[1.5px] px-3 py-2 text-[13.5px] no-underline transition-colors ${
+                                          active
+                                            ? 'border-ds-ink-line bg-ds-mint font-semibold text-ds-ink'
+                                            : 'border-ds-line text-ds-ink hover:border-ds-ink-line hover:bg-ds-mint-tint'
+                                        }`}
+                                      >
+                                        <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-muted">
+                                          {String(i + 1).padStart(2, '0')}
+                                        </span>
+                                        <span className="min-w-0 flex-1 truncate">{pg.label}</span>
+                                        {solved && (
+                                          <Check className="h-3.5 w-3.5 shrink-0 text-ds-mint-deep" strokeWidth={2.6} aria-label="Completed" />
+                                        )}
+                                        <span className="shrink-0 font-ds-mono text-xs text-ds-muted">{pg.minutes} min</span>
+                                      </Link>
+                                    </li>
+                                  );
+                                })}
+                              </ol>
+                              {topic.plannedPages && (
+                                <p className="mt-2 px-3 text-[13px] leading-relaxed text-ds-muted">
+                                  Planned next: {topic.plannedPages.join('; ')}
+                                </p>
+                              )}
+                            </>
+                          ) : (
+                            <>
+                              <ul className="mt-2 space-y-1 border-l-[1.5px] border-dashed border-ds-line pl-3 text-[13.5px] leading-snug text-ds-muted">
+                                {(topic.plannedPages ?? []).map((name) => (
+                                  <li key={name}>{name}</li>
+                                ))}
+                              </ul>
+                              {topic.related && (
+                                <p className="mt-2 pl-3 text-[13.5px] text-ds-muted">
+                                  Available now:{' '}
+                                  {topic.related.map((rel, i) => (
+                                    <span key={rel.path}>
+                                      {i > 0 && ', '}
+                                      <Link to={rel.path} className="font-semibold text-ds-mint-deep underline">
+                                        {rel.label}
+                                      </Link>
+                                    </span>
+                                  ))}
+                                </p>
+                              )}
+                            </>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-auto border-t-[1.5px] border-ds-line pt-3">
                       <Link
                         to="/reference"
                         className="inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-ds-mint-deep underline"

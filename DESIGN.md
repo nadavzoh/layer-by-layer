@@ -253,7 +253,7 @@ Every component is defined in `src/design-system/primitives.css` and documented 
 ### Navigation
 - **IC Stack Progression Rail:** Horizontal pill strip inside `#FFFFFF` container (`1.5px solid #CBD7CE`, `12px` radius, `8px 10px` padding) stepping through chip abstraction layers (`01 Transistor / 02 CMOS Gate / 03 Standard Cell / 04 Metal Stack / 05 Timing Signoff`). Active node uses Channel Mint (`#C6E6AB`), `1.5px solid #1C2620`, and `0 2px 0 #1C2620` elevation.
 - **Page Rail:** The same pill strip at the top of every course page, labelled `Part / Topic` and listing that topic's pages. It is the only in-page navigation; there is no sidebar.
-- **Topics Menu:** Two-level panel opened from the top bar. Left column lists the parts and their topics; right column lists the pages of the topic being browsed (or what a planned topic will cover), so any page is two clicks away.
+- **Topics Menu:** Two-level panel opened from the top bar. A left rail lists the parts and switches on click only, never on hover. The right side lists every topic of the selected part with its pages as direct links (or what a planned topic will cover), so any page is two clicks away.
 
 ## Do's and Don'ts
 

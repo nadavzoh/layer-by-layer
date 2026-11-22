@@ -17,6 +17,11 @@ const ROUTES = [
   '/learn/transistors/build',
   '/learn/transistors/operate',
   '/learn/transistors/cmos-pair',
+  '/learn/gates/pairs',
+  '/learn/gates/flip-flop',
+  '/learn/gates/capture-window',
+  '/learn/gates/cell',
+  '/learn/gates/library-files',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -226,6 +231,100 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '19-lec-yosys-proof.png'), fullPage: true });
     console.log('Captured 18-lec-miter-lab.png & 19-lec-yosys-proof.png');
 
+    // 8a. Logic Gates & Standard Cells topic (5 pages, real SKY130 cell simulations and library files)
+    await page.goto(`${BASE_URL}/learn/gates/pairs`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label*="NAND gate schematic"]');
+    await page.getByRole('radiogroup', { name: 'Input A' }).getByRole('radio', { name: /^0 / }).click();
+    await page.waitForTimeout(250);
+    if ((await page.locator('svg[aria-label*="A is 0, B is 1, output Y is 1"]').count()) !== 1) {
+      errors.push('NAND lab did not show Y = 1 for A = 0, B = 1');
+    }
+    if ((await page.locator('svg[aria-label*="input A falls and the output responds after"]').count()) !== 1) {
+      errors.push('NAND lab did not replay the simulated edge for the input that was flipped');
+    }
+    await checkNoOverflow(page, '/learn/gates/pairs (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '30-gates-nand.png'), fullPage: true });
+    await page.getByRole('radiogroup', { name: 'Gate' }).getByRole('radio', { name: 'NOR' }).click();
+    await page.getByRole('radiogroup', { name: 'Input B' }).getByRole('radio', { name: /^0 / }).click();
+    await page.waitForTimeout(250);
+    if ((await page.locator('svg[aria-label*="NOR gate schematic: A is 0, B is 0, output Y is 1"]').count()) !== 1) {
+      errors.push('NOR lab did not show Y = 1 for A = 0, B = 0');
+    }
+    await page.locator('svg[aria-label*="NOR gate schematic"]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(OUT_DIR, '31-gates-nor-lab.png') });
+
+    await page.goto(`${BASE_URL}/learn/gates/flip-flop`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label*="Simulated flip-flop waveforms"]');
+    await page.getByRole('button', { name: 'First rising edge' }).click();
+    await page.waitForTimeout(250);
+    if ((await page.locator('svg[aria-label*="The clock is high, so the master latch is closed"]').count()) !== 1) {
+      errors.push('Flip-flop lab did not show the master latch closed after the rising edge');
+    }
+    await checkNoOverflow(page, '/learn/gates/flip-flop (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '32-gates-flip-flop.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/gates/capture-window`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('#data-arrival');
+    const arrival = page.locator('#data-arrival');
+    const lastStep = Number(await arrival.getAttribute('max'));
+    let lastCaptured = -1;
+    for (let i = 0; i <= lastStep; i += 1) {
+      await arrival.fill(String(i));
+      if ((await page.getByText('New value captured', { exact: true }).count()) === 1) lastCaptured = i;
+    }
+    if (lastCaptured <= 0 || lastCaptured >= lastStep) errors.push('Capture sweep should pass for early data and fail for late data');
+    await arrival.fill(String(lastCaptured));
+    await page.waitForTimeout(250);
+    await checkNoOverflow(page, '/learn/gates/capture-window (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '33-gates-capture-last-pass.png'), fullPage: true });
+    await arrival.fill(String(lastCaptured + 1));
+    await page.waitForTimeout(250);
+    if ((await page.getByText('Missed', { exact: true }).count()) < 1) errors.push('Capture lab did not report a missed capture one step past the boundary');
+    await arrival.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(OUT_DIR, '34-gates-capture-missed.png') });
+    await page.getByRole('radio', { name: /D falls/ }).click();
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(OUT_DIR, '35-gates-capture-falling.png') });
+
+    await page.goto(`${BASE_URL}/learn/gates/cell`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label*="Drawn layout of sky130_fd_sc_hd__nand2_1"]');
+    await checkNoOverflow(page, '/learn/gates/cell (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '36-gates-cell-nand.png'), fullPage: true });
+    for (const [label, cell] of [['NOR', 'nor2_1'], ['NAND, 4x drive', 'nand2_4'], ['Inverter', 'inv_1'], ['Flip-flop', 'dfxtp_1']]) {
+      await page.getByRole('radiogroup', { name: 'Cell to show' }).getByRole('radio', { name: label, exact: true }).click();
+      await page.waitForSelector(`svg[aria-label*="Drawn layout of sky130_fd_sc_hd__${cell}"]`);
+    }
+    await page.getByRole('button', { name: /^Metal 1/ }).click();
+    await page.waitForTimeout(250);
+    await checkNoOverflow(page, '/learn/gates/cell flip-flop (1440px)', errors);
+    await page.locator('svg[aria-label*="Drawn layout of"]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(OUT_DIR, '37-gates-cell-flop.png') });
+    await page.getByRole('radiogroup', { name: 'Drive strength' }).getByRole('radio', { name: 'nand2_4' }).click();
+    await page.locator('#drive-load').fill('900');
+    await page.waitForTimeout(250);
+    await page.locator('#drive-load').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(OUT_DIR, '38-gates-drive-strength.png') });
+
+    await page.goto(`${BASE_URL}/learn/gates/library-files`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('button', { name: /cell_fall/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'A timing arc and its delay table' }).count()) !== 1) {
+      errors.push('File viewer did not explain the selected Liberty part');
+    }
+    await checkNoOverflow(page, '/learn/gates/library-files (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '39-gates-files-liberty.png') });
+    for (const [tab, shot] of [['LEF', '40-gates-files-lef'], ['Technology LEF', '41-gates-files-tlef'], ['CDL netlist', '42-gates-files-cdl'], ['In a design', '43-gates-files-instance']]) {
+      await page.getByRole('tab', { name: tab, exact: true }).click();
+      await page.waitForTimeout(200);
+      await checkNoOverflow(page, `/learn/gates/library-files ${tab} (1440px)`, errors);
+      await page.screenshot({ path: path.join(OUT_DIR, `${shot}.png`) });
+    }
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(OUT_DIR, '44-gates-files-full.png'), fullPage: true });
+    console.log('Captured 30 to 44 gates and standard cells screenshots');
+
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
@@ -268,13 +367,20 @@ async function main() {
     const handoff = page.getByRole('link', { name: /^Next topic: / });
     if ((await handoff.count()) !== 1) errors.push('Last page of a topic should link to the next written topic');
 
-    // 8d. Home now remembers the last course page, and the Topics menu reaches any page in two clicks
+    // 8d. Home now remembers the last course page, and the Topics menu reaches any page by part, then page
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     const continueLink = page.getByRole('link', { name: /^Continue: Transistors, The CMOS Pair/ });
     if ((await continueLink.count()) !== 1) errors.push('Home did not offer to continue at the last opened page');
     await page.screenshot({ path: path.join(OUT_DIR, '01b-home-continue.png') });
     await page.locator('button[aria-controls="topics-menu"]').click();
-    await page.locator('#topics-menu').getByRole('button', { name: /Power & IR Drop/ }).hover();
+    // Parts switch on click only, never on hover
+    const partsRail = page.locator('#topics-menu').getByRole('list', { name: 'Course parts' });
+    await partsRail.getByRole('button', { name: /^Signoff/ }).hover();
+    await page.waitForTimeout(200);
+    if ((await page.locator('#topics-menu').getByRole('link', { name: /Where Power Goes/ }).count()) !== 0) {
+      errors.push('Hovering a part in the Topics menu must not switch parts');
+    }
+    await partsRail.getByRole('button', { name: /^Signoff/ }).click();
     await page.waitForTimeout(200);
     await checkNoOverflow(page, 'Topics menu open (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '05-topics-menu.png') });
@@ -330,6 +436,11 @@ async function main() {
     await page.goto(`${BASE_URL}/learn/noise/coupling`, { waitUntil: 'networkidle' });
     await page.locator('button[aria-controls="topics-menu"]').click();
     await page.waitForTimeout(200);
+    const openPart = page.locator('#topics-menu').getByRole('button', { name: /^Signoff/, pressed: true });
+    if ((await openPart.count()) !== 1) errors.push('Topics menu should open on the part of the page being read');
+    if ((await page.locator('#topics-menu a[aria-current="page"]').count()) !== 1) {
+      errors.push('Topics menu should mark the page being read');
+    }
     await checkNoOverflow(page, 'Topics menu open (1024px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '05b-topics-menu-1024.png') });
     console.log(`PASS: Narrow 1024px overflow sweep completed across all ${ROUTES.length} routes.`);
