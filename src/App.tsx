@@ -41,6 +41,9 @@ const PlacementLogsPage = lazy(() => import('./pages/PlacementFilesTopicPages').
 const ClockTreeTreePage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeTreePage })));
 const ClockTreeSkewPage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeSkewPage })));
 const ClockTreeReportsPage = lazy(() => import('./pages/ClockTreeFilesTopicPages').then((m) => ({ default: m.ClockTreeReportsPage })));
+const RoutingGlobalPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingGlobalPage })));
+const RoutingDetailedPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingDetailedPage })));
+const RoutingFilesPage = lazy(() => import('./pages/RoutingFilesTopicPages').then((m) => ({ default: m.RoutingFilesPage })));
 const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
 const TransistorBuildPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorBuildPage })));
 const TransistorOperatePage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorOperatePage })));
@@ -255,6 +258,18 @@ export function App() {
                   return <ClockTreeSkewPage {...props} />;
                 default:
                   return <ClockTreeReportsPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('routing', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'global':
+                  return <RoutingGlobalPage {...props} />;
+                case 'detailed':
+                  return <RoutingDetailedPage {...props} />;
+                default:
+                  return <RoutingFilesPage {...props} />;
               }
             })}
 

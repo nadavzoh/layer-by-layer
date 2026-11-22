@@ -38,6 +38,9 @@ const ROUTES = [
   '/learn/clock-tree/tree',
   '/learn/clock-tree/skew',
   '/learn/clock-tree/reports',
+  '/learn/routing/global',
+  '/learn/routing/detailed',
+  '/learn/routing/files',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -628,6 +631,66 @@ async function main() {
     await checkNoOverflow(page, '/learn/clock-tree/reports (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '89-clock-reports-full.png'), fullPage: true });
     console.log('Captured 80 to 89 clock tree screenshots');
+
+    // 8h. Routing topic (3 pages: the global router's tiles, one net down to its wires, the files of the flow)
+    await page.goto(`${BASE_URL}/learn/routing/global`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.getByText('11 x 11', { exact: true }).count()) < 1) {
+      errors.push('Tile lab: the first step should show the 11 by 11 tiles of gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '90-routing-tiles.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] circle').count()) !== 4) {
+      errors.push('Tile lab: the corridor step should mark the 4 pins of net _020_ of gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '91-routing-corridor.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.getByRole('radio', { name: 'met2', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('15/15', { exact: true }).count()) !== 1) {
+      errors.push('Tile lab: met2 of gcd should show its one full crossing, 15 of 15 tracks');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '92-routing-load.png') });
+    await page.getByRole('radio', { name: 'riscv', exact: true }).click();
+    await page.waitForTimeout(300);
+    await checkNoOverflow(page, '/learn/routing/global (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '93-routing-global-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/routing/detailed`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.screenshot({ path: path.join(OUT_DIR, '94-routing-net-corridor.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('2,553', { exact: true }).count()) < 1) {
+      errors.push('Net lab: the last step should show the 2,553 vias the log reports for gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '95-routing-net-vias.png') });
+    if ((await page.getByText('7,255', { exact: true }).count()) < 1) {
+      errors.push('Rounds chart: the processor core should start at 7,255 violations');
+    }
+    await checkNoOverflow(page, '/learn/routing/detailed (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '96-routing-detailed-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/routing/files`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('tab', { name: 'The DEF', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: /ROUTED met1/ }).first().click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'The wires', exact: true }).count()) !== 1) {
+      errors.push('Routing file viewer did not explain the routed wires of the net');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '97-routing-def.png') });
+    await page.getByRole('tab', { name: 'The detailed routing log', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/routing/files The detailed routing log (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '98-routing-log.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/routing/files (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '99-routing-files-full.png'), fullPage: true });
+    console.log('Captured 90 to 99 routing screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

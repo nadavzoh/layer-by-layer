@@ -9,6 +9,7 @@ import type {
   FloorplanDesignData,
   PlacementDesignData,
   ClockTreeDesignData,
+  RoutingDesignData,
   RtlDesignData,
   SynthesisDesignData,
   SpiceSweepsData,
@@ -82,6 +83,10 @@ export function loadPlacementDesign(): Promise<PlacementDesignData> {
 
 export function loadClockTreeDesign(): Promise<ClockTreeDesignData> {
   return fetchJson<ClockTreeDesignData>('/data/clock-tree/design.json');
+}
+
+export function loadRoutingDesign(): Promise<RoutingDesignData> {
+  return fetchJson<RoutingDesignData>('/data/routing/design.json');
 }
 
 export function loadFloorplanDesign(): Promise<FloorplanDesignData> {

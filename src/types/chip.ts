@@ -1162,3 +1162,112 @@ export interface ClockTreeDesignData {
   };
   files: Record<'ctsLog' | 'report' | 'sdc' | 'def', RtlExcerpt>;
 }
+
+/* ---------------------------------------------------------------------------
+ * Routing topic (public/data/routing/design.json, from eda/scripts/bake_routing.py)
+ * ------------------------------------------------------------------------- */
+
+export interface RoutingGridLayer {
+  name: string;
+  direction: 'horizontal' | 'vertical';
+  pitchUm: number;
+  widthUm: number;
+  spacingUm: number;
+  /** Tracks crossing from each tile into the next one along the layer's direction, row by row from the bottom */
+  capacity: number[];
+  /** How many of those are taken: by power, pins and other obstacles, and by routed nets */
+  usage: number[];
+}
+
+export interface RoutingCongestionRow {
+  layer: string;
+  resource: number;
+  demand: number;
+  usagePct: number;
+  overflow: number;
+}
+
+export interface RoutingRound {
+  violations: number;
+  kinds: { kind: string; count: number; byLayer: Record<string, number> }[];
+  wirelengthUm: number;
+  vias: number;
+}
+
+export interface RoutedNet {
+  name: string;
+  /** [x0, y0, x1, y1] in um: the tiles and wires of the net */
+  box: [number, number, number, number];
+  pins: {
+    instance: string;
+    cell: string;
+    pin: string;
+    driver: boolean;
+    box: [number, number, number, number];
+    cellBox: [number, number, number, number];
+  }[];
+  /** Outlines of the cells under the net */
+  cells: [number, number, number, number][];
+  guides: { layer: string; box: [number, number, number, number] }[];
+  wires: { layer: string; from: [number, number]; to: [number, number] }[];
+  vias: { name: string; from: string; to: string; x: number; y: number }[];
+  lengthUm: number;
+  lengthByLayer: Record<string, number>;
+}
+
+export interface RoutingStage {
+  id: string;
+  label: string;
+  setupSlackNs: number;
+  failingEndpoints: number;
+  holdViolations: number;
+}
+
+export interface RoutingDesign {
+  id: string;
+  designName: string;
+  name: string;
+  die: [number, number, number, number];
+  rowHeightUm: number;
+  /** Lower-left corner and width of every cell, in hundredths of a micrometre */
+  cells: { x: number[]; y: number[]; w: number[] };
+  grid: { stepUm: number; xs: number[]; ys: number[]; layers: RoutingGridLayer[] };
+  tracks: Record<string, Record<'X' | 'Y', { startUm: number; count: number; stepUm: number }>>;
+  global: {
+    minLayer: string;
+    maxLayer: string;
+    nets: number;
+    clockNets: number;
+    maxDegree: number;
+    wirelengthUm: number;
+    vias: number;
+    extraIterations: number;
+    resources: { layer: string; direction: string; original: number; derated: number; reductionPct: number }[];
+    congestion: RoutingCongestionRow[];
+    total: RoutingCongestionRow;
+    repair: { buffers: number; moves: number };
+    antenna: { found: number; jumpers: number; diodes: number };
+  };
+  detailed: {
+    runs: { iterations: RoutingRound[] }[];
+    guides: number;
+    pins: number;
+    nets: number;
+    wirelengthUm: number;
+    byLayer: { layer: string; um: number }[];
+    vias: number;
+    viasByLayer: { from: string; count: number }[];
+    seconds: number;
+    antenna: { found: number; diodes: number };
+  };
+  net: RoutedNet;
+  clockNets: { count: number; withRule: number; layers: string[] };
+  placementEstimateUm: number;
+  timing: RoutingStage[];
+  runtime: { globalS: number; detailedS: number; totalS: number; routingPct: number };
+}
+
+export interface RoutingDesignData {
+  designs: RoutingDesign[];
+  files: Record<'grtLog' | 'guide' | 'drtLog' | 'def', RtlExcerpt>;
+}

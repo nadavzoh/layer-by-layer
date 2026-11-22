@@ -468,6 +468,32 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Global & Detailed Routing',
+    definition: 'The two passes that turn nets into metal. Global routing gives every net a corridor of tiles and layers and reports whether there is room. Detailed routing draws the exact wires and vias inside the corridors, obeying the rules of the process.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'GCell & Route Guide',
+    shortForm: 'gee-cell',
+    definition: 'A GCell is one tile of the grid that global routing lays over the die. A route guide is a box of tiles on one layer in which a net may be routed. The guides of a net are its corridor.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Routing Track & Pitch',
+    definition: 'Wires on a metal layer are drawn along evenly spaced lines called tracks, all running in the direction of that layer. The pitch is the distance from one track to the next.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Via',
+    definition: 'A plug of metal through the insulator between two neighbouring metal layers. Wires on different layers connect only where a via joins them.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Routing Congestion & Overflow',
+    definition: 'Congestion is an area where nets want about as many routing tracks as exist. Overflow is the number of tracks asked for beyond what is there. Overflow left after global routing means the block will not route as placed.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Setup Time & Setup Slack',
     definition: 'Setup time is the minimum window before a capturing clock edge during which a flip-flop\'s data input (D) must stay stable. Setup slack equals Required Arrival Time minus Actual Arrival Time; positive means pass, negative means the signal arrived too late.',
     category: 'Chip & Signoff Basics',
