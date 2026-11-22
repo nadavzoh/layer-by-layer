@@ -25,6 +25,10 @@ const GateFlipFlopPage = lazy(() => import('./pages/GatesTopicPages').then((m) =
 const GateCaptureWindowPage = lazy(() => import('./pages/GatesTopicPages').then((m) => ({ default: m.GateCaptureWindowPage })));
 const GateCellPage = lazy(() => import('./pages/CellsTopicPages').then((m) => ({ default: m.GateCellPage })));
 const GateLibraryFilesPage = lazy(() => import('./pages/CellsTopicPages').then((m) => ({ default: m.GateLibraryFilesPage })));
+const RtlRegistersPage = lazy(() => import('./pages/RtlTopicPages').then((m) => ({ default: m.RtlRegistersPage })));
+const RtlCorePage = lazy(() => import('./pages/RtlTopicPages').then((m) => ({ default: m.RtlCorePage })));
+const RtlVerilogPage = lazy(() => import('./pages/RtlFilesTopicPages').then((m) => ({ default: m.RtlVerilogPage })));
+const RtlConstraintsPage = lazy(() => import('./pages/RtlFilesTopicPages').then((m) => ({ default: m.RtlConstraintsPage })));
 const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
 const TransistorBuildPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorBuildPage })));
 const TransistorOperatePage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorOperatePage })));
@@ -177,6 +181,20 @@ export function App() {
                   return <GateCellPage {...props} />;
                 default:
                   return <GateLibraryFilesPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('rtl', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'registers':
+                  return <RtlRegistersPage {...props} />;
+                case 'processor-core':
+                  return <RtlCorePage {...props} />;
+                case 'reading-verilog':
+                  return <RtlVerilogPage {...props} />;
+                default:
+                  return <RtlConstraintsPage {...props} />;
               }
             })}
 

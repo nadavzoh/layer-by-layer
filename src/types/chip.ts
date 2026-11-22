@@ -643,3 +643,133 @@ export interface CellLibraryData {
     flopCount: number;
   }[];
 }
+
+/* -------------------------------------------------------------------------- */
+/* Specification & RTL topic (public/data/rtl/design.json)                     */
+/* -------------------------------------------------------------------------- */
+
+export interface RtlExcerpt {
+  name: string;
+  /** Where the file lives in the flow or in this repository */
+  path: string;
+  lineCount: number;
+  segments: FileExcerptSegment[];
+}
+
+/** One clock cycle of the riscv32i core, sampled after the logic settled and before the rising edge. Null means the simulator reported an unknown value. */
+export interface CoreTraceRow {
+  cycle: number;
+  mnemonic: string;
+  asm: string;
+  pc: number;
+  instr: number;
+  /** Register indices decoded from the instruction */
+  rs1: number;
+  rs2: number;
+  rd: number;
+  /** Values read from the register file */
+  srca: number | null;
+  rs2val: number | null;
+  signimm: number | null;
+  /** The immediate after the optional shift for branch and jump offsets */
+  pcextimm: number | null;
+  /** Second ALU operand after the register / immediate selector */
+  srcb: number | null;
+  aluout: number | null;
+  readdata: number | null;
+  /** Value offered to the register file for writing */
+  wdata: number | null;
+  pcsum: number | null;
+  pcimmsum: number | null;
+  pcnext: number | null;
+  regwrite: number | null;
+  alusrc: number | null;
+  memwrite: number | null;
+  memread: number | null;
+  memtoreg: number | null;
+  branch: number | null;
+  pcsrc: number | null;
+  storepc: number | null;
+  alu2src: number | null;
+  eq: number | null;
+  lt: number | null;
+  gt: number | null;
+  suspend: number | null;
+  alucontrol: string;
+  imm: string;
+  /** Architectural state after the rising edge that ends this cycle */
+  after: { x1: number | null; x2: number | null; x3: number | null; mem0: number | null };
+}
+
+export interface CoreBlockStat {
+  id: string;
+  label: string;
+  cells: number;
+  flops: number;
+  areaUm2: number;
+}
+
+export interface ConstraintSummary {
+  id: string;
+  name: string;
+  designName: string;
+  clockPeriodNs: number;
+  inputDelayNs: number | null;
+  outputDelayNs: number | null;
+  virtualClockLatencyNs: number | null;
+  inputDelayCount: number;
+  outputDelayCount: number;
+  inputBits: number;
+  outputBits: number;
+  wnsSetupNs: number;
+  wnsHoldNs: number;
+}
+
+export interface RtlDesignData {
+  simulator: string;
+  microPipe: {
+    /** Indexed by (op_r << 8) | (a_r << 4) | b_r. Each row is [sum_ext, mix_val, next_res, next_cry]. */
+    logic: [number, number, number, number][];
+    timing: {
+      clockPeriodNs: number;
+      startpoint: string;
+      endpoint: string;
+      launchClockNs: number;
+      arrivalNs: number;
+      setupNs: number;
+      slackNs: number;
+      pathCells: string[];
+      flopCount: number;
+      logicCellCount: number;
+    };
+  };
+  core: {
+    program: { addr: number; mnemonic: string; asm: string; word: number; note: string; label: string | null }[];
+    inputs: { a: number; b: number };
+    trace: CoreTraceRow[];
+    synthesis: {
+      tool: string;
+      blocks: CoreBlockStat[];
+      totalCells: number;
+      totalFlops: number;
+      totalAreaUm2: number;
+      flowCellCount: number;
+      flowFlopCount: number;
+    };
+  };
+  files: Record<
+    | 'microPipe'
+    | 'flopenr'
+    | 'regfile'
+    | 'alu'
+    | 'datapath'
+    | 'gcdControl'
+    | 'synthLog'
+    | 'sdcWritten'
+    | 'sdcFlow'
+    | 'sdcSlip'
+    | 'flowLog',
+    RtlExcerpt
+  >;
+  constraints: ConstraintSummary[];
+}

@@ -169,7 +169,7 @@ Every 3D-projected isometric block uses three tonal faces (`top` +Z lightest, `f
 
 **Display Font:** Bricolage Grotesque (fallback: `system-ui, -apple-system, sans-serif`)  
 **Body Font:** DM Sans (fallback: `system-ui, -apple-system, sans-serif`)  
-**Label/Mono Font:** JetBrains Mono (fallback: `ui-monospace, SFMono-Regular, Menlo, monospace`)
+**Label/Mono Font:** JetBrains Mono (fallback: `ui-monospace, SFMono-Regular, Menlo, monospace`). Ligatures are switched off inside `code`, `pre`, and `kbd`, so file excerpts and commands show every character as typed (`<=` stays two characters).
 
 **Character:** Expressive geometric warmth in headings (`Bricolage Grotesque`), effortless legibility in explanatory prose (`DM Sans`), and crisp hardware-instrument precision in pins, voltages, buttons, and specs (`JetBrains Mono`).
 
@@ -203,6 +203,7 @@ Shared course-page building blocks live in `src/components/course/`:
 - `prose.tsx`: `PROSE`, `SectionHeading`, `LoadingNote`, and `Meter` for page text and lab readouts.
 - `FileAnatomy.tsx`: "The files". A verbatim file excerpt with real line numbers, cut by a bake script, where each part is selectable and explained beside it with the tool that reads it. Omitted lines are always counted and shown.
 - `TopicIcon.tsx`: the topic id to icon map and the `TopicIcon` component. Every new topic adds one entry.
+- `useLoaded.ts`: the hook every topic uses to fetch its baked JSON once and expose `{ data, error }`.
 - `TopicElements.tsx`: `DependsOnThis` (a three-column table: downstream step, what it reads, when it must rerun), `WordsYoullHear` (term, how it is said, meaning), and `RunItYourself` (a collapsed, optional box of exact commands for the open-source tools, each tested before it ships).
 
 ## Elevation & Depth

@@ -6,6 +6,7 @@ import type {
   MosfetSweepsData,
   ParasiticsData,
   PowerData,
+  RtlDesignData,
   SpiceSweepsData,
   StagesData,
   TimingData,
@@ -65,6 +66,10 @@ export function loadGateSweeps(): Promise<GateSweepsData> {
 
 export function loadCellLibrary(): Promise<CellLibraryData> {
   return fetchJson<CellLibraryData>('/data/cells/library.json');
+}
+
+export function loadRtlDesign(): Promise<RtlDesignData> {
+  return fetchJson<RtlDesignData>('/data/rtl/design.json');
 }
 
 export function loadYosysLec(): Promise<YosysLecData> {

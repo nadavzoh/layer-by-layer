@@ -185,11 +185,35 @@ const PART_SEEDS: PartSeed[] = [
         title: 'Specification & RTL',
         shortTitle: 'Spec & RTL',
         question: 'How do engineers describe what millions of gates should do on every clock tick?',
-        plannedPages: [
-          'Registers, logic, and the clock',
-          'A real processor core, block by block',
-          'Reading Verilog as a software engineer',
-          'Constraints: saying what fast enough means',
+        pages: [
+          [
+            'registers',
+            'Registers & Logic',
+            'Registers, logic, and the clock',
+            'Clock a real two-stage circuit by hand and watch values wait in registers while logic recomputes between them.',
+            5,
+          ],
+          [
+            'processor-core',
+            'A Processor Core',
+            'A real processor core, block by block',
+            'Step a real RISC-V core through a short program, one clock cycle at a time, and see which blocks each instruction uses.',
+            7,
+          ],
+          [
+            'reading-verilog',
+            'Reading Verilog',
+            'Reading Verilog as a software engineer',
+            'Read five real source files a few lines at a time, and set aside the habits that make hardware code look like a program.',
+            7,
+          ],
+          [
+            'constraints',
+            'Constraints',
+            'Constraints: saying what fast enough means',
+            'Read the timing constraints of two real designs, before and after the flow, and find the one-character slip in one of them.',
+            6,
+          ],
         ],
       },
       {

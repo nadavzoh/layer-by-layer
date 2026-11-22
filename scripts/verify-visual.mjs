@@ -22,6 +22,10 @@ const ROUTES = [
   '/learn/gates/capture-window',
   '/learn/gates/cell',
   '/learn/gates/library-files',
+  '/learn/rtl/registers',
+  '/learn/rtl/processor-core',
+  '/learn/rtl/reading-verilog',
+  '/learn/rtl/constraints',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -324,6 +328,75 @@ async function main() {
     await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(OUT_DIR, '44-gates-files-full.png'), fullPage: true });
     console.log('Captured 30 to 44 gates and standard cells screenshots');
+
+    // 8c. Specification & RTL topic (4 pages, real RTL simulated with Icarus Verilog, real SDC files)
+    await page.goto(`${BASE_URL}/learn/rtl/registers`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label^="Two ranks of registers"]');
+    await page.getByRole('button', { name: 'Clock tick' }).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[aria-label*="Stage one holds a 5, b 9, op 1"][aria-label*="which holds result 0 and carry 0"]').count()) !== 1) {
+      errors.push('Pipeline lab: the first tick should load stage 1 and leave stage 2 at reset');
+    }
+    await page.getByRole('button', { name: 'Clock tick' }).click();
+    await page.waitForTimeout(600);
+    if ((await page.locator('svg[aria-label*="which holds result 15 and carry 0"]').count()) !== 1) {
+      errors.push('Pipeline lab: the second tick should deliver the simulated result 15 to stage 2');
+    }
+    await checkNoOverflow(page, '/learn/rtl/registers (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '45-rtl-registers.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/rtl/processor-core`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label^="Block diagram of the processor core"]');
+    await checkNoOverflow(page, '/learn/rtl/processor-core (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '46-rtl-core-addi.png') });
+    await page.locator('button[aria-label^="Cycle 12:"]').click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '47-rtl-core-store.png') });
+    await page.locator('button[aria-label^="Cycle 13:"]').click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('WRITE BACK: x3 becomes 6 at the clock edge').count()) !== 1) {
+      errors.push('Core lab: the load in cycle 13 should write the simulated answer 6 into x3');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '48-rtl-core-load.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/rtl/reading-verilog`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    const verilogLab = page.locator('section:has([role="tablist"])').first();
+    await verilogLab.getByRole('tab', { name: 'Logic', exact: true }).click();
+    await verilogLab.getByRole('button', { name: /always@\(\*\)/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'A case statement is a selector' }).count()) !== 1) {
+      errors.push('Verilog file viewer did not explain the selected case statement');
+    }
+    await checkNoOverflow(page, '/learn/rtl/reading-verilog (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '49-rtl-verilog-alu.png') });
+    const latchLab = page.locator('section:has([role="tablist"])').nth(1);
+    await latchLab.getByRole('tab', { name: 'The log', exact: true }).click();
+    await latchLab.getByRole('button', { name: /Latch inferred/ }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/rtl/reading-verilog latch log (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '50-rtl-verilog-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/rtl/constraints`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.screenshot({ path: path.join(OUT_DIR, '51-rtl-constraints-written.png') });
+    await page.getByRole('tab', { name: 'After the flow', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/rtl/constraints After the flow (1440px)', errors);
+    await page.getByRole('tab', { name: 'A slip', exact: true }).click();
+    await page.getByRole('button', { name: /lappend/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'A loop meant to collect the inputs' }).count()) !== 1) {
+      errors.push('Constraint file viewer did not explain the selected loop');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '52-rtl-constraints-slip.png') });
+    await page.getByRole('tab', { name: 'What the flow said', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/rtl/constraints (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '53-rtl-constraints-full.png'), fullPage: true });
+    console.log('Captured 45 to 53 specification and RTL screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

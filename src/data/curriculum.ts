@@ -328,6 +328,49 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'RTL (Register-Transfer Level)',
+    shortForm: 'the RTL, the code',
+    definition: 'A design described as registers that hold values and the logic that computes new ones between them, written in a hardware description language such as Verilog. It is the last form of a design written by people; everything after it is produced by tools.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Combinational Logic',
+    shortForm: 'comb logic',
+    definition: 'Gates with no memory: their outputs depend only on their present inputs and settle after a delay, with no clock involved. Every digital design alternates registers and combinational logic.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Pipeline Stage & Latency',
+    definition: 'A pipeline stage is the logic between two ranks of registers. Latency is the number of clock cycles a result takes to come out. Adding a rank of registers shortens the logic per stage, which allows a faster clock, and adds one cycle of latency.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Critical Path',
+    definition: 'The slowest path between two registers in a design. Its delay, plus the setup time of the capturing flip-flop, is the shortest clock period the design can run with.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Architecture & Microarchitecture',
+    definition: 'Architecture is what a machine does as software sees it, such as the RISC-V instruction set. Microarchitecture is how one design is organised to do it: its blocks, its pipeline stages, and what is stored where. RTL is the microarchitecture made exact.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Inferred Latch',
+    definition: 'A storage element a synthesis tool has to build because a block of logic with no clock leaves a signal unassigned in some branch, so the signal must keep its old value. Almost always unintended, and reported as a warning in the synthesis log.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Input & Output Delay',
+    shortForm: 'I/O constraints, I/O budget',
+    definition: 'The part of the clock period used by logic outside a block, before a signal arrives at an input pin or after it leaves an output pin. Stated in the SDC file against a virtual clock, a clock with no pin that stands for the registers outside the block.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Unconstrained Path',
+    definition: 'A timing path that no constraint covers. Timing analysis never reports it as failing, so a missing constraint produces a clean report. Flows count unconstrained endpoints for this reason.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Setup Time & Setup Slack',
     definition: 'Setup time is the minimum window before a capturing clock edge during which a flip-flop\'s data input (D) must stay stable. Setup slack equals Required Arrival Time minus Actual Arrival Time; positive means pass, negative means the signal arrived too late.',
     category: 'Chip & Signoff Basics',

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import type { CellLibraryData, GateSweepsData, LibertyArc } from '../../types/chip';
 import { loadCellLibrary, loadGateSweeps } from '../../data/loader';
 import { findTopic } from '../../data/course';
+import { useLoaded } from '../course/useLoaded';
 
 export const GATES_TOPIC = findTopic('gates');
 export const [PAIRS_PAGE, FLOP_PAGE, WINDOW_PAGE, CELL_PAGE, FILES_PAGE] = GATES_TOPIC.pages;
@@ -9,25 +9,6 @@ export const [PAIRS_PAGE, FLOP_PAGE, WINDOW_PAGE, CELL_PAGE, FILES_PAGE] = GATES
 export interface GatesPageProps {
   completedChapters: Set<string>;
   onChapterCompleted: (chapterId: string) => void;
-}
-
-function useLoaded<T>(load: () => Promise<T>, failure: string): { data: T | null; error: string | null } {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    load()
-      .then((d) => {
-        if (!cancelled) setData(d);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : failure);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [load, failure]);
-  return { data, error };
 }
 
 export function useGateSweeps() {

@@ -102,6 +102,10 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
                 <strong className="text-ds-ink">ngspice-36</strong> (offline RC, crosstalk, transistor, gate, and flip-flop SPICE sweeps) - Modified BSD License
               </li>
               <li>
+                <strong className="text-ds-ink">Icarus Verilog 11.0</strong> (offline simulation of the unmodified RTL for the
+                Specification &amp; RTL topic) - GPL-2.0-or-later (not linked into web bundle)
+              </li>
+              <li>
                 <strong className="text-ds-ink">KLayout</strong> (offline GDS merge and cell layout extraction) - GPL-2.0+ (not
                 linked into web bundle)
               </li>
