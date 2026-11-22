@@ -932,3 +932,135 @@ export interface FloorplanDesignData {
   designs: FloorplanDesign[];
   files: Record<'config' | 'configExplicit' | 'log' | 'def' | 'placedPins' | 'pdn', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Placement & Optimization topic (public/data/placement/design.json)          */
+/* -------------------------------------------------------------------------- */
+
+export type PlacementSnapshotId = 'initial' | 'spreading' | 'global' | 'legal';
+
+export interface PlacementSnapshot {
+  id: PlacementSnapshotId;
+  /** Iteration of global placement, or null once it is over */
+  iteration: number | null;
+  overflow: number | null;
+  /** Estimated wirelength: the sum over all nets of half the perimeter of the box around its pins */
+  hpwlUm: number;
+  instances: number;
+  movable: number;
+  /** Buffers that repair added since global placement began */
+  added: number;
+  /** Lower-left corner and width of every instance, in hundredths of a micrometre */
+  x: number[];
+  y: number[];
+  w: number[];
+  /** One letter per instance: t tap cell, p port buffer, b buffer added by repair, f flip-flop, c other */
+  kind: string;
+}
+
+export interface PlacementRepairPass {
+  iteration: number;
+  overflow: number;
+  slewViolations: number;
+  fanoutViolations: number;
+  capViolations: number;
+  resized: number;
+  buffersForLimits: number;
+  netsRepaired: number;
+  buffersRemoved: number;
+  buffersForTiming: number;
+  areaDeltaUm2: number;
+  worstSlackNs: number;
+}
+
+export interface PlacementStage {
+  id: string;
+  label: string;
+  wsNs: number;
+  tnsNs: number;
+  holdWsNs: number;
+  instances: number | null;
+  areaUm2: number;
+  utilizationPct: number;
+}
+
+export interface PlacementDesign {
+  id: string;
+  name: string;
+  designName: string;
+  die: number[];
+  core: number[];
+  rowHeightUm: number;
+  siteWidthUm: number;
+  /** The global placement command, as the flow's log printed it */
+  command: string;
+  targetDensity: number;
+  startUtilizationPct: number;
+  bins: { nx: number; ny: number; widthUm: number; heightUm: number };
+  snapshots: PlacementSnapshot[];
+  offGridAfterGlobal: number;
+  convergence: { iteration: number; overflow: number; hpwlUm: number }[];
+  repair: {
+    synthesisBuffersRemoved: number;
+    inputBuffers: number;
+    outputBuffers: number;
+    instancesAtStart: number;
+    movableAtStart: number;
+    fixedAtStart: number;
+    passes: PlacementRepairPass[];
+    originalAreaUm2: number;
+    timingAreaPct: number;
+    routabilityInflationPct: number;
+    routabilityPasses: number;
+  };
+  legalization: {
+    violationsBefore: number;
+    illegalCellsBefore: number;
+    moves: number;
+    averageDisplacementUm: number;
+    maxDisplacementUm: number;
+    hpwlBeforeUm: number;
+    hpwlLegalizedUm: number;
+    relocated: number;
+    hpwlImprovedUm: number;
+    flips: number;
+    mirrored: number;
+    hpwlFinalUm: number;
+  };
+  stages: PlacementStage[];
+  /** Length of the wires the router drew, for comparison with the estimates */
+  routedWirelengthUm: number;
+}
+
+export interface SizingCase {
+  fanout: number;
+  option: 'x1' | 'x2' | 'x4' | 'x8' | 'buffer' | 'tree';
+  driver: string;
+  buffers: { cell: string; count: number } | null;
+  addedAreaUm2: number;
+  /** The capacitance the driver presents to the gate before it */
+  driverInputFf: number;
+  stages: { cell: string; delayNs: number; slewNs: number; loadFf: number }[];
+  delayNs: number;
+  slewAtLoadsNs: number;
+  slewViolation: boolean;
+  capViolation: boolean;
+}
+
+export interface PlacementDesignData {
+  designs: PlacementDesign[];
+  sizing: {
+    fanouts: number[];
+    loadCell: string;
+    previousCell: string;
+    wireUmPerLoad: number;
+    wireLayer: string;
+    wireFfPerUm: number;
+    maxSlewNs: number;
+    /** The largest load the library allows on the output of each cell used here */
+    maxLoadFf: Record<string, number>;
+    baseAreaUm2: number;
+    cases: SizingCase[];
+  };
+  files: Record<'gpLog' | 'dpLog' | 'metrics' | 'placedDef', RtlExcerpt>;
+}

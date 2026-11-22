@@ -32,6 +32,9 @@ const ROUTES = [
   '/learn/floorplan/die-rows-pins',
   '/learn/floorplan/power-grid',
   '/learn/floorplan/def',
+  '/learn/placement/spreading',
+  '/learn/placement/repair',
+  '/learn/placement/logs',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -512,6 +515,60 @@ async function main() {
     await checkNoOverflow(page, '/learn/floorplan/def (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '69-floorplan-def-full.png'), fullPage: true });
     console.log('Captured 61 to 69 floorplan and power grid screenshots');
+
+    // 8f. Placement & Optimization topic (3 pages: placement snapshots, a sizing sweep, the logs of the flow)
+    await page.goto(`${BASE_URL}/learn/placement/spreading`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.getByText('84%', { exact: true }).count()) < 1) {
+      errors.push('Placement lab: the first step should show the 84 percent overflow the log reports for gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '70-placement-start.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '71-placement-global.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(3).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Every cell on a site, none overlapping' }).count()) !== 1) {
+      errors.push('Placement lab: the last step should show the legal placement');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '72-placement-legal.png') });
+    await page.getByRole('radio', { name: 'riscv', exact: true }).click();
+    await page.waitForTimeout(300);
+    await checkNoOverflow(page, '/learn/placement/spreading (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '73-placement-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/placement/repair`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="radiogroup"][aria-labelledby="fanout-label"]');
+    if ((await page.getByText('Fastest', { exact: true }).count()) !== 1) {
+      errors.push('Sizing lab: exactly one circuit should be marked as the fastest');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '74-placement-sizing.png') });
+    await page.getByRole('radio', { name: '128', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('Edge too slow', { exact: true }).count()) !== 1) {
+      errors.push('Sizing lab: at 128 loads the unchanged gate should break the slew limit');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '75-placement-sizing-128.png') });
+    await checkNoOverflow(page, '/learn/placement/repair (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '76-placement-repair-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/placement/logs`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('button', { name: /Iteration \| Overflow/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'The progress table', exact: true }).count()) !== 1) {
+      errors.push('Placement log viewer did not explain the progress table');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '77-placement-log.png') });
+    await page.getByRole('tab', { name: 'The metrics file', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/placement/logs The metrics file (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '78-placement-metrics.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/placement/logs (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '79-placement-logs-full.png'), fullPage: true });
+    console.log('Captured 70 to 79 placement and optimization screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

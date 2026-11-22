@@ -308,7 +308,29 @@ const PART_SEEDS: PartSeed[] = [
         title: 'Placement & Optimization',
         shortTitle: 'Placement',
         question: 'Where should each cell sit so that wires stay short and timing still closes?',
-        plannedPages: ['From a cloud of cells to legal rows', 'Resizing and buffering for timing'],
+        pages: [
+          [
+            'spreading',
+            'From a Heap to Rows',
+            'From a heap of cells to legal rows',
+            'Watch the placement of a real block at four moments, from every cell in the middle to every cell on a site.',
+            6,
+          ],
+          [
+            'repair',
+            'Resizing and Buffering',
+            'Resizing and buffering',
+            'See what a larger gate or an added buffer buys, and what the flow changed once the wires had lengths.',
+            6,
+          ],
+          [
+            'logs',
+            'Reading the Logs',
+            'The files: placement logs and metrics',
+            'Read the logs of global and detailed placement, the metrics file beside them, and the placed DEF.',
+            6,
+          ],
+        ],
         related: [{ label: 'Silicon Explorer', path: '/explorer' }],
       },
       {

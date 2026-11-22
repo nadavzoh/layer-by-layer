@@ -426,6 +426,32 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Global Placement',
+    definition: 'The first step of placement: finding roughly where each cell belongs by trading short wires against even spreading, with overlaps still allowed. It ends when the overflow is low enough.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Legalization',
+    definition: 'Moving every cell from the free coordinates of global placement onto a site of a row, with no overlaps. Done by detailed placement, which then improves the result locally.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'HPWL',
+    shortForm: 'H-P-W-L',
+    definition: 'Half-perimeter wirelength, the estimate of wire length used before routing. For each net it is the width plus the height of the smallest rectangle around its pins.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Placement Density & Overflow',
+    definition: 'The target density is how full the placer may make any region of the core. Overflow is the share of cell area lying in regions fuller than that, and falls toward zero as global placement proceeds.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Sizing & Buffering',
+    definition: 'The two basic repairs of implementation. Sizing exchanges a cell for a stronger or weaker version of the same function. Buffering adds cells that only repeat a signal, to split a heavy load or drive a long wire.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Setup Time & Setup Slack',
     definition: 'Setup time is the minimum window before a capturing clock edge during which a flip-flop\'s data input (D) must stay stable. Setup slack equals Required Arrival Time minus Actual Arrival Time; positive means pass, negative means the signal arrived too late.',
     category: 'Chip & Signoff Basics',
