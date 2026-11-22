@@ -41,6 +41,11 @@
     font-family: var(--ds-font-mono);
   }
 
+  /* File excerpts and commands are shown character for character: "<=" must not be drawn as one glyph. */
+  code, pre, kbd {
+    font-variant-ligatures: none;
+  }
+
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }

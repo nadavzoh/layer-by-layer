@@ -38,7 +38,8 @@ function OmittedRow({ segment }: { segment: FileExcerptSegment }) {
   if (!text) return null;
   return (
     <div className="flex items-center gap-3 px-4 py-1.5" aria-hidden={n === 0}>
-      <span className="h-0 flex-1 border-t-[1.5px] border-dashed border-ds-line" />
+      {/* The label stays at the left edge, so it is in view however wide the longest line makes the pane. */}
+      <span className="h-0 w-[52px] shrink-0 border-t-[1.5px] border-dashed border-ds-line" />
       <span className="font-ds-sans text-xs font-semibold text-ds-muted">{text}</span>
       <span className="h-0 flex-1 border-t-[1.5px] border-dashed border-ds-line" />
     </div>
