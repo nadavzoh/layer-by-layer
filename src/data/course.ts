@@ -337,7 +337,29 @@ const PART_SEEDS: PartSeed[] = [
         id: 'clock-tree',
         title: 'Clock Tree',
         question: 'How does one clock edge reach thousands of flip-flops at nearly the same instant?',
-        plannedPages: ['Why the clock needs a tree', 'Skew and insertion delay'],
+        pages: [
+          [
+            'tree',
+            'Why a Tree',
+            'Why the clock needs a tree',
+            'See the clock of a real block as one net, then as the tree of buffers the flow built for it.',
+            6,
+          ],
+          [
+            'skew',
+            'Skew and Insertion Delay',
+            'Skew and insertion delay',
+            'Follow one clock edge through the tree and see when it reaches every flip-flop.',
+            6,
+          ],
+          [
+            'reports',
+            'Reading the Reports',
+            'The files: clock reports and constraints',
+            'Read the clock tree log, the skew report, the constraints after the tree, and the clock nets in the DEF.',
+            6,
+          ],
+        ],
       },
       {
         id: 'routing',

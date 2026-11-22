@@ -1064,3 +1064,101 @@ export interface PlacementDesignData {
   };
   files: Record<'gpLog' | 'dpLog' | 'metrics' | 'placedDef', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Clock Tree topic (public/data/clock-tree/design.json)                        */
+/* -------------------------------------------------------------------------- */
+
+/** One buffer of the clock tree, as the flow placed it */
+export interface ClockTreeNode {
+  name: string;
+  cell: string;
+  /** Centre of the cell, in um */
+  x: number;
+  y: number;
+  /** Index of the buffer that drives this one, or -1 for the buffer driven by the clock pin */
+  parent: number;
+  depth: number;
+  /** Inputs on the net this buffer drives */
+  fanout: number;
+  loadFf: number;
+  /** When the rising clock edge reaches the input of this buffer */
+  arrivalNs: number;
+}
+
+export interface ClockTreeStage {
+  id: string;
+  label: string;
+  skewNs: number;
+  wsNs: number;
+  holdWsNs: number;
+}
+
+export interface ClockTreeDesign {
+  id: string;
+  name: string;
+  designName: string;
+  /** [x0, y0, x1, y1] in um */
+  die: [number, number, number, number];
+  core: [number, number, number, number];
+  rowHeightUm: number;
+  clock: { name: string; periodNs: number };
+  /** Centre of the clock pin, in um */
+  port: [number, number];
+  /** Every cell after clock tree synthesis. Positions in hundredths of a um. Kinds: t tap, k clock buffer, f flip-flop on the clock, d cell added only as a load, c any other cell */
+  cells: { x: number[]; y: number[]; w: number[]; kind: string };
+  nodes: ClockTreeNode[];
+  /** Every input the tree feeds: flip-flops first, then the added loads */
+  sinks: {
+    x: number[];
+    y: number[];
+    parent: number[];
+    arrivalNs: number[];
+    flops: number;
+    dummies: { cell: string; parent: number }[];
+    /** Index of the flip-flop the edge reaches first, and last */
+    earliest: number;
+    latest: number;
+    slowestEdgeNs: number;
+  };
+  /** The clock net after placement, before the tree */
+  before: { pinFf: number; wireFf: number; totalFf: number; loads: number };
+  latency: { minNs: number; maxNs: number; skewNs: number; minSink: string; maxSink: string; assumedNs: number | null };
+  log: {
+    command: string;
+    rootBuffer: string;
+    sinkBuffer: string;
+    flops: number;
+    buffers: number;
+    minPathBuffers: number;
+    maxPathBuffers: number;
+    levels: number;
+    dummyLoads: number;
+    averageSinkWireUm: number;
+    movesAfterTree: number;
+    repair: {
+      removed: number;
+      resized: number;
+      inserted: number;
+      pinSwaps: number;
+      areaPct: number;
+      wnsBeforeNs: number;
+      wnsAfterNs: number;
+      failingBefore: number;
+      failingAfter: number;
+    } | null;
+    holdViolations: number | null;
+    lecPassed: boolean;
+  };
+  stages: ClockTreeStage[];
+  power: Record<'afterTree' | 'finished', { clockMw: number; totalMw: number; clockPct: number }>;
+}
+
+export interface ClockTreeDesignData {
+  designs: ClockTreeDesign[];
+  library: {
+    clockBuffers: Record<string, { maxLoadFf: number; inputFf: number; areaUm2: number }>;
+    maxSlewNs: number;
+  };
+  files: Record<'ctsLog' | 'report' | 'sdc' | 'def', RtlExcerpt>;
+}

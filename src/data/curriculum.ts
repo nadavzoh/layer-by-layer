@@ -452,6 +452,22 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Clock Tree Synthesis (CTS)',
+    shortForm: 'C-T-S',
+    definition: 'The step that builds the buffers and nets carrying the clock from its source to every flip-flop, so that each drives a small load and all flip-flops hear the edge at nearly the same time.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Insertion Delay (Clock Latency)',
+    definition: 'The time a clock edge takes from the clock source to a flip-flop. Shared by all flip-flops of a block, it cancels inside the block and matters at its boundary.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Ideal & Propagated Clock',
+    definition: 'Before the clock tree exists, timing uses an ideal clock that arrives everywhere after one assumed delay. Afterwards the clock is propagated: its arrival is computed through the real buffers and wires.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Setup Time & Setup Slack',
     definition: 'Setup time is the minimum window before a capturing clock edge during which a flip-flop\'s data input (D) must stay stable. Setup slack equals Required Arrival Time minus Actual Arrival Time; positive means pass, negative means the signal arrived too late.',
     category: 'Chip & Signoff Basics',

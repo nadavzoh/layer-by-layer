@@ -35,6 +35,9 @@ const ROUTES = [
   '/learn/placement/spreading',
   '/learn/placement/repair',
   '/learn/placement/logs',
+  '/learn/clock-tree/tree',
+  '/learn/clock-tree/skew',
+  '/learn/clock-tree/reports',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -569,6 +572,62 @@ async function main() {
     await checkNoOverflow(page, '/learn/placement/logs (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '79-placement-logs-full.png'), fullPage: true });
     console.log('Captured 70 to 79 placement and optimization screenshots');
+
+    // 8g. Clock Tree topic (3 pages: the tree on the placement, arrival times from OpenSTA, the files of the flow)
+    await page.goto(`${BASE_URL}/learn/clock-tree/tree`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.getByText('64.5 fF', { exact: true }).count()) < 1) {
+      errors.push('Clock tree lab: the first step should show the 64.5 fF of clock inputs on the single net of gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '80-clock-net.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] circle').count()) !== 5) {
+      errors.push('Clock tree lab: gcd should show the 5 clock buffers the log reports');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '81-clock-tree.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('6.6 ps', { exact: true }).count()) < 1) {
+      errors.push('Clock tree lab: the last step should show the 6.6 ps of skew that OpenSTA reports for gcd');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '82-clock-timed.png') });
+    await page.getByRole('radio', { name: 'riscv', exact: true }).click();
+    await page.waitForTimeout(300);
+    await checkNoOverflow(page, '/learn/clock-tree/tree (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '83-clock-tree-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/clock-tree/skew`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="radiogroup"][aria-label="Design"]');
+    if ((await page.getByText('54.1 ps', { exact: true }).count()) < 1) {
+      errors.push('Arrival lab: the processor core should show 54.1 ps of skew');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '84-clock-arrivals.png') });
+    await page.getByRole('radio', { name: 'gcd', exact: true }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '85-clock-arrivals-gcd.png') });
+    await checkNoOverflow(page, '/learn/clock-tree/skew (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '86-clock-skew-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/clock-tree/reports`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('tab', { name: 'The constraints', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.getByRole('button', { name: /set_propagated_clock/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'The one new line', exact: true }).count()) !== 1) {
+      errors.push('Clock tree file viewer did not explain the propagated clock line');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '87-clock-sdc.png') });
+    await page.getByRole('tab', { name: 'The timing report', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/clock-tree/reports The timing report (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '88-clock-report.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/clock-tree/reports (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '89-clock-reports-full.png'), fullPage: true });
+    console.log('Captured 80 to 89 clock tree screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
