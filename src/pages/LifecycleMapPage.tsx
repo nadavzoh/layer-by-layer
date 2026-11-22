@@ -15,10 +15,10 @@ interface LifecycleMapPageProps {
 }
 
 const PHASE_ACCENT: Record<string, string> = {
-  Frontend: 'border-[#C7D2FE] bg-[#EEF2FF] text-[#3730A3]',
-  'Physical Implementation': 'border-[#BAE6FD] bg-[#F0F9FF] text-[#075985]',
-  'Extraction & Verification': 'border-[#BBF7D0] bg-[#ECFDF3] text-[#166534]',
-  Release: 'border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]',
+  Frontend: 'border-ds-ink-line bg-ds-violet text-ds-violet-ink',
+  'Physical Implementation': 'border-ds-ink-line bg-ds-sky text-ds-sky-ink',
+  'Extraction & Verification': 'border-ds-ink-line bg-ds-mint text-ds-ink',
+  Release: 'border-ds-ink-line bg-ds-amber text-ds-ink',
 };
 
 export function LifecycleMapPage({
@@ -56,31 +56,25 @@ export function LifecycleMapPage({
   const stageExcerpt = stagesData?.excerpts[selectedStage];
 
   return (
-    <main className="mx-auto max-w-7xl px-4 pb-24 pt-12 sm:px-6">
-      {/* Editorial Header */}
+    <main className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
+      {/* Editorial Hero */}
       <div className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#17191C] sm:text-[44px] sm:leading-[1.12]">
+        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[46px] sm:leading-[1.08]">
           From Verilog to Fabricated Silicon
         </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-[#525866]">
+        <p className="prose-measure mt-4 text-[17px] leading-[1.65] text-ds-ink-body">
           A visual, interactive field guide to the digital chip design lifecycle and signoff verification.
           Every netlist, constraint, parasitic network, timing report, and 3D metal layer in this guide is
           generated from real open-source SkyWater SKY130 runs, one topic at a time.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link
-            to="/chapter/timing"
-            className="inline-flex items-center gap-2 rounded-md bg-[#17191C] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2B3038]"
-          >
+          <Link to="/chapter/timing" className="ds-btn ds-btn-primary no-underline">
             <span>Start First Deep Dive: Timing (STA)</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
           </Link>
-          <Link
-            to="/explorer"
-            className="inline-flex items-center gap-2 rounded-md border border-[#CFCBC2] bg-white px-4 py-2.5 text-sm font-medium text-[#17191C] transition-colors hover:border-[#17191C]"
-          >
-            <Layers className="h-4 w-4 text-[#1D5BFF]" strokeWidth={1.7} />
+          <Link to="/explorer" className="ds-btn no-underline">
+            <Layers className="h-4 w-4 text-ds-mint-deep" strokeWidth={2} />
             <span>Open 2D / 3D Silicon Explorer</span>
           </Link>
         </div>
@@ -101,17 +95,15 @@ export function LifecycleMapPage({
         }
       >
         {/* Interactive Horizontal Flow Diagram */}
-        <div className="overflow-x-auto border-b border-[#EAE7DF] bg-[#FAF9F6] px-5 py-6">
-          <div className="min-w-[960px]">
-            {/* Phase labels row */}
-            <div className="mb-3 grid grid-cols-9 gap-2 text-center font-mono text-[10.5px] uppercase tracking-wider text-[#757C8A]">
-              <div className="col-span-2 border-b border-[#DFDCD4] pb-1">1. Frontend RTL & Synthesis</div>
-              <div className="col-span-4 border-b border-[#DFDCD4] pb-1">2. Physical Implementation (Place & Route)</div>
-              <div className="col-span-2 border-b border-[#DFDCD4] pb-1">3. Extraction & Signoff</div>
-              <div className="col-span-1 border-b border-[#DFDCD4] pb-1">4. Foundry</div>
+        <div className="overflow-x-auto border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-6">
+          <div className="min-w-[980px]">
+            <div className="mb-3 grid grid-cols-9 gap-2 text-center font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+              <div className="col-span-2 border-b-[1.5px] border-ds-line pb-1.5">1. Frontend RTL &amp; Synth</div>
+              <div className="col-span-4 border-b-[1.5px] border-ds-line pb-1.5">2. Physical Implementation (Place &amp; Route)</div>
+              <div className="col-span-2 border-b-[1.5px] border-ds-line pb-1.5">3. Extraction &amp; Signoff</div>
+              <div className="col-span-1 border-b-[1.5px] border-ds-line pb-1.5">4. Fab</div>
             </div>
 
-            {/* 9 clickable stage nodes with connectors */}
             <div className="relative grid grid-cols-9 gap-2">
               {FLOW_STAGES.map((st, idx) => {
                 const active = st.id === selectedStage;
@@ -121,36 +113,32 @@ export function LifecycleMapPage({
                       type="button"
                       onClick={() => setSelectedStage(st.id)}
                       aria-pressed={active}
-                      className={`group relative z-10 flex h-24 w-full flex-col justify-between rounded-md border p-2.5 text-left transition-all ${
+                      className={`group relative z-10 flex h-28 w-full flex-col justify-between rounded-[11px] border-[1.5px] p-3 text-left transition-all ${
                         active
-                          ? 'border-[#1D5BFF] bg-white shadow-[0_4px_14px_rgba(29,91,255,0.14)] ring-1 ring-[#1D5BFF]'
-                          : 'border-[#DFDCD4] bg-white hover:border-[#9CA3AF]'
+                          ? 'border-ds-ink-line bg-ds-mint shadow-ds-chip'
+                          : 'border-ds-line bg-ds-sheet hover:border-ds-ink-line'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <span
-                          className={`font-mono text-[10px] font-semibold tabular-nums ${
-                            active ? 'text-[#1D5BFF]' : 'text-[#757C8A]'
-                          }`}
-                        >
-                          {idx + 1}
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-ink">
+                          0{idx + 1}
                         </span>
                         {st.id === 'extract' && (
-                          <span className="rounded bg-[#ECFDF3] px-1 py-0.5 font-mono text-[9px] text-[#15803D]">
+                          <span className="rounded-[6px] border border-ds-ink-line bg-ds-mint-tint px-2 py-0.5 font-ds-mono text-xs font-bold text-ds-ink">
                             RC
                           </span>
                         )}
                         {st.id === 'signoff' && (
-                          <span className="rounded bg-[#EDF2FF] px-1 py-0.5 font-mono text-[9px] text-[#1D5BFF]">
-                            6 teams
+                          <span className="rounded-[6px] border border-ds-ink-line bg-ds-amber px-2 py-0.5 font-ds-mono text-xs font-bold text-ds-ink">
+                            6x
                           </span>
                         )}
                       </div>
                       <div>
-                        <div className="text-[12.5px] font-semibold leading-tight text-[#17191C]">
+                        <div className="text-[13px] font-bold leading-tight text-ds-ink">
                           {st.shortLabel}
                         </div>
-                        <div className="mt-1 font-mono text-[10px] text-[#757C8A]">
+                        <div className="mt-1 font-ds-mono text-xs text-ds-muted">
                           {st.id === 'rtl'
                             ? '.v / .sdc'
                             : st.id === 'synth'
@@ -169,9 +157,9 @@ export function LifecycleMapPage({
                     {idx < FLOW_STAGES.length - 1 && (
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute -right-2 z-20 flex h-4 w-4 items-center justify-center rounded-full bg-[#FAF9F6] text-[#94A3B8]"
+                        className="pointer-events-none absolute -right-2 z-20 flex h-4 w-4 items-center justify-center rounded-full border border-ds-line bg-ds-sheet text-ds-ink"
                       >
-                        <ArrowRight className="h-3 w-3" strokeWidth={2} />
+                        <ArrowRight className="h-3 w-3" strokeWidth={2.2} />
                       </div>
                     )}
                   </div>
@@ -179,41 +167,32 @@ export function LifecycleMapPage({
               })}
             </div>
 
-            {/* Signoff feedback note */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#525866]">
-              <span>
-                Note: fast timing, power, and design-rule estimates run continuously during Synthesis, Placement, and Routing; formal Signoff is the final golden gate using extracted parasitics (SPEF) and merged GDSII.
-              </span>
+            <div className="mt-4 text-xs leading-relaxed text-ds-muted">
+              Note: fast timing, power, and design-rule estimates run continuously during Synthesis, Placement, and Routing; formal Signoff is the final golden gate using extracted parasitics (SPEF) and merged GDSII.
             </div>
           </div>
         </div>
 
         {/* Selected Stage Inspector Split View */}
-        <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-[1fr_1.05fr] lg:divide-x lg:divide-y-0">
-          {/* Left: Structured Stage Specification */}
+        <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[1fr_1.05fr] lg:divide-x-[1.5px] lg:divide-y-0">
           <div className="space-y-5 p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-serif text-2xl font-semibold text-[#17191C]">
+              <h3 className="font-ds-display text-2xl font-extrabold text-ds-ink">
                 {stageMeta.title}
-              </h4>
-              <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-                  PHASE_ACCENT[stageMeta.phase]
-                }`}
-              >
+              </h3>
+              <span className={`ds-badge ${PHASE_ACCENT[stageMeta.phase]}`}>
                 {stageMeta.phase}
               </span>
             </div>
 
-            <p className="text-[15px] leading-relaxed text-[#17191C]">{stageMeta.oneLine}</p>
+            <p className="text-[15.5px] leading-relaxed text-ds-ink-body">{stageMeta.oneLine}</p>
 
-            {/* Real metrics from active SKY130 specimen */}
             {stageExcerpt && (
-              <div className="grid grid-cols-3 gap-3 border-y border-[#EAE7DF] py-3.5">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {stageExcerpt.summaryMetrics.map((m) => (
-                  <div key={m.label}>
-                    <div className="text-[11px] text-[#757C8A]">{m.label}</div>
-                    <div className="mt-0.5 font-mono text-[14px] font-semibold tabular-nums text-[#17191C]">
+                  <div key={m.label} className="ds-meter">
+                    <div className="font-ds-mono text-xs font-semibold text-ds-muted">{m.label}</div>
+                    <div className="mt-1 font-ds-mono text-[15px] font-bold tabular-nums text-ds-ink">
                       {m.value}
                     </div>
                   </div>
@@ -221,29 +200,29 @@ export function LifecycleMapPage({
               </div>
             )}
 
-            <dl className="space-y-3 text-[13.5px]">
-              <div className="grid grid-cols-[120px_1fr] gap-3">
-                <dt className="font-medium text-[#525866]">Key Question</dt>
-                <dd className="text-[#17191C]">{stageMeta.question}</dd>
+            <dl className="space-y-3 text-[14px]">
+              <div className="grid grid-cols-[126px_1fr] gap-3">
+                <dt className="font-ds-mono text-xs font-bold uppercase text-ds-muted">Key Question</dt>
+                <dd className="text-ds-ink">{stageMeta.question}</dd>
               </div>
-              <div className="grid grid-cols-[120px_1fr] gap-3">
-                <dt className="font-medium text-[#525866]">Inputs</dt>
-                <dd className="font-mono text-[12.5px] text-[#17191C]">
+              <div className="grid grid-cols-[126px_1fr] gap-3">
+                <dt className="font-ds-mono text-xs font-bold uppercase text-ds-muted">Inputs</dt>
+                <dd className="font-ds-mono text-xs font-semibold text-ds-ink">
                   {stageMeta.inputs.join(' + ')}
                 </dd>
               </div>
-              <div className="grid grid-cols-[120px_1fr] gap-3">
-                <dt className="font-medium text-[#525866]">Outputs</dt>
-                <dd className="font-mono text-[12.5px] text-[#17191C]">
+              <div className="grid grid-cols-[126px_1fr] gap-3">
+                <dt className="font-ds-mono text-xs font-bold uppercase text-ds-muted">Outputs</dt>
+                <dd className="font-ds-mono text-xs font-semibold text-ds-ink">
                   {stageMeta.outputs.join(', ')}
                 </dd>
               </div>
-              <div className="grid grid-cols-[120px_1fr] gap-3">
-                <dt className="font-medium text-[#525866]">Tool Category</dt>
-                <dd className="text-[#17191C]">
-                  <span className="font-medium">{stageMeta.toolCategory}</span>
-                  <div className="mt-0.5 text-[12.5px] text-[#525866]">
-                    Open: <span className="font-mono text-[#17191C]">{stageMeta.openTools}</span> | Industry: {stageMeta.industryExamples}
+              <div className="grid grid-cols-[126px_1fr] gap-3">
+                <dt className="font-ds-mono text-xs font-bold uppercase text-ds-muted">Tool Category</dt>
+                <dd className="text-ds-ink">
+                  <span className="font-semibold">{stageMeta.toolCategory}</span>
+                  <div className="mt-1 text-[13px] text-ds-muted">
+                    Open: <span className="font-ds-mono font-semibold text-ds-ink">{stageMeta.openTools}</span> | Industry: {stageMeta.industryExamples}
                   </div>
                 </dd>
               </div>
@@ -253,37 +232,37 @@ export function LifecycleMapPage({
               <div className="pt-1">
                 <Link
                   to={stageMeta.linkedChapter}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
+                  className="ds-btn ds-btn-compact ds-btn-primary no-underline"
                 >
                   <span>
                     {stageMeta.linkedChapter === '/explorer'
-                      ? `Inspect ${activeSpecimen.name} in the 2D / 3D Silicon Explorer`
-                      : `Open related chapter`}
+                      ? `Inspect ${activeSpecimen.name} in 2D / 3D Explorer`
+                      : 'Open related chapter'}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
                 </Link>
               </div>
             )}
           </div>
 
           {/* Right: Real File Excerpt from Active SKY130 Run */}
-          <div className="flex flex-col bg-[#0F1521] text-[#E2E8F0]">
-            <div className="flex items-center justify-between border-b border-[#1E293B] px-4 py-2.5">
-              <div className="flex items-center gap-2 font-mono text-xs text-[#CBD5E1]">
-                <FileCode2 className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.7} />
+          <div className="flex flex-col bg-ds-scope-bg text-[#E2E8F0]">
+            <div className="flex items-center justify-between border-b border-ds-scope-border bg-ds-scope-panel px-4 py-3">
+              <div className="flex items-center gap-2 font-ds-mono text-xs font-semibold text-[#F8FAFC]">
+                <FileCode2 className="h-4 w-4 text-ds-mint" strokeWidth={1.8} />
                 <span>{stageExcerpt?.fileName ?? 'Loading...'}</span>
               </div>
-              <span className="font-mono text-[11px] text-[#64748B]">
+              <span className="font-ds-mono text-xs text-[#B8C4D8]">
                 {activeSpecimen.designName} ({activeSpecimen.pdk})
               </span>
             </div>
 
-            <pre className="silicon-scroll max-h-[360px] flex-1 overflow-auto p-4 font-mono text-[11.5px] leading-[1.6] text-[#CBD5E1]">
+            <pre className="silicon-scroll max-h-[380px] flex-1 overflow-auto p-4 font-ds-mono text-xs leading-[1.65] text-[#E2E8F0]">
               {loadingStages ? 'Loading real SKY130 stage output...' : stageExcerpt?.fileExcerpt}
             </pre>
 
             {stageExcerpt && (
-              <div className="border-t border-[#1E293B] bg-[#0B0F17] px-4 py-2.5 text-xs leading-relaxed text-[#94A3B8]">
+              <div className="border-t border-ds-scope-border bg-ds-scope-panel px-4 py-3 text-xs leading-relaxed text-[#B8C4D8]">
                 {stageExcerpt.notes}
               </div>
             )}
@@ -294,10 +273,10 @@ export function LifecycleMapPage({
       {/* Signoff & Extraction Deep-Dive Curriculum Ledger */}
       <section className="mt-16">
         <div className="max-w-3xl">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            Signoff Domains & Parasitic Extraction
+          <h2 className="font-ds-display text-[30px] font-extrabold text-ds-ink">
+            Signoff Domains &amp; Parasitic Extraction
           </h2>
-          <p className="prose-measure mt-2 text-[15.5px] text-[#525866]">
+          <p className="prose-measure mt-2 text-[15.5px] text-ds-ink-body">
             Parasitic Extraction converts physical metal geometry into an electrical RC network (SPEF), which
             then feeds the four electrical signoff domains (Timing, Noise, Power, and Reliability). Meanwhile,
             Physical Verification inspects the drawn masks directly, and Logical Equivalence Checking proves the
@@ -305,50 +284,48 @@ export function LifecycleMapPage({
           </p>
         </div>
 
-        <div className="mt-6 overflow-hidden rounded-lg border border-[#DFDCD4] bg-white">
-          <div className="divide-y divide-[#EAE7DF]">
+        <div className="ds-sheet mt-6 overflow-hidden">
+          <div className="divide-y-[1.5px] divide-ds-line">
             {CHAPTERS.map((ch) => {
               const solved = completedChapters.has(ch.id);
               return (
                 <Link
                   key={ch.id}
                   to={ch.path}
-                  className="group grid grid-cols-1 items-center gap-4 px-5 py-4 transition-colors hover:bg-[#FAF9F6] md:grid-cols-[240px_1fr_180px]"
+                  className="group grid grid-cols-1 items-center gap-4 px-5 py-4 text-ds-ink no-underline transition-colors hover:bg-ds-draft md:grid-cols-[250px_1fr_210px]"
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-serif text-[17px] font-semibold text-[#17191C] group-hover:text-[#1D5BFF]">
+                      <span className="font-ds-display text-[18px] font-bold text-ds-ink group-hover:text-ds-mint-deep">
                         {ch.shortTitle}
                       </span>
                       {solved && (
-                        <CheckCircle2 className="h-4 w-4 text-[#15803D]" strokeWidth={1.8} />
+                        <CheckCircle2 className="h-4 w-4 text-ds-mint-deep" strokeWidth={2} />
                       )}
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">
+                    <div className="mt-0.5 font-ds-mono text-xs font-semibold text-ds-muted">
                       {ch.category}
                     </div>
                   </div>
 
                   <div>
-                    <p className="text-[14.5px] font-medium text-[#17191C]">{ch.question}</p>
-                    <p className="mt-1 font-mono text-[11.5px] text-[#757C8A]">
+                    <p className="text-[15px] font-semibold text-ds-ink">{ch.question}</p>
+                    <p className="mt-1 font-ds-mono text-xs text-ds-muted">
                       Formats: {ch.keyFormats.join(' / ')}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between md:justify-end md:gap-3">
                     <span
-                      className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
-                        ch.ready
-                          ? 'border-[#BBF7D0] bg-[#ECFDF3] text-[#15803D]'
-                          : 'border-[#E5E2DC] bg-[#F3F1EC] text-[#525866]'
+                      className={`ds-badge ${
+                        ch.ready ? 'bg-ds-mint-tint' : 'bg-ds-draft'
                       }`}
                     >
-                      {ch.ready ? 'Interactive chapter' : 'Next build batch'}
+                      {ch.ready ? 'Interactive' : 'Queued'}
                     </span>
                     <ArrowRight
-                      className="h-4 w-4 text-[#757C8A] transition-transform group-hover:translate-x-0.5 group-hover:text-[#1D5BFF]"
-                      strokeWidth={1.7}
+                      className="h-4 w-4 text-ds-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ds-ink"
+                      strokeWidth={2}
                     />
                   </div>
                 </Link>
@@ -362,74 +339,71 @@ export function LifecycleMapPage({
       <section className="mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="max-w-3xl">
-            <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+            <h2 className="font-ds-display text-[30px] font-extrabold text-ds-ink">
               Three Real SKY130 Silicon Specimens
             </h2>
-            <p className="prose-measure mt-2 text-[15.5px] text-[#525866]">
+            <p className="prose-measure mt-2 text-[15.5px] text-ds-ink-body">
               Every interactive lab draws from three real digital circuits compiled through the identical
-              SkyWater <span className="font-mono text-[14px]">sky130_fd_sc_hd</span> flow - from a
+              SkyWater <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd</code> flow - from a
               {` ${manifest.specimens[0]?.metrics.cellCount ?? 35}`}-cell pipeline where every single gate is readable up to a full 32-bit processor core.
             </p>
           </div>
-          <Link
-            to="/explorer"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
-          >
-            <span>Explore all three in 2D & 3D</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+          <Link to="/explorer" className="ds-btn ds-btn-compact no-underline">
+            <span>Explore all three in 2D &amp; 3D</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
           </Link>
         </div>
 
-        <div className="mt-6 overflow-x-auto rounded-lg border border-[#DFDCD4] bg-white">
-          <table className="w-full min-w-[720px] border-collapse text-left text-[13.5px]">
+        <div className="ds-sheet mt-6 overflow-x-auto">
+          <table className="w-full min-w-[740px] border-collapse text-left text-[14px]">
             <thead>
-              <tr className="border-b border-[#EAE7DF] bg-[#FAF9F6] font-mono text-[11px] uppercase tracking-wider text-[#525866]">
-                <th className="px-5 py-3 font-medium">Specimen Tier</th>
-                <th className="px-4 py-3 font-medium">Design</th>
-                <th className="px-4 py-3 font-medium text-right">Std Cells</th>
-                <th className="px-4 py-3 font-medium text-right">Die Size (um)</th>
-                <th className="px-4 py-3 font-medium text-right">Clock Period</th>
-                <th className="px-4 py-3 font-medium text-right">Setup Slack</th>
-                <th className="px-4 py-3 font-medium text-right">Worst IR Drop</th>
+              <tr className="border-b-[1.5px] border-ds-line bg-ds-draft font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                <th className="px-5 py-3.5">Specimen Tier</th>
+                <th className="px-4 py-3.5">Design</th>
+                <th className="px-4 py-3.5 text-right">Std Cells</th>
+                <th className="px-4 py-3.5 text-right">Die Size (um)</th>
+                <th className="px-4 py-3.5 text-right">Clock Period</th>
+                <th className="px-4 py-3.5 text-right">Setup Slack</th>
+                <th className="px-4 py-3.5 text-right">Worst IR Drop</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAE7DF]">
+            <tbody className="divide-y-[1.5px] divide-ds-line">
               {manifest.specimens.map((sp) => (
                 <tr
                   key={sp.id}
                   onClick={() => onChangeSpecimen(sp.id)}
                   className={`cursor-pointer transition-colors ${
-                    sp.id === activeSpecimen.id ? 'bg-[#EDF2FF]/55' : 'hover:bg-[#FAF9F6]'
+                    sp.id === activeSpecimen.id ? 'bg-ds-mint-tint' : 'hover:bg-ds-draft'
                   }`}
                 >
-                  <td className="px-5 py-3.5 font-medium text-[#17191C]">
+                  <td className="px-5 py-4 font-bold text-ds-ink">
                     <div className="flex items-center gap-2">
-                      <Cpu className="h-4 w-4 text-[#1D5BFF]" strokeWidth={1.6} />
+                      <Cpu className="h-4 w-4 text-ds-mint-deep" strokeWidth={2} />
                       <span>{sp.tier}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3.5">
-                    <div className="font-medium text-[#17191C]">{sp.name}</div>
-                    <div className="text-xs text-[#525866]">{sp.tagline}</div>
+                  <td className="px-4 py-4">
+                    <div className="font-bold text-ds-ink">{sp.name}</div>
+                    <div className="text-xs text-ds-muted">{sp.tagline}</div>
                   </td>
-                  <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#17191C]">
+                  <td className="px-4 py-4 text-right font-ds-mono font-semibold tabular-nums text-ds-ink">
                     {sp.metrics.cellCount.toLocaleString()}
                   </td>
-                  <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#525866]">
+                  <td className="px-4 py-4 text-right font-ds-mono tabular-nums text-ds-muted">
                     {sp.metrics.dieWidthUm.toFixed(0)} x {sp.metrics.dieHeightUm.toFixed(0)}
                   </td>
-                  <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#525866]">
+                  <td className="px-4 py-4 text-right font-ds-mono tabular-nums text-ds-muted">
                     {sp.metrics.clockPeriodNs.toFixed(2)} ns
                   </td>
                   <td
-                    className={`px-4 py-3.5 text-right font-mono font-medium tabular-nums ${
-                      sp.metrics.wnsSetupNs >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    className={`px-4 py-4 text-right font-ds-mono font-bold tabular-nums ${
+                      sp.metrics.wnsSetupNs >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {sp.metrics.wnsSetupNs >= 0 ? '+' : ''}
                     {sp.metrics.wnsSetupNs.toFixed(3)} ns
                   </td>
-                  <td className="px-4 py-3.5 text-right font-mono tabular-nums text-[#525866]">
+                  <td className="px-4 py-4 text-right font-ds-mono tabular-nums text-ds-muted">
                     {sp.metrics.irDropWorstMv.toFixed(2)} mV
                   </td>
                 </tr>
@@ -439,29 +413,31 @@ export function LifecycleMapPage({
         </div>
       </section>
 
-      {/* Adjacent Verification Disciplines (Overview Only per Q6) */}
-      <section className="mt-16 border-t border-[#E5E2DC] pt-12">
+      {/* Adjacent Verification Disciplines */}
+      <section className="mt-16 border-t-[1.5px] border-ds-line pt-12">
         <div className="max-w-3xl">
-          <h2 className="font-serif text-[26px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             Surrounding Disciplines on the Map
           </h2>
-          <p className="prose-measure mt-2 text-[15px] text-[#525866]">
+          <p className="prose-measure mt-2 text-[15.5px] text-ds-ink-body">
             Three neighboring engineering disciplines sit right beside signoff and directly shape its inputs,
             constraints, and test modes.
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
           {OVERVIEW_ONLY_DISCIPLINES.map((disc) => (
-            <div key={disc.id} className="border-t border-[#CFCBC2] pt-4">
-              <div className="flex items-center gap-2 text-[#17191C]">
-                <ShieldCheck className="h-4 w-4 text-[#525866]" strokeWidth={1.6} />
-                <h3 className="font-serif text-[18px] font-semibold leading-snug">{disc.title}</h3>
+            <div key={disc.id} className="ds-sheet p-5">
+              <div className="flex items-center gap-2 text-ds-ink">
+                <ShieldCheck className="h-4 w-4 text-ds-mint-deep" strokeWidth={2} />
+                <h3 className="font-ds-display text-[19px] font-bold leading-snug">{disc.title}</h3>
               </div>
-              <p className="mt-1 font-mono text-[11.5px] text-[#757C8A]">Sits at: {disc.sitsAt}</p>
-              <p className="mt-2.5 text-[14px] leading-relaxed text-[#17191C]">{disc.question}</p>
-              <p className="mt-2 text-[13.5px] leading-relaxed text-[#525866]">
-                <span className="font-medium text-[#17191C]">How it touches signoff:</span>{' '}
+              <p className="mt-1.5 font-ds-mono text-xs font-semibold text-ds-muted">
+                Sits at: {disc.sitsAt}
+              </p>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-ds-ink">{disc.question}</p>
+              <p className="mt-2.5 text-[14px] leading-relaxed text-ds-muted">
+                <span className="font-semibold text-ds-ink">How it touches signoff:</span>{' '}
                 {disc.signoffTouchpoint}
               </p>
             </div>

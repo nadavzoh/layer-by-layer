@@ -16,41 +16,47 @@ export function DomainDossier({
   return (
     <aside
       aria-label="Domain specification summary"
-      className="my-8 border-y border-[#DAD6CC] bg-[#FFFFFF]"
+      className="ds-sheet my-8 overflow-hidden"
     >
-      <dl className="divide-y divide-[#EBE8E1]">
-        <div className="grid grid-cols-1 gap-1.5 px-5 py-3.5 md:grid-cols-[200px_1fr] md:gap-6">
-          <dt className="text-[12.5px] font-semibold text-[#525866]">Question it answers</dt>
-          <dd className="text-[14.5px] font-medium leading-relaxed text-[#17191C]">{question}</dd>
+      <dl className="divide-y-[1.5px] divide-ds-line">
+        <div className="grid grid-cols-1 gap-1.5 px-5 py-4 md:grid-cols-[210px_1fr] md:gap-6">
+          <dt className="font-ds-mono text-xs font-bold uppercase tracking-wide text-ds-muted">
+            Question it answers
+          </dt>
+          <dd className="text-[15px] font-semibold leading-relaxed text-ds-ink">{question}</dd>
         </div>
 
-        <div className="grid grid-cols-1 gap-1.5 px-5 py-3.5 md:grid-cols-[200px_1fr] md:gap-6">
-          <dt className="text-[12.5px] font-semibold text-[#525866]">Where it sits in the flow</dt>
-          <dd className="text-[14px] leading-relaxed text-[#17191C]">{flowPosition}</dd>
+        <div className="grid grid-cols-1 gap-1.5 px-5 py-4 md:grid-cols-[210px_1fr] md:gap-6">
+          <dt className="font-ds-mono text-xs font-bold uppercase tracking-wide text-ds-muted">
+            Where it sits in the flow
+          </dt>
+          <dd className="text-[14.5px] leading-relaxed text-ds-ink-body">{flowPosition}</dd>
         </div>
 
-        <div className="grid grid-cols-1 gap-1.5 px-5 py-3.5 md:grid-cols-[200px_1fr] md:gap-6">
-          <dt className="text-[12.5px] font-semibold text-[#525866]">Inputs, outputs & formats</dt>
+        <div className="grid grid-cols-1 gap-1.5 px-5 py-4 md:grid-cols-[210px_1fr] md:gap-6">
+          <dt className="font-ds-mono text-xs font-bold uppercase tracking-wide text-ds-muted">
+            Inputs, outputs &amp; formats
+          </dt>
           <dd className="grid grid-cols-1 gap-3 text-[13.5px] sm:grid-cols-2">
-            <div>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#757C8A]">
+            <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft p-3.5">
+              <span className="font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
                 Inputs
               </span>
-              <ul className="mt-1 space-y-0.5 text-[#17191C]">
+              <ul className="mt-2 space-y-1 text-ds-ink">
                 {inputsOutputs.inputs.map((inp) => (
-                  <li key={inp} className="font-mono text-[12.5px]">
+                  <li key={inp} className="font-ds-mono text-xs font-medium">
                     {inp}
                   </li>
                 ))}
               </ul>
             </div>
-            <div>
-              <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#757C8A]">
+            <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft p-3.5">
+              <span className="font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
                 Outputs
               </span>
-              <ul className="mt-1 space-y-0.5 text-[#17191C]">
+              <ul className="mt-2 space-y-1 text-ds-ink">
                 {inputsOutputs.outputs.map((out) => (
-                  <li key={out} className="font-mono text-[12.5px]">
+                  <li key={out} className="font-ds-mono text-xs font-medium">
                     {out}
                   </li>
                 ))}
@@ -59,21 +65,28 @@ export function DomainDossier({
           </dd>
         </div>
 
-        <div className="grid grid-cols-1 gap-1.5 px-5 py-3.5 md:grid-cols-[200px_1fr] md:gap-6">
-          <dt className="text-[12.5px] font-semibold text-[#525866]">Tooling landscape</dt>
-          <dd className="text-[14px] leading-relaxed text-[#17191C]">
-            <span className="font-medium">{tools.category}</span>
-            <span className="text-[#525866]">
+        <div className="grid grid-cols-1 gap-1.5 px-5 py-4 md:grid-cols-[210px_1fr] md:gap-6">
+          <dt className="font-ds-mono text-xs font-bold uppercase tracking-wide text-ds-muted">
+            Tooling landscape
+          </dt>
+          <dd className="text-[14.5px] leading-relaxed text-ds-ink-body">
+            <span className="font-semibold text-ds-ink">{tools.category}</span>
+            <span>
               {' '}
-              - Open-source: <span className="font-mono text-[13px] text-[#17191C]">{tools.openSource}</span>.
-              Well-known commercial tools: {tools.commercialExamples}.
+              - Open-source:{' '}
+              <span className="rounded-[6px] border border-ds-line bg-ds-draft px-2 py-0.5 font-ds-mono text-xs font-semibold text-ds-ink">
+                {tools.openSource}
+              </span>
+              . Well-known commercial tools: {tools.commercialExamples}.
             </span>
           </dd>
         </div>
 
-        <div className="grid grid-cols-1 gap-1.5 px-5 py-3.5 md:grid-cols-[200px_1fr] md:gap-6">
-          <dt className="text-[12.5px] font-semibold text-[#525866]">What real results look like</dt>
-          <dd className="text-[14px] leading-relaxed text-[#525866]">{realResults}</dd>
+        <div className="grid grid-cols-1 gap-1.5 px-5 py-4 md:grid-cols-[210px_1fr] md:gap-6">
+          <dt className="font-ds-mono text-xs font-bold uppercase tracking-wide text-ds-muted">
+            What real results look like
+          </dt>
+          <dd className="text-[14.5px] leading-relaxed text-ds-ink-body">{realResults}</dd>
         </div>
       </dl>
     </aside>

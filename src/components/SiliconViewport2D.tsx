@@ -94,7 +94,7 @@ export function SiliconViewport2D({
     const [dx0, dy0, dx1, dy1] = layout.dieBox;
     const dieW = Math.max(1, dx1 - dx0);
     const dieH = Math.max(1, dy1 - dy0);
-    const pad = 42;
+    const pad = 28;
     const baseScale = Math.min((size.w - pad * 2) / dieW, (size.h - pad * 2) / dieH);
     const scale = baseScale * cam.zoom;
     const offsetX = size.w * 0.5 - ((dx0 + dx1) * 0.5) * scale + cam.panX;
@@ -519,36 +519,36 @@ export function SiliconViewport2D({
       />
 
       {/* Floating dark HUD: zoom controls */}
-      <div className="absolute right-3 top-3 flex items-center gap-1 rounded-md border border-[#263148] bg-[#0F1624]/90 p-1 backdrop-blur-xs">
+      <div className="absolute right-3 top-3 flex items-center gap-1 rounded-[10px] border border-ds-scope-border bg-ds-scope-panel/95 p-1 backdrop-blur-xs">
         <button
           type="button"
           title="Zoom in"
           onClick={() => setCam((c) => ({ ...c, zoom: Math.min(18, c.zoom * 1.35) }))}
-          className="rounded p-1.5 text-[#CBD5E1] hover:bg-[#1E293B] hover:text-white"
+          className="rounded-[7px] p-2 text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <ZoomIn className="h-3.5 w-3.5" strokeWidth={1.9} />
         </button>
         <button
           type="button"
           title="Zoom out"
           onClick={() => setCam((c) => ({ ...c, zoom: Math.max(0.6, c.zoom / 1.35) }))}
-          className="rounded p-1.5 text-[#CBD5E1] hover:bg-[#1E293B] hover:text-white"
+          className="rounded-[7px] p-2 text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <ZoomOut className="h-3.5 w-3.5" strokeWidth={1.9} />
         </button>
         <button
           type="button"
           title="Reset view"
           onClick={() => setCam({ zoom: 1, panX: 0, panY: 0 })}
-          className="rounded p-1.5 text-[#CBD5E1] hover:bg-[#1E293B] hover:text-white"
+          className="rounded-[7px] p-2 text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.9} />
         </button>
       </div>
 
       {/* Bottom-right live micrometer coordinates */}
-      <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 rounded border border-[#263148] bg-[#0F1624]/88 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#94A3B8]">
-        <Crosshair className="h-3 w-3 text-[#64748B]" strokeWidth={1.6} />
+      <div className="pointer-events-none absolute bottom-3 right-3 flex items-center gap-2 rounded-[9px] border border-ds-scope-border bg-ds-scope-panel/92 px-3 py-2 font-ds-mono text-xs tabular-nums text-[#E2E8F0]">
+        <Crosshair className="h-3.5 w-3.5 text-ds-mint" strokeWidth={1.8} />
         {hoverUm ? (
           <span>
             x {hoverUm.x.toFixed(1)} um, y {hoverUm.y.toFixed(1)} um

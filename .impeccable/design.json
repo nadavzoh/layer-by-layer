@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-21T20:51:00.000Z",
+  "title": "Design System: Layer by Layer",
+  "extensions": {
+    "colorMeta": {
+      "mint-primary": {
+        "role": "primary",
+        "displayName": "Channel Mint",
+        "canonical": "oklch(88% 0.08 134)",
+        "tonalRamp": ["#172D19", "#244927", "#366D39", "#549956", "#83C57E", "#C6E6AB", "#ECF7E3", "#F7FCF2"]
+      },
+      "mint-tint": {
+        "role": "primary",
+        "displayName": "Mint Tint",
+        "canonical": "oklch(96% 0.03 134)",
+        "tonalRamp": ["#19301B", "#294F2B", "#407743", "#64A766", "#9BD194", "#CBE9B4", "#ECF7E3", "#F8FDF4"]
+      },
+      "mint-deep": {
+        "role": "primary",
+        "displayName": "Deep Channel Green",
+        "canonical": "oklch(47% 0.12 142)",
+        "tonalRamp": ["#0D2610", "#17421B", "#246828", "#358A3A", "#56AD5A", "#89CD8A", "#C4E9C3", "#ECF9EC"]
+      },
+      "amber-poly": {
+        "role": "secondary",
+        "displayName": "Polysilicon Amber",
+        "canonical": "oklch(88% 0.11 85)",
+        "tonalRamp": ["#332205", "#5C3D0B", "#8F6012", "#C4861E", "#E5B04B", "#FAD885", "#FDF0C8", "#FFF9E8"]
+      },
+      "amber-deep": {
+        "role": "secondary",
+        "displayName": "Field Amber Deep",
+        "canonical": "oklch(51% 0.13 68)",
+        "tonalRamp": ["#2D1902", "#593304", "#9A5804", "#C27512", "#DF9B3A", "#F2C478", "#FAE2B8", "#FEF5E5"]
+      },
+      "sky-doped": {
+        "role": "secondary",
+        "displayName": "Doped Sky",
+        "canonical": "oklch(88% 0.06 244)",
+        "tonalRamp": ["#0D223A", "#163C66", "#235E9E", "#3B86D4", "#7BB5F4", "#BCE0FD", "#E1F1FE", "#F3F9FF"]
+      },
+      "sky-ink": {
+        "role": "secondary",
+        "displayName": "Doped Sky Ink",
+        "canonical": "oklch(34% 0.09 248)",
+        "tonalRamp": ["#091D33", "#133A63", "#1E5894", "#327BC2", "#62A3E0", "#9BC9F2", "#D0E7FA", "#EEF7FD"]
+      },
+      "violet-note-bg": {
+        "role": "tertiary",
+        "displayName": "Dielectric Note Lavender",
+        "canonical": "oklch(96% 0.025 290)",
+        "tonalRamp": ["#1C1540", "#322770", "#4E3EA8", "#7462D4", "#A495EC", "#D2C9F9", "#F4F1FF", "#FAF9FF"]
+      },
+      "violet-note-border": {
+        "role": "tertiary",
+        "displayName": "Dielectric Note Border",
+        "canonical": "oklch(75% 0.10 290)",
+        "tonalRamp": ["#1F1746", "#372A7A", "#5745B5", "#806EDD", "#B7A8EF", "#D7CEFA", "#ECE8FD", "#F8F6FF"]
+      },
+      "violet-note-ink": {
+        "role": "tertiary",
+        "displayName": "Dielectric Note Ink",
+        "canonical": "oklch(24% 0.09 286)",
+        "tonalRamp": ["#110D28", "#221B4D", "#3A2F7F", "#5949B5", "#8677D9", "#B6ACEB", "#DFDAFA", "#F5F3FE"]
+      },
+      "rose-cutoff": {
+        "role": "tertiary",
+        "displayName": "Cutoff Rose",
+        "canonical": "oklch(90% 0.05 8)",
+        "tonalRamp": ["#3B111A", "#6B2130", "#A1394D", "#D16478", "#EA97A6", "#FDD6DC", "#FEECEE", "#FFF7F8"]
+      },
+      "sage-canvas": {
+        "role": "neutral",
+        "displayName": "Sage Drafting Canvas",
+        "canonical": "oklch(95% 0.01 148)",
+        "tonalRamp": ["#1C241E", "#344238", "#536658", "#7A9080", "#A5B8AA", "#CBD7CE", "#EDF3EE", "#F7FAF8"]
+      },
+      "sheet-white": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "oklch(100% 0 0)",
+        "tonalRamp": ["#18211C", "#3A4B41", "#65776C", "#95A69B", "#C2CFC6", "#E1EAE4", "#F4F8F5", "#FFFFFF"]
+      },
+      "draft-surface": {
+        "role": "neutral",
+        "displayName": "Drafting Stage Tint",
+        "canonical": "oklch(98% 0.006 148)",
+        "tonalRamp": ["#1B231E", "#34423A", "#53655B", "#7B8F83", "#A6B7AD", "#CEDBD3", "#EDF3EF", "#F7FAF8"]
+      },
+      "border-line": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "oklch(86% 0.015 148)",
+        "tonalRamp": ["#1A221D", "#334138", "#516458", "#778D7F", "#A1B5A8", "#CBD7CE", "#E6EEE8", "#F6FAF7"]
+      },
+      "ink-line": {
+        "role": "neutral",
+        "displayName": "Graphite Ink Line",
+        "canonical": "oklch(25% 0.015 152)",
+        "tonalRamp": ["#0D120F", "#1C2620", "#324239", "#516559", "#788E81", "#A6B8AD", "#D4DFD8", "#F1F6F3"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "oklch(23% 0.014 152)",
+        "tonalRamp": ["#0B100D", "#18211C", "#2E3D34", "#4C5F54", "#73887B", "#A2B4A9", "#D2DDD6", "#F0F5F2"]
+      },
+      "ink-body": {
+        "role": "neutral",
+        "displayName": "Prose Ink",
+        "canonical": "oklch(30% 0.02 152)",
+        "tonalRamp": ["#101813", "#25332B", "#3D5146", "#5D7567", "#859D8F", "#B1C4B9", "#DBE5DF", "#F3F7F5"]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "oklch(39% 0.024 152)",
+        "tonalRamp": ["#17201B", "#2A3931", "#3A4B41", "#597063", "#81998B", "#AEC1B6", "#D9E4DD", "#F2F7F4"]
+      },
+      "scope-dark-bg": {
+        "role": "neutral",
+        "displayName": "Microscope Dark Canvas",
+        "canonical": "oklch(16% 0.02 260)",
+        "tonalRamp": ["#06080D", "#0B0F17", "#141C2B", "#233047", "#3D5173", "#6B82A8", "#A8B9D6", "#E2EAF6"]
+      },
+      "scope-dark-panel": {
+        "role": "neutral",
+        "displayName": "Microscope Dark Panel",
+        "canonical": "oklch(20% 0.025 260)",
+        "tonalRamp": ["#080C14", "#111827", "#1D283F", "#2F4061", "#4D648F", "#7D94BD", "#B7C6E0", "#E8EEF8"]
+      },
+      "scope-dark-border": {
+        "role": "neutral",
+        "displayName": "Microscope Dark Border",
+        "canonical": "oklch(31% 0.04 260)",
+        "tonalRamp": ["#0D121D", "#182032", "#263148", "#3B4B6B", "#5B7099", "#8A9EC4", "#C0CDE5", "#ECF0F8"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles, lesson step titles, and brand wordmark."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Chapter sub-sections and lab frame headers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Explanatory engineering prose and physics note callouts."
+      },
+      "label": {
+        "displayName": "Label / Instrument",
+        "purpose": "IC stack rail, tactile buttons, pin callouts, voltages, badges, and mask toggles."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 4px 0 #D2DDD4",
+        "purpose": "Solid structural offset beneath primary ink-bordered white sheets."
+      },
+      {
+        "name": "button",
+        "value": "0 3px 0 #1C2620",
+        "purpose": "Tactile hard-offset depth on primary and secondary action buttons."
+      },
+      {
+        "name": "button-pressed",
+        "value": "0 1px 0 #1C2620",
+        "purpose": "Depressed state while clicking a tactile button (paired with translateY(2px))."
+      },
+      {
+        "name": "chip",
+        "value": "0 2px 0 #1C2620",
+        "purpose": "Compact toolbar actions, active stack rail nodes, and chapter step tabs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press-snap",
+        "value": "transform 0.1s ease, box-shadow 0.1s ease",
+        "purpose": "Crisp mechanical keycap depress response on tactile buttons."
+      },
+      {
+        "name": "surface-shift",
+        "value": "background-color 0.15s ease, border-color 0.15s ease",
+        "purpose": "Hover and active state feedback on toggles and tabs."
+      }
+    ],
+    "breakpoints": [
+      { "name": "tablet-stack", "value": "1060px" },
+      { "name": "meter-wrap", "value": "780px" },
+      { "name": "tabs-wrap", "value": "720px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary step advancement and key interactive trigger.",
+      "html": "<button type=\"button\" class=\"ds-btn ds-btn-primary\">Next: Plant Source &amp; Drain &#8594;</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; padding: 12px 16px; border-radius: 11px; border: 1.5px solid var(--ds-ink-line, #1C2620); background: var(--ds-sheet, #FFFFFF); color: var(--ds-ink, #18211C); box-shadow: 0 3px 0 var(--ds-ink-line, #1C2620); cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease; } .ds-btn-primary { background: var(--ds-mint, #C6E6AB); } .ds-btn-primary:hover { background: #B8DF98; } .ds-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ds-ink-line, #1C2620); } .ds-btn:focus-visible { outline: 2px solid var(--ds-mint-deep, #246828); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Back navigation, reset, and pause actions.",
+      "html": "<button type=\"button\" class=\"ds-btn\">&#8592; Back</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; font-weight: 700; padding: 12px 16px; border-radius: 11px; border: 1.5px solid var(--ds-ink-line, #1C2620); background: var(--ds-sheet, #FFFFFF); color: var(--ds-ink, #18211C); box-shadow: 0 3px 0 var(--ds-ink-line, #1C2620); cursor: pointer; transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease; } .ds-btn:hover { background: var(--ds-draft, #F7FAF8); } .ds-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ds-ink-line, #1C2620); } .ds-btn:focus-visible { outline: 2px solid var(--ds-mint-deep, #246828); outline-offset: 2px; }"
+    },
+    {
+      "name": "Primary Sheet Card",
+      "kind": "card",
+      "refersTo": "card-sheet",
+      "description": "Ink-framed pure white container for narrative panels and diagram stages.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-sheet-eyebrow\">LESSON 01 · STEP 4 OF 6</div><h2 class=\"ds-sheet-title\">Cross threshold to invert the channel</h2><p class=\"ds-sheet-copy\">Drive Vgs above 0.55 V to attract a dense ribbon of free electrons right under the 2 nm glass oxide.</p></section>",
+      "css": ".ds-sheet { background: var(--ds-sheet, #FFFFFF); border: 1.5px solid var(--ds-ink-line, #1C2620); border-radius: 18px; box-shadow: 0 4px 0 var(--ds-sheet-shadow, #D2DDD4); padding: 22px; max-width: 380px; } .ds-sheet-eyebrow { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--ds-muted, #3A4B41); } .ds-sheet-title { margin: 10px 0 8px; font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--ds-ink, #18211C); } .ds-sheet-copy { margin: 0; font-family: 'DM Sans', system-ui, sans-serif; font-size: 15px; line-height: 1.6; color: var(--ds-ink-body, #25332B); }"
+    },
+    {
+      "name": "Segmented View Toggle",
+      "kind": "nav",
+      "refersTo": "segmented-toggle",
+      "description": "Switches between Isometric Cutaway and Front Cross-Section projections.",
+      "html": "<div class=\"ds-segmented\" role=\"tablist\"><button type=\"button\" class=\"ds-segmented-item is-active\" aria-selected=\"true\">Isometric Cutaway</button><button type=\"button\" class=\"ds-segmented-item\" aria-selected=\"false\">Front Cross-Section</button></div>",
+      "css": ".ds-segmented { display: inline-flex; background: var(--ds-draft, #F7FAF8); border: 1.5px solid var(--ds-ink-line, #1C2620); border-radius: 10px; padding: 4px; gap: 4px; } .ds-segmented-item { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 7px; border: none; background: transparent; color: var(--ds-muted, #3A4B41); cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; } .ds-segmented-item:hover:not(.is-active) { color: var(--ds-ink, #18211C); } .ds-segmented-item.is-active { background: var(--ds-ink, #18211C); color: #FFFFFF; } .ds-segmented-item:focus-visible { outline: 2px solid var(--ds-mint-deep, #246828); outline-offset: 2px; }"
+    },
+    {
+      "name": "Status Regime Badge",
+      "kind": "chip",
+      "refersTo": "status-badge",
+      "description": "Compact ink-bordered pill showing active device regime or signoff verdict.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-rose\">CUTOFF</span><span class=\"ds-badge ds-badge-mint\">LINEAR</span><span class=\"ds-badge ds-badge-amber\">SATURATION</span></div>",
+      "css": ".ds-badge-row { display: inline-flex; gap: 8px; flex-wrap: wrap; } .ds-badge { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--ds-ink-line, #1C2620); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 700; line-height: 1; color: var(--ds-ink, #18211C); } .ds-badge-rose { background: var(--ds-rose, #FDD6DC); } .ds-badge-mint { background: var(--ds-mint, #C6E6AB); } .ds-badge-amber { background: var(--ds-amber, #FAD885); }"
+    },
+    {
+      "name": "Telemetry Meter Tile",
+      "kind": "custom",
+      "refersTo": "meter-tile",
+      "description": "Tabular monospace readout tile for live voltage, current, or slack metrics.",
+      "html": "<div class=\"ds-meter ds-meter-highlight\"><span class=\"ds-meter-k\">DRAIN CURRENT Id</span><span class=\"ds-meter-v\">1.12 mA</span></div>",
+      "css": ".ds-meter { display: inline-flex; flex-direction: column; min-width: 170px; background: var(--ds-draft, #F7FAF8); border: 1.5px solid var(--ds-line, #CBD7CE); border-radius: 12px; padding: 12px 14px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; } .ds-meter-highlight { background: var(--ds-mint-tint, #ECF7E3); border-color: var(--ds-mint-border, #7BB569); } .ds-meter-k { font-size: 12px; font-weight: 600; color: var(--ds-muted, #3A4B41); } .ds-meter-v { font-size: 18px; font-weight: 700; color: var(--ds-ink, #18211C); margin-top: 2px; }"
+    },
+    {
+      "name": "Mask Layer Toggle",
+      "kind": "chip",
+      "refersTo": "mask-toggle",
+      "description": "Peels individual semiconductor fabrication layers on or off inside interactive diagrams.",
+      "html": "<div class=\"ds-mask-group\"><button type=\"button\" class=\"ds-mask-toggle is-on\" aria-pressed=\"true\"><span class=\"ds-mask-dot\" style=\"background:#FAD885;\"></span>Poly</button><button type=\"button\" class=\"ds-mask-toggle\" aria-pressed=\"false\"><span class=\"ds-mask-dot\" style=\"background:#E0F2FE;\"></span>Oxide</button></div>",
+      "css": ".ds-mask-group { display: inline-flex; gap: 8px; } .ds-mask-toggle { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-weight: 600; padding: 8px 12px; border-radius: 8px; border: 1.5px solid var(--ds-line, #CBD7CE); background: var(--ds-sheet, #FFFFFF); color: var(--ds-muted, #3A4B41); cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; } .ds-mask-toggle.is-on { border-color: var(--ds-ink-line, #1C2620); color: var(--ds-ink, #18211C); } .ds-mask-toggle:hover { border-color: var(--ds-ink-line, #1C2620); } .ds-mask-toggle:focus-visible { outline: 2px solid var(--ds-mint-deep, #246828); outline-offset: 2px; } .ds-mask-dot { width: 9px; height: 9px; border-radius: 3px; border: 1.5px solid var(--ds-ink-line, #1C2620); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Tactile Silicon Drafting Table",
+    "overview": "Layer by Layer is designed like an interactive semiconductor drafting surface rather than a generic SaaS dashboard or dark terminal. Cool sage-tinted drafting space holds crisp pure-white specification sheets, confident graphite-ink outlines, tactile pressable hardware controls, and clean pastel semiconductor layers that make complex chip physics approachable without losing engineering rigor.\n\nEvery surface separates reading from manipulation cleanly: narrative prose and probe controls sit inside an ink-framed guide sheet, while live diagrams, isometric cutaways, characteristic curves, and real SkyWater SKY130 inspection viewports command the primary stage. Warm cream/beige monograph surfaces, generic folder-tree sidebars, blurry neon glows, and decorative glassmorphism are explicitly rejected.",
+    "keyCharacteristics": [
+      "Bright cool-sage drafting canvas paired with crisp pure-white ink-bordered cards",
+      "Tactile pressable controls using solid hard-offset shadows that physically depress on click",
+      "Consistent pastel semiconductor material encoding across UI badges, sliders, and 2.5D isometric blocks",
+      "Chip-native instrumentation: IC stack progression rail, mask-layer toggles, corner wafer fiducials, and live characteristic sparklines",
+      "Explicit provenance markers distinguishing Flow Output, Physics Simulation, and Educational Model",
+      "Dark inspection canvas reserved strictly inside ink-framed silicon microscope viewports (GDS/DEF/3D)"
+    ],
+    "rules": [
+      {
+        "name": "The Semiconductor Color Rule",
+        "body": "Never use pastel accents arbitrarily for decoration: mint means active/conducting/pass, amber means gate/field/saturation/warn, sky means doped silicon/oxide, lavender means physics notes, and rose means cutoff/blocked/fail.",
+        "section": "colors"
+      },
+      {
+        "name": "The Single-Source Token Rule",
+        "body": "All color values live in src/design-system/tokens.css (CSS variables + Tailwind v4 @theme) and src/design-system/tokens.ts (TypeScript constants). Never hardcode inline hex literals in new JSX or SVG components.",
+        "section": "colors"
+      },
+      {
+        "name": "The 12px Floor Rule",
+        "body": "Never render UI labels, buttons, badges, or telemetry below 12px (11.5px absolute minimum inside scaled SVG viewBoxes).",
+        "section": "typography"
+      },
+      {
+        "name": "The Local Font Bundle Rule",
+        "body": "Bundle @fontsource/bricolage-grotesque, @fontsource/dm-sans, and @fontsource/jetbrains-mono inside package.json when wiring into the Vite app so typography never depends on external CDNs.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hard-Offset Rule",
+        "body": "Never use blurred colored glow shadows on light or dark surfaces. Depth comes strictly from solid 1.5px-2px borders and crisp zero-blur vertical offsets.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic Tailwind tokens (bg-ds-canvas, bg-ds-sheet, border-ds-ink-line, bg-ds-mint) or TypeScript constants from src/design-system for every new component and SVG.",
+      "Do maintain at least 8px 12px padding inside every bordered or filled pill, chip, button, and tile, and never drop UI text below 12px.",
+      "Do pair every 2.5D isometric cutaway diagram with a Front Cross-Section view toggle and interactive mask-layer visibility toggles, using projectIso from src/design-system/isometric.ts in strict painter's depth order.",
+      "Do keep dark silicon layout viewports (#0B0F17) neatly framed inside a crisp 1.5px solid #1C2620 white card rather than turning whole pages dark.",
+      "Do label provenance explicitly (Flow Output, Physics Simulation, or Educational Model) on every interactive panel."
+    ],
+    "donts": [
+      "Don't use warm cream or beige page backgrounds (#FAF9F6, #F3F1EC) in revamped or new views; always use cool sage (#EDF3EE), pure white (#FFFFFF), and #F7FAF8.",
+      "Don't add thick colored left accent stripes (side-tab borders) on callout cards; use uniform 1.5px borders all around.",
+      "Don't place tiny uppercase eyebrow pills directly above h1, or skip heading hierarchy levels (h1 -> h3).",
+      "Don't use blurred colored glow shadows or generic SaaS course chrome (folder-tree sidebars, search boxes, gamified checklists).",
+      "Don't use em dashes (Unicode U+2014) anywhere in copy, labels, documentation, or code comments."
+    ]
+  }
+}

@@ -7,6 +7,7 @@ import { DomainDossier } from '../components/DomainDossier';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface ReliabilityChapterPageProps {
   manifest: ManifestData;
@@ -19,7 +20,7 @@ const RELIABILITY_QUESTIONS: CheckQuestion[] = [
   {
     id: 'rel-q1',
     prompt:
-      'In Black\'s Equation for electromigration lifetime (MTTF = A * J^(-n) * exp(Ea / (k_B * T))), you double the width of a power wire carrying the same DC current (halving its current density J, with exponent n = 2). How does its electromigration lifetime change?',
+      "In Black's Equation for electromigration lifetime (MTTF = A * J^(-n) * exp(Ea / (k_B * T))), you double the width of a power wire carrying the same DC current (halving its current density J, with exponent n = 2). How does its electromigration lifetime change?",
     options: [
       { id: 'a', label: 'It stays the same because total current I did not change.' },
       { id: 'b', label: 'It doubles (2x).' },
@@ -50,7 +51,6 @@ const RELIABILITY_QUESTIONS: CheckQuestion[] = [
   },
 ];
 
-// Real SKY130 metal stack nominal thicknesses & min widths (from SKY130 PDK tech documentation)
 const SKY130_LAYERS = [
   { id: 'met1', label: 'met1 (Local signal)', minWidthUm: 0.14, thickUm: 0.36, rSheetOhmSq: 0.125, color: '#38BDF8' },
   { id: 'met3', label: 'met3 (Intermediate)', minWidthUm: 0.30, thickUm: 0.845, rSheetOhmSq: 0.047, color: '#34D399' },
@@ -68,13 +68,11 @@ export function ReliabilityChapterPage({
 
   const [timing, setTiming] = useState<TimingData | null>(null);
 
-  // EM Black's Equation controls
-  const [layerIdx, setLayerIdx] = useState(0); // met1
+  const [layerIdx, setLayerIdx] = useState(0);
   const [widthMult, setWidthMult] = useState(1.5);
   const [currentMa, setCurrentMa] = useState(0.55);
   const [ambientTempC, setAmbientTempC] = useState(85);
 
-  // Aging BTI/HCI controls
   const [agingTempC, setAgingTempC] = useState(95);
   const [agingVdd, setAgingVdd] = useState(1.85);
   const [dutyCyclePct, setDutyCyclePct] = useState(70);
@@ -89,8 +87,6 @@ export function ReliabilityChapterPage({
     };
   }, [activeSpecimen.id]);
 
-  // Black's equation electromigration calculation (calibrated to typical Al-Cu 130nm interconnect:
-  // Ea = 0.72 eV, n = 2.0, reference safe limit ~0.6 MA/cm^2 at 105 C => ~10 years MTTF)
   const emResult = useMemo(() => {
     const layer = SKY130_LAYERS[layerIdx];
     const widthUm = layer.minWidthUm * widthMult;
@@ -99,16 +95,15 @@ export function ReliabilityChapterPage({
     const currentA = currentMa * 1e-3;
     const jMaPerCm2 = (currentA / areaCm2) / 1e6;
 
-    // Simple illustrative Joule self-heating delta-T for a 100 um wire segment
     const rSegOhm = layer.rSheetOhmSq * (100 / widthUm);
     const jouleDeltaC = Math.min(45, currentA * currentA * rSegOhm * 6500);
     const metalTempC = ambientTempC + jouleDeltaC;
     const metalTempK = metalTempC + 273.15;
 
-    const kB = 8.617333e-5; // eV / K
-    const Ea = 0.72; // eV (Al-Cu grain boundary diffusion)
+    const kB = 8.617333e-5;
+    const Ea = 0.72;
     const refK = 105 + 273.15;
-    const refJ = 0.6; // MA/cm^2 -> 10 years at 105 C
+    const refJ = 0.6;
     const mttfYears =
       10.0 *
       Math.pow(refJ / Math.max(0.01, jMaPerCm2), 2.0) *
@@ -129,14 +124,12 @@ export function ReliabilityChapterPage({
     };
   }, [ambientTempC, currentMa, layerIdx, widthMult]);
 
-  // 10-year BTI/HCI aging trajectory applied to active specimen's REAL critical setup path
   const agingCurve = useMemo(() => {
     const basePath = timing?.setupPaths[0] ?? null;
     const freshArrival = basePath ? basePath.dataArrivalNs : 1.8;
     const required = basePath ? basePath.dataRequiredNs : 5.0;
     const freshSlack = required - freshArrival;
 
-    // Power-law BTI slowdown factor at year t (0..10): ~6-15% delay increase at worst-case 105C/1.9V
     const kB = 8.617333e-5;
     const tempAccel = Math.exp((0.12 / kB) * (1 / (85 + 273.15) - 1 / (agingTempC + 273.15)));
     const voltAccel = Math.pow(agingVdd / 1.8, 3.2);
@@ -165,26 +158,23 @@ export function ReliabilityChapterPage({
   }, [agingTempC, agingVdd, dutyCyclePct, timing]);
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6">
+    <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
       <div className="mb-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+        <Link to="/" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
           <span>Back to Lifecycle Map</span>
         </Link>
       </div>
 
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#17191C] sm:text-[42px] sm:leading-[1.14]">
-          Reliability Verification (Electromigration & Aging)
+        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
+          Reliability Verification (Electromigration &amp; Aging)
         </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-[#525866]">
+        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-ds-ink-body">
           Passing timing and DRC on Day 1 is not enough if a chip wears out after 18 months in a phone,
           server, or car. Reliability signoff verifies two long-term wear-out mechanisms: microscopic{' '}
-          <strong className="text-[#17191C]">electromigration (EM)</strong> that physically pushes metal atoms
-          until wires snap open, and <strong className="text-[#17191C]">transistor aging (BTI / HCI)</strong>{' '}
+          <strong className="text-ds-ink">electromigration (EM)</strong> that physically pushes metal atoms
+          until wires snap open, and <strong className="text-ds-ink">transistor aging (BTI / HCI)</strong>{' '}
           that gradually slows logic gates down over a 5 to 10-year product lifetime.
         </p>
       </header>
@@ -215,16 +205,16 @@ export function ReliabilityChapterPage({
       {/* Section 1: Electromigration Black's Equation Lab */}
       <section className="mt-14 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             Electromigration: When Electron Wind Tears Metal Wires Apart
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Think of electrical current inside a microscopic wire like a fast-moving river of electrons slamming
-            against metal atoms. When current density (<span className="font-mono text-[14px]">J = I / Area</span>)
+            against metal atoms. When current density (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">J = I / Area</code>)
             gets too high, momentum transfer gradually shoves metal atoms downstream, carving out an open{' '}
-            <strong className="text-[#17191C]">void</strong> at one end and piling up a shorting{' '}
-            <strong className="text-[#17191C]">hillock</strong> at the other. Worse, temperature accelerates atom
-            diffusion exponentially. Explore Black's Equation below on real SKY130 metal thicknesses.
+            <strong className="text-ds-ink">void</strong> at one end and piling up a shorting{' '}
+            <strong className="text-ds-ink">hillock</strong> at the other. Worse, temperature accelerates atom
+            diffusion exponentially. Explore Black&apos;s Equation below on real SKY130 metal thicknesses.
           </p>
         </div>
 
@@ -234,28 +224,27 @@ export function ReliabilityChapterPage({
           provenance="Educational Model"
           provenanceDetail="Uses real SKY130 metal layer thicknesses and minimum widths with standard Al-Cu Black's Equation parameters (n = 2.0, Ea = 0.72 eV) to illustrate EM lifetime scaling."
         >
-          <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-[360px_1fr] lg:divide-x lg:divide-y-0">
-            {/* Controls */}
-            <div className="space-y-5 bg-[#FAF9F6] p-5">
+          <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[370px_1fr] lg:divide-x-[1.5px] lg:divide-y-0">
+            <div className="space-y-5 bg-ds-draft p-5">
               <div>
-                <div className="mb-2 text-[13px] font-medium text-[#17191C]">SKY130 Metal Layer</div>
-                <div className="space-y-1.5">
+                <div className="mb-2 font-ds-mono text-xs font-bold uppercase text-ds-muted">SKY130 Metal Layer</div>
+                <div className="space-y-2">
                   {SKY130_LAYERS.map((layer, idx) => (
                     <button
                       key={layer.id}
                       type="button"
                       onClick={() => setLayerIdx(idx)}
-                      className={`flex w-full items-center justify-between rounded border px-3 py-2 text-left text-xs ${
+                      className={`flex w-full items-center justify-between rounded-[10px] border-[1.5px] px-3.5 py-2.5 text-left text-xs transition-colors ${
                         layerIdx === idx
-                          ? 'border-[#1D5BFF] bg-[#EDF2FF] font-semibold text-[#1D5BFF]'
-                          : 'border-[#DFDCD4] bg-white text-[#17191C] hover:border-[#9CA3AF]'
+                          ? 'border-ds-ink-line bg-ds-mint font-bold text-ds-ink shadow-ds-chip'
+                          : 'border-ds-line bg-ds-sheet text-ds-ink hover:border-ds-ink-line'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 rounded-xs" style={{ backgroundColor: layer.color }} />
+                        <span className="h-3 w-3 rounded-[3px] border border-ds-ink-line" style={{ backgroundColor: layer.color }} />
                         <span>{layer.label}</span>
                       </span>
-                      <span className="font-mono text-[11px] text-[#525866]">
+                      <span className="font-ds-mono text-xs text-ds-muted">
                         t={layer.thickUm} um
                       </span>
                     </button>
@@ -263,13 +252,13 @@ export function ReliabilityChapterPage({
                 </div>
               </div>
 
-              <div className="space-y-3.5 text-[13px]">
-                <div>
-                  <div className="flex justify-between">
-                    <label htmlFor="em-width" className="font-medium text-[#17191C]">
+              <div className="space-y-3.5 text-xs">
+                <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                  <div className="flex justify-between gap-2 font-ds-mono">
+                    <label htmlFor="em-width" className="font-bold text-ds-ink">
                       Wire Width Multiplier
                     </label>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D5BFF]">
+                    <span className="font-bold tabular-nums text-ds-mint-deep">
                       {widthMult.toFixed(1)}x ({emResult.widthUm.toFixed(2)} um)
                     </span>
                   </div>
@@ -281,16 +270,16 @@ export function ReliabilityChapterPage({
                     step={0.25}
                     value={widthMult}
                     onChange={(e) => setWidthMult(parseFloat(e.target.value))}
-                    className="monograph-slider mt-1.5 w-full"
+                    className="ds-slider mt-2.5 w-full"
                   />
                 </div>
 
-                <div>
-                  <div className="flex justify-between">
-                    <label htmlFor="em-curr" className="font-medium text-[#17191C]">
+                <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                  <div className="flex justify-between gap-2 font-ds-mono">
+                    <label htmlFor="em-curr" className="font-bold text-ds-ink">
                       Average DC Current (I)
                     </label>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#17191C]">
+                    <span className="font-bold tabular-nums text-ds-ink">
                       {currentMa.toFixed(2)} mA
                     </span>
                   </div>
@@ -302,17 +291,17 @@ export function ReliabilityChapterPage({
                     step={0.05}
                     value={currentMa}
                     onChange={(e) => setCurrentMa(parseFloat(e.target.value))}
-                    className="monograph-slider mt-1.5 w-full"
+                    className="ds-slider mt-2.5 w-full"
                   />
                 </div>
 
-                <div>
-                  <div className="flex justify-between">
-                    <label htmlFor="em-temp" className="font-medium text-[#17191C]">
-                      Ambient Silicon Temperature
+                <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                  <div className="flex justify-between gap-2 font-ds-mono">
+                    <label htmlFor="em-temp" className="font-bold text-ds-ink">
+                      Ambient Temp
                     </label>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#B45309]">
-                      {ambientTempC} °C (+{emResult.jouleDeltaC.toFixed(1)} °C self-heat)
+                    <span className="font-bold tabular-nums text-ds-amber-deep">
+                      {ambientTempC} °C (+{emResult.jouleDeltaC.toFixed(1)} °C)
                     </span>
                   </div>
                   <input
@@ -323,7 +312,7 @@ export function ReliabilityChapterPage({
                     step={5}
                     value={ambientTempC}
                     onChange={(e) => setAmbientTempC(parseInt(e.target.value, 10))}
-                    className="monograph-slider mt-1.5 w-full"
+                    className="ds-slider ds-slider-amber mt-2.5 w-full"
                   />
                 </div>
               </div>
@@ -336,41 +325,35 @@ export function ReliabilityChapterPage({
                   setCurrentMa(0.55);
                   setAmbientTempC(85);
                 }}
-                className="inline-flex items-center gap-1 text-xs text-[#525866] hover:text-[#17191C]"
+                className="ds-btn ds-btn-compact w-full"
               >
-                <RotateCcw className="h-3 w-3" /> Reset EM Defaults
+                <RotateCcw className="h-3.5 w-3.5" /> Reset EM Defaults
               </button>
             </div>
 
-            {/* Right: Wire Cross-Section + MTTF Verdict */}
             <div className="flex flex-col justify-between gap-5 p-6">
-              {/* Verdict strip */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div
-                  className={`rounded-md border p-3.5 ${
+                  className={`ds-meter ${
                     emResult.pass
-                      ? 'border-[#BBF7D0] bg-[#ECFDF3]'
-                      : 'border-[#FECACA] bg-[#FEF2F2]'
+                      ? 'ds-meter-highlight'
+                      : 'border-ds-ink-line bg-ds-rose'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs text-[#525866]">
-                    <span>Predicted MTTF</span>
-                    <span
-                      className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
-                        emResult.pass ? 'text-[#15803D]' : 'text-[#DC2626]'
-                      }`}
-                    >
+                  <div className="flex items-center justify-between gap-2 text-xs text-ds-muted">
+                    <span className="font-semibold">Predicted MTTF</span>
+                    <span className="inline-flex items-center gap-1 font-bold text-ds-ink">
                       {emResult.pass ? (
-                        <CheckCircle2 className="h-3 w-3" />
+                        <CheckCircle2 className="h-3.5 w-3.5 text-ds-mint-deep" />
                       ) : (
-                        <AlertTriangle className="h-3 w-3" />
+                        <AlertTriangle className="h-3.5 w-3.5 text-[#991B1B]" />
                       )}
                       {emResult.pass ? 'PASS' : 'FAIL'}
                     </span>
                   </div>
                   <div
-                    className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
-                      emResult.pass ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    className={`mt-1 text-2xl font-bold ${
+                      emResult.pass ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {emResult.mttfYears >= 500
@@ -379,53 +362,50 @@ export function ReliabilityChapterPage({
                         ? `${(emResult.mttfYears * 12).toFixed(1)} mo`
                         : `${emResult.mttfYears.toFixed(1)} yr`}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">Target: &gt;= 10.0 years</div>
+                  <div className="mt-0.5 text-xs text-ds-muted">Target: &gt;= 10.0 years</div>
                 </div>
 
-                <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5">
-                  <div className="text-xs text-[#525866]">Current Density (J)</div>
-                  <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#17191C]">
+                <div className="ds-meter">
+                  <div className="text-xs font-semibold text-ds-muted">Current Density (J)</div>
+                  <div className="mt-1 text-2xl font-bold text-ds-ink">
                     {emResult.jMaPerCm2.toFixed(2)}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">MA / cm^2</div>
+                  <div className="mt-0.5 text-xs text-ds-muted">MA / cm^2</div>
                 </div>
 
-                <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5">
-                  <div className="text-xs text-[#525866]">Wire Cross-Section</div>
-                  <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1D5BFF]">
+                <div className="ds-meter">
+                  <div className="text-xs font-semibold text-ds-muted">Wire Cross-Section</div>
+                  <div className="mt-1 text-2xl font-bold text-ds-sky-ink">
                     {emResult.areaUm2.toFixed(2)}
                   </div>
-                  <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">
+                  <div className="mt-0.5 text-xs text-ds-muted">
                     um^2 @ {emResult.metalTempC.toFixed(0)} °C
                   </div>
                 </div>
               </div>
 
-              {/* Electron-Wind & Void Diagram */}
-              <div className="rounded-md border border-[#263148] bg-[#0B0F17] p-4">
-                <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-[#94A3B8]">
+              <div className="rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-scope-bg p-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 font-ds-mono text-xs text-[#B8C4D8]">
                   <span>Metal Strip Longitudinal View ({emResult.layer.id})</span>
-                  <span>
+                  <span className={emResult.pass ? 'text-ds-mint' : 'font-bold text-[#FCA5A5]'}>
                     {emResult.pass
                       ? 'Atomic flux within safe foundry limit'
                       : 'HIGH ELECTRON WIND: Void nucleation risk at cathode'}
                   </span>
                 </div>
-                <svg viewBox="0 0 600 130" className="block w-full">
-                  {/* Left & Right Vias */}
-                  <rect x={44} y={82} width={28} height={34} fill="#CBD5E1" rx={2} />
-                  <rect x={528} y={82} width={28} height={34} fill="#CBD5E1" rx={2} />
-                  <text x={58} y={126} textAnchor="middle" fill="#94A3B8" fontSize="9" fontFamily="JetBrains Mono">
+                <svg viewBox="0 0 600 144" className="block w-full">
+                  <rect x={44} y={88} width={28} height={32} fill="#CBD5E1" rx={3} />
+                  <rect x={528} y={88} width={28} height={32} fill="#CBD5E1" rx={3} />
+                  <text x={58} y={136} textAnchor="middle" fill="#B8C4D8" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
                     Cathode Via
                   </text>
-                  <text x={542} y={126} textAnchor="middle" fill="#94A3B8" fontSize="9" fontFamily="JetBrains Mono">
+                  <text x={542} y={136} textAnchor="middle" fill="#B8C4D8" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
                     Anode Via
                   </text>
 
-                  {/* Metal wire thickness scales visually with widthMult */}
                   {(() => {
-                    const wireH = Math.min(46, Math.max(18, 16 + widthMult * 6));
-                    const wireY = 82 - wireH;
+                    const wireH = Math.min(46, Math.max(20, 18 + widthMult * 6));
+                    const wireY = 88 - wireH;
                     const stress = emResult.pass ? 0 : Math.min(1, Math.max(0.28, (emResult.jMaPerCm2 - 0.8) / 1.4));
                     const voidW = Math.round(stress * 26);
                     const hillH = Math.round(stress * 16);
@@ -436,28 +416,26 @@ export function ReliabilityChapterPage({
                           y={wireY}
                           width={528}
                           height={wireH}
-                          rx={3}
+                          rx={4}
                           fill={emResult.layer.color}
-                          fillOpacity={0.85}
+                          fillOpacity={0.88}
                         />
-                        {/* Electron flow arrows */}
                         {[130, 220, 310, 400, 480].map((ax) => (
-                          <g key={ax} opacity={0.75}>
+                          <g key={ax} opacity={0.82}>
                             <line
                               x1={ax - 24}
                               y1={wireY + wireH * 0.5}
                               x2={ax + 12}
                               y2={wireY + wireH * 0.5}
                               stroke="#0B0F17"
-                              strokeWidth="2"
+                              strokeWidth="2.2"
                             />
                             <polygon
-                              points={`${ax + 12},${wireY + wireH * 0.5 - 4} ${ax + 20},${wireY + wireH * 0.5} ${ax + 12},${wireY + wireH * 0.5 + 4}`}
+                              points={`${ax + 12},${wireY + wireH * 0.5 - 4.5} ${ax + 21},${wireY + wireH * 0.5} ${ax + 12},${wireY + wireH * 0.5 + 4.5}`}
                               fill="#0B0F17"
                             />
                           </g>
                         ))}
-                        {/* Growing void near cathode when stressed */}
                         {voidW > 2 && (
                           <g>
                             <ellipse
@@ -466,22 +444,22 @@ export function ReliabilityChapterPage({
                               rx={voidW * 0.65}
                               ry={Math.min(wireH * 0.45, voidW * 0.45)}
                               fill="#0B0F17"
-                              stroke="#DC2626"
-                              strokeWidth="1.5"
+                              stroke="#F87171"
+                              strokeWidth="1.8"
                             />
                             <text
-                              x={62}
-                              y={wireY - 8}
+                              x={72}
+                              y={wireY - 10}
                               textAnchor="middle"
                               fill="#FCA5A5"
-                              fontSize="9.5"
-                              fontFamily="JetBrains Mono"
+                              fontSize="11.5"
+                              fontWeight="700"
+                              fontFamily="JetBrains Mono, monospace"
                             >
                               Void (open risk)
                             </text>
                           </g>
                         )}
-                        {/* Growing hillock near anode when stressed */}
                         {hillH > 2 && (
                           <g>
                             <ellipse
@@ -489,17 +467,18 @@ export function ReliabilityChapterPage({
                               cy={wireY}
                               rx={18}
                               ry={hillH * 0.65}
-                              fill="#F59E0B"
+                              fill="#FAD885"
                             />
                             <text
-                              x={534}
-                              y={wireY - hillH * 0.65 - 6}
+                              x={522}
+                              y={wireY - hillH * 0.65 - 8}
                               textAnchor="middle"
-                              fill="#FCD34D"
-                              fontSize="9.5"
-                              fontFamily="JetBrains Mono"
+                              fill="#FAD885"
+                              fontSize="11.5"
+                              fontWeight="700"
+                              fontFamily="JetBrains Mono, monospace"
                             >
-                              Hillock (short risk)
+                              Hillock (short)
                             </text>
                           </g>
                         )}
@@ -513,16 +492,16 @@ export function ReliabilityChapterPage({
         </LabFrame>
       </section>
 
-      {/* Section 2: 10-Year Transistor Aging & Setup Slack Guardband */}
+      {/* Section 2: 10-Year Transistor Aging */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            10-Year Transistor Aging (BTI & HCI) and Timing Guardbands
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
+            10-Year Transistor Aging (BTI &amp; HCI) and Timing Guardbands
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Every transistor degrades fastest during its first months of hot, high-voltage operation and then
             follows a sublinear power-law slowdown over 10 years. See how aging shifts the real critical setup
-            path of <strong className="text-[#17191C]">{activeSpecimen.name}</strong> from Day 1 to Year 10.
+            path of <strong className="text-ds-ink">{activeSpecimen.name}</strong> from Day 1 to Year 10.
           </p>
         </div>
 
@@ -539,14 +518,14 @@ export function ReliabilityChapterPage({
             />
           }
         >
-          <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-[340px_1fr] lg:divide-x lg:divide-y-0">
-            <div className="space-y-4 bg-[#FAF9F6] p-5 text-[13px]">
-              <div>
-                <div className="flex justify-between">
-                  <label htmlFor="age-temp" className="font-medium text-[#17191C]">
+          <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[360px_1fr] lg:divide-x-[1.5px] lg:divide-y-0">
+            <div className="space-y-4 bg-ds-draft p-5 text-xs">
+              <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                <div className="flex justify-between gap-2 font-ds-mono">
+                  <label htmlFor="age-temp" className="font-bold text-ds-ink">
                     Operating Junction Temp
                   </label>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#B45309]">
+                  <span className="font-bold tabular-nums text-ds-amber-deep">
                     {agingTempC} °C
                   </span>
                 </div>
@@ -558,16 +537,16 @@ export function ReliabilityChapterPage({
                   step={5}
                   value={agingTempC}
                   onChange={(e) => setAgingTempC(parseInt(e.target.value, 10))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="ds-slider ds-slider-amber mt-2.5 w-full"
                 />
               </div>
 
-              <div>
-                <div className="flex justify-between">
-                  <label htmlFor="age-vdd" className="font-medium text-[#17191C]">
+              <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                <div className="flex justify-between gap-2 font-ds-mono">
+                  <label htmlFor="age-vdd" className="font-bold text-ds-ink">
                     Operating Supply Voltage
                   </label>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#1D5BFF]">
+                  <span className="font-bold tabular-nums text-ds-mint-deep">
                     {agingVdd.toFixed(2)} V
                   </span>
                 </div>
@@ -579,16 +558,16 @@ export function ReliabilityChapterPage({
                   step={0.05}
                   value={agingVdd}
                   onChange={(e) => setAgingVdd(parseFloat(e.target.value))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="ds-slider mt-2.5 w-full"
                 />
               </div>
 
-              <div>
-                <div className="flex justify-between">
-                  <label htmlFor="age-duty" className="font-medium text-[#17191C]">
+              <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                <div className="flex justify-between gap-2 font-ds-mono">
+                  <label htmlFor="age-duty" className="font-bold text-ds-ink">
                     DC Stress Duty Cycle
                   </label>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[#17191C]">
+                  <span className="font-bold tabular-nums text-ds-ink">
                     {dutyCyclePct}%
                   </span>
                 </div>
@@ -600,34 +579,34 @@ export function ReliabilityChapterPage({
                   step={5}
                   value={dutyCyclePct}
                   onChange={(e) => setDutyCyclePct(parseInt(e.target.value, 10))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="ds-slider mt-2.5 w-full"
                 />
               </div>
 
-              <dl className="divide-y divide-[#E5E2DC] rounded-md border border-[#E5E2DC] bg-white px-3.5 text-xs">
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#525866]">Day-1 Setup Slack (OpenSTA)</dt>
+              <dl className="divide-y divide-ds-line rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet px-4 text-xs">
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-ds-muted">Day-1 Setup Slack</dt>
                   <dd
-                    className={`font-mono font-semibold tabular-nums ${
-                      agingCurve.freshSlack >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    className={`font-ds-mono font-bold tabular-nums ${
+                      agingCurve.freshSlack >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {agingCurve.freshSlack >= 0 ? '+' : ''}
                     {agingCurve.freshSlack.toFixed(3)} ns
                   </dd>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#525866]">10-Year Path Slowdown</dt>
-                  <dd className="font-mono font-semibold tabular-nums text-[#B45309]">
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-ds-muted">10-Year Slowdown</dt>
+                  <dd className="font-ds-mono font-bold tabular-nums text-ds-amber-deep">
                     +{agingCurve.tenYearSlowdownPct.toFixed(1)}% (+
                     {(agingCurve.agedArrival - agingCurve.freshArrival).toFixed(3)} ns)
                   </dd>
                 </div>
-                <div className="flex justify-between py-2">
-                  <dt className="text-[#525866]">Year-10 Aged Setup Slack</dt>
+                <div className="flex justify-between py-2.5">
+                  <dt className="text-ds-muted">Year-10 Aged Slack</dt>
                   <dd
-                    className={`font-mono font-semibold tabular-nums ${
-                      agingCurve.agedSlack >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    className={`font-ds-mono font-bold tabular-nums ${
+                      agingCurve.agedSlack >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {agingCurve.agedSlack >= 0 ? '+' : ''}
@@ -637,15 +616,14 @@ export function ReliabilityChapterPage({
               </dl>
             </div>
 
-            {/* Chart: Path Delay vs Required Time over 0-10 Years */}
             <div className="p-6">
               {(() => {
                 const w = 640;
-                const h = 230;
-                const pl = 52;
+                const h = 248;
+                const pl = 56;
                 const pr = 22;
-                const pt = 20;
-                const pb = 30;
+                const pt = 22;
+                const pb = 32;
                 const vals = [...agingCurve.points.map((p) => p.arrivalNs), agingCurve.required];
                 const minY = Math.max(0, Math.min(...vals) * 0.85);
                 const maxY = Math.max(...vals) * 1.12;
@@ -657,26 +635,26 @@ export function ReliabilityChapterPage({
 
                 return (
                   <div>
-                    <div className="mb-2 flex items-center justify-between text-xs text-[#525866]">
+                    <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ds-muted">
                       <span>Critical Path Arrival Time vs. Clock Required Time (Years 0 - 10)</span>
-                      <span className="font-mono text-[11px] text-[#B45309]">
-                        Required Guardband: {(agingCurve.agedArrival - agingCurve.freshArrival).toFixed(3)} ns
+                      <span className="font-ds-mono font-bold text-ds-amber-deep">
+                        Guardband: {(agingCurve.agedArrival - agingCurve.freshArrival).toFixed(3)} ns
                       </span>
                     </div>
-                    <div className="overflow-x-auto rounded-md border border-[#E5E2DC] bg-white p-2">
+                    <div className="overflow-x-auto rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft p-3">
                       <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[460px]">
                         {[0, 0.5, 1].map((f) => {
                           const v = minY + f * (maxY - minY);
                           return (
                             <g key={f}>
-                              <line x1={pl} y1={toY(v)} x2={w - pr} y2={toY(v)} stroke="#EFECE6" />
+                              <line x1={pl} y1={toY(v)} x2={w - pr} y2={toY(v)} stroke={SURFACES.grid2d} strokeWidth="1.2" />
                               <text
                                 x={pl - 8}
-                                y={toY(v) + 3.5}
+                                y={toY(v) + 4}
                                 textAnchor="end"
-                                fill="#757C8A"
-                                fontSize="9.5"
-                                fontFamily="JetBrains Mono"
+                                fill={INK.muted}
+                                fontSize="11.5"
+                                fontFamily="JetBrains Mono, monospace"
                               >
                                 {v.toFixed(2)}ns
                               </text>
@@ -684,51 +662,51 @@ export function ReliabilityChapterPage({
                           );
                         })}
 
-                        {/* Clock Required Line */}
                         <line
                           x1={pl}
                           y1={toY(agingCurve.required)}
                           x2={w - pr}
                           y2={toY(agingCurve.required)}
-                          stroke="#DC2626"
-                          strokeWidth="1.5"
+                          stroke="#991B1B"
+                          strokeWidth="1.6"
                           strokeDasharray="5 3"
                         />
                         <text
                           x={w - pr - 4}
                           y={toY(agingCurve.required) - 6}
                           textAnchor="end"
-                          fill="#DC2626"
-                          fontSize="9.5"
-                          fontFamily="JetBrains Mono"
+                          fill="#991B1B"
+                          fontSize="11.5"
+                          fontWeight="700"
+                          fontFamily="JetBrains Mono, monospace"
                         >
                           Data Required ({agingCurve.required.toFixed(2)} ns)
                         </text>
 
-                        {/* X Axis years */}
                         {[0, 2, 4, 6, 8, 10].map((yr) => (
                           <text
                             key={yr}
                             x={toX(yr)}
                             y={h - 6}
                             textAnchor="middle"
-                            fill="#757C8A"
-                            fontSize="9.5"
-                            fontFamily="JetBrains Mono"
+                            fill={INK.muted}
+                            fontSize="11.5"
+                            fontFamily="JetBrains Mono, monospace"
                           >
                             Yr {yr}
                           </text>
                         ))}
 
-                        {/* Aged arrival trajectory */}
-                        <path d={pathD} fill="none" stroke="#1D5BFF" strokeWidth="2.5" />
+                        <path d={pathD} fill="none" stroke={ACCENTS.mintDeep} strokeWidth="2.8" />
                         {agingCurve.points.map((p) => (
                           <circle
                             key={p.yr}
                             cx={toX(p.yr)}
                             cy={toY(p.arrivalNs)}
-                            r={3.5}
-                            fill={p.slackNs >= 0 ? '#1D5BFF' : '#DC2626'}
+                            r={4.5}
+                            fill={p.slackNs >= 0 ? ACCENTS.mint : ACCENTS.rose}
+                            stroke={SURFACES.inkLine}
+                            strokeWidth="1.5"
                           />
                         ))}
                       </svg>
@@ -747,20 +725,14 @@ export function ReliabilityChapterPage({
         onChapterCompleted={onChapterCompleted}
       />
 
-      <div className="mt-10 flex items-center justify-between border-t border-[#E5E2DC] pt-6">
-        <Link
-          to="/chapter/power"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
-          <span>Previous: Power & IR-Drop</span>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
+        <Link to="/chapter/power" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+          <span>Previous: Power &amp; IR-Drop</span>
         </Link>
-        <Link
-          to="/chapter/physical"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
-        >
+        <Link to="/chapter/physical" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
           <span>Next: Physical Verification (DRC, LVS, Antenna)</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </div>
     </article>

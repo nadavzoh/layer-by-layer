@@ -17,19 +17,19 @@ const STYLES: Record<
   }
 > = {
   'Flow Output': {
-    light: 'bg-[#ECFDF3] text-[#14532D] border-[#BBF7D0]',
-    dark: 'bg-[#0F291E] text-[#86EFAC] border-[#1F4D36]',
-    dot: 'bg-[#15803D]',
+    light: 'bg-ds-mint text-ds-ink border-ds-ink-line',
+    dark: 'bg-[#123322] text-[#C6E6AB] border-[#3F7A4D]',
+    dot: 'bg-ds-mint-deep',
   },
   'Physics Simulation': {
-    light: 'bg-[#EDF2FF] text-[#1E3A8A] border-[#BFDBFE]',
-    dark: 'bg-[#112244] text-[#93C5FD] border-[#25447A]',
-    dot: 'bg-[#1D5BFF]',
+    light: 'bg-ds-sky text-ds-sky-ink border-ds-ink-line',
+    dark: 'bg-[#13294B] text-[#BCE0FD] border-[#3B6EA8]',
+    dot: 'bg-ds-sky-ink',
   },
   'Educational Model': {
-    light: 'bg-[#FFFBEB] text-[#78350F] border-[#FDE68A]',
-    dark: 'bg-[#2E220D] text-[#FCD34D] border-[#573E14]',
-    dot: 'bg-[#B45309]',
+    light: 'bg-ds-amber text-ds-ink border-ds-ink-line',
+    dark: 'bg-[#36260A] text-[#FAD885] border-[#8A611C]',
+    dot: 'bg-ds-amber-deep',
   },
 };
 
@@ -50,28 +50,28 @@ export function ProvenanceBadge({ kind, detail, dark = false }: ProvenanceBadgeP
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label={`${kind}: ${detail}`}
-        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium tracking-tight transition-colors ${
+        className={`inline-flex items-center gap-1.5 rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-bold leading-none tracking-tight transition-colors ${
           dark ? st.dark : st.light
         }`}
       >
-        <Icon className="h-3 w-3 shrink-0" strokeWidth={1.7} />
+        <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
         <span>{kind}</span>
       </button>
 
       {open && (
         <div
           role="tooltip"
-          className={`absolute right-0 top-full z-40 mt-2 w-72 rounded-md border p-3 text-left text-xs leading-relaxed shadow-lg ${
+          className={`absolute right-0 top-full z-40 mt-2 w-72 rounded-[12px] border-[1.5px] p-3.5 text-left text-xs leading-relaxed shadow-ds-sheet ${
             dark
-              ? 'border-[#2B3954] bg-[#0F172A] text-[#E2E8F0]'
-              : 'border-[#DDD8CE] bg-white text-[#17191C]'
+              ? 'border-ds-scope-border bg-ds-scope-panel text-[#F8FAFC]'
+              : 'border-ds-ink-line bg-ds-sheet text-ds-ink'
           }`}
         >
-          <div className="mb-1 flex items-center gap-1.5 font-semibold">
-            <span className={`inline-block h-2 w-2 rounded-full ${st.dot}`} />
+          <div className="mb-1.5 flex items-center gap-2 font-ds-mono text-xs font-bold">
+            <span className={`inline-block h-2.5 w-2.5 rounded-full border border-ds-ink-line ${st.dot}`} />
             <span>{kind}</span>
           </div>
-          <p className={dark ? 'text-[#CBD5E1]' : 'text-[#525866]'}>{detail}</p>
+          <p className={dark ? 'text-[#B8C4D8]' : 'text-ds-muted'}>{detail}</p>
         </div>
       )}
     </div>

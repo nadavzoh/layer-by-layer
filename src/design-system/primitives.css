@@ -1,0 +1,148 @@
+/*
+ * Layer by Layer - Reusable UI Primitives (.ds-*)
+ *
+ * Scoped utility primitives matching DESIGN.md.
+ * Requires tokens.css to be loaded first.
+ */
+
+.ds-sheet {
+  background: var(--ds-sheet);
+  border: 1.5px solid var(--ds-ink-line);
+  border-radius: var(--ds-radius-sheet);
+  box-shadow: var(--ds-shadow-sheet);
+}
+
+.ds-draft-stage {
+  background: var(--ds-draft);
+  border: 1.5px solid var(--ds-line);
+  border-radius: var(--ds-radius-stage);
+  padding: 12px;
+}
+
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--ds-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 12px 16px;
+  border-radius: var(--ds-radius-btn);
+  border: 1.5px solid var(--ds-ink-line);
+  background: var(--ds-sheet);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow-btn);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+}
+
+.ds-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--ds-shadow-btn-pressed);
+}
+
+.ds-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ds-btn-primary {
+  background: var(--ds-mint);
+}
+
+.ds-btn-compact {
+  font-size: 12px;
+  padding: 9px 14px;
+  border-radius: var(--ds-radius-control);
+  box-shadow: var(--ds-shadow-chip);
+}
+
+.ds-btn-compact:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.ds-segmented {
+  display: inline-flex;
+  background: var(--ds-draft);
+  border: 1.5px solid var(--ds-ink-line);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.ds-segmented-item {
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--ds-muted);
+  cursor: pointer;
+}
+
+.ds-segmented-item[aria-selected="true"],
+.ds-segmented-item.is-active {
+  background: var(--ds-ink);
+  color: #FFFFFF;
+}
+
+.ds-meter {
+  background: var(--ds-draft);
+  border: 1.5px solid var(--ds-line);
+  border-radius: var(--ds-radius-tile);
+  padding: 12px 14px;
+  font-family: var(--ds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-meter-highlight {
+  background: var(--ds-mint-tint);
+  border-color: var(--ds-mint-border);
+}
+
+.ds-note {
+  padding: 14px 16px;
+  border-radius: var(--ds-radius-tile);
+  background: var(--ds-violet-bg);
+  border: 1.5px solid var(--ds-violet-border);
+  color: var(--ds-violet-ink);
+  font-size: 14px;
+}
+
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ds-ink-line);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ds-ink);
+}
+
+.ds-mask-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ds-line);
+  background: var(--ds-sheet);
+  color: var(--ds-muted);
+  cursor: pointer;
+}
+
+.ds-mask-toggle[aria-pressed="true"],
+.ds-mask-toggle.is-on {
+  border-color: var(--ds-ink-line);
+  color: var(--ds-ink);
+}

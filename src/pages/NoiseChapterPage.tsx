@@ -7,6 +7,7 @@ import { DomainDossier } from '../components/DomainDossier';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface NoiseChapterPageProps {
   manifest: ManifestData;
@@ -19,7 +20,7 @@ const NOISE_QUESTIONS: CheckQuestion[] = [
   {
     id: 'noise-q1',
     prompt:
-      'A victim net and a strongly coupled neighbor aggressor wire switch in the EXACT SAME direction (both rising 0 -> 1.8 V) at the same moment. What happens to the victim net\'s propagation delay?',
+      "A victim net and a strongly coupled neighbor aggressor wire switch in the EXACT SAME direction (both rising 0 -> 1.8 V) at the same moment. What happens to the victim net's propagation delay?",
     options: [
       { id: 'a', label: 'The victim slows down dramatically (delay pushout), hurting setup time.' },
       {
@@ -41,7 +42,7 @@ const NOISE_QUESTIONS: CheckQuestion[] = [
         id: 'a',
         label: 'Upsize the victim driver (stronger transistor holds the wire tighter to ground) and widen the metal spacing or insert a grounded shield wire between them.',
       },
-      { id: 'b', label: 'Slow down the chip\'s main clock frequency by 20%.' },
+      { id: 'b', label: "Slow down the chip's main clock frequency by 20%." },
       { id: 'c', label: 'Shrink the victim wire width so it has higher resistance.' },
     ],
     correctId: 'a',
@@ -50,7 +51,7 @@ const NOISE_QUESTIONS: CheckQuestion[] = [
   },
 ];
 
-const GLITCH_LIMIT_MV = 630; // 35% of 1.8V VDD noise margin budget
+const GLITCH_LIMIT_MV = 630;
 
 export function NoiseChapterPage({
   manifest,
@@ -95,28 +96,25 @@ export function NoiseChapterPage({
   const featuredNet = parasitics?.featuredNets[selectedNetIdx] ?? parasitics?.featuredNets[0] ?? null;
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6">
+    <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
       <div className="mb-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+        <Link to="/" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
           <span>Back to Lifecycle Map</span>
         </Link>
       </div>
 
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#17191C] sm:text-[42px] sm:leading-[1.14]">
-          Noise Verification (Signal Integrity & Crosstalk)
+        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
+          Noise Verification (Signal Integrity &amp; Crosstalk)
         </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-[#525866]">
+        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-ds-ink-body">
           Because modern chip wires are packed side-by-side at sub-micron pitch, a large fraction of every
-          wire's capacitance connects not to ground, but directly to neighboring signal wires. When a fast{' '}
-          <strong className="text-[#17191C]">aggressor</strong> wire switches, its electric field injects charge
-          into its <strong className="text-[#17191C]">victim</strong> neighbor - creating either a voltage{' '}
-          <strong className="text-[#17191C]">glitch</strong> on a quiet line or a{' '}
-          <strong className="text-[#17191C]">crosstalk delta-delay</strong> on a switching line.
+          wire&apos;s capacitance connects not to ground, but directly to neighboring signal wires. When a fast{' '}
+          <strong className="text-ds-ink">aggressor</strong> wire switches, its electric field injects charge
+          into its <strong className="text-ds-ink">victim</strong> neighbor - creating either a voltage{' '}
+          <strong className="text-ds-ink">glitch</strong> on a quiet line or a{' '}
+          <strong className="text-ds-ink">crosstalk delta-delay</strong> on a switching line.
         </p>
       </header>
 
@@ -146,16 +144,16 @@ export function NoiseChapterPage({
       {/* Section 1: Real ngspice Aggressor-Victim Crosstalk Lab */}
       <section className="mt-14 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            Two Ways Crosstalk Breaks a Chip: Glitches & Delta-Delay
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
+            Two Ways Crosstalk Breaks a Chip: Glitches &amp; Delta-Delay
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
-            Use the real <span className="font-mono text-[14px]">ngspice-36</span> transient simulator below
-            (modeling a 450 um parallel SKY130 <span className="font-mono text-[14px]">met2</span> bus at 1.8 V).
-            First trigger a <strong className="text-[#17191C]">Static Victim Glitch</strong> with a weak 1x driver
+          <p className="mt-3 text-[16px] text-ds-ink-body">
+            Use the real <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">ngspice-36</code> transient simulator below
+            (modeling a 450 um parallel SKY130 <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met2</code> bus at 1.8 V).
+            First trigger a <strong className="text-ds-ink">Static Victim Glitch</strong> with a weak 1x driver
             at 75% coupling - watch the spike cross the 630 mV receiver noise budget, then repair it by upsizing
-            the victim driver or widening spacing. Next switch to <strong className="text-[#17191C]">Opposite</strong>{' '}
-            and <strong className="text-[#17191C]">Same-Direction</strong> switching to compare the shifted victim
+            the victim driver or widening spacing. Next switch to <strong className="text-ds-ink">Opposite</strong>{' '}
+            and <strong className="text-ds-ink">Same-Direction</strong> switching to compare the shifted victim
             edge against the dashed quiet baseline.
           </p>
         </div>
@@ -167,16 +165,17 @@ export function NoiseChapterPage({
           provenanceDetail={`Simulated offline via ${spice?.simulator ?? 'ngspice-36'} on coupled 450 um SKY130 met2 lines (C_total = 110 fF, R_wire = 550 Ohm, VDD = 1.8 V). Receiver glitch margin shown at 35% VDD (630 mV).`}
         >
           {!spice || !activeCase ? (
-            <div className="p-8 text-center font-mono text-xs text-[#757C8A]">
+            <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">
               Loading ngspice crosstalk sweeps...
             </div>
           ) : (
-            <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-[350px_1fr] lg:divide-x lg:divide-y-0">
-              {/* Controls */}
-              <div className="space-y-5 bg-[#FAF9F6] p-5">
+            <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[370px_1fr] lg:divide-x-[1.5px] lg:divide-y-0">
+              <div className="space-y-5 bg-ds-draft p-5">
                 <div>
-                  <div className="mb-2 text-[13px] font-medium text-[#17191C]">Aggressor Switching Scenario</div>
-                  <div className="space-y-1.5">
+                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase text-ds-muted">
+                    Aggressor Switching Scenario
+                  </div>
+                  <div className="space-y-2">
                     {[
                       { id: 'glitch', title: 'Static Victim Glitch', sub: 'Victim quiet (0V), aggressor rises' },
                       {
@@ -194,120 +193,110 @@ export function NoiseChapterPage({
                         key={opt.id}
                         type="button"
                         onClick={() => setMode(opt.id as 'glitch' | 'opposite' | 'same')}
-                        className={`block w-full rounded-md border px-3 py-2 text-left transition-colors ${
+                        className={`block w-full rounded-[11px] border-[1.5px] px-3.5 py-2.5 text-left transition-colors ${
                           mode === opt.id
-                            ? 'border-[#1D5BFF] bg-[#EDF2FF]'
-                            : 'border-[#DFDCD4] bg-white hover:border-[#9CA3AF]'
+                            ? 'border-ds-ink-line bg-ds-mint shadow-ds-chip'
+                            : 'border-ds-line bg-ds-sheet hover:border-ds-ink-line'
                         }`}
                       >
-                        <div
-                          className={`text-xs font-semibold ${
-                            mode === opt.id ? 'text-[#1D5BFF]' : 'text-[#17191C]'
-                          }`}
-                        >
-                          {opt.title}
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-[#525866]">{opt.sub}</div>
+                        <div className="font-ds-mono text-xs font-bold text-ds-ink">{opt.title}</div>
+                        <div className="mt-0.5 text-xs text-ds-muted">{opt.sub}</div>
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Coupling ratio selector */}
                 <div>
-                  <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
-                    <span className="font-medium text-[#17191C]">Coupling Share (C_c / C_total)</span>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D5BFF]">
+                  <div className="mb-2 flex items-baseline justify-between text-xs">
+                    <span className="font-ds-mono font-bold uppercase text-ds-muted">Coupling Share</span>
+                    <span className="font-ds-mono font-bold tabular-nums text-ds-amber-deep">
                       {Math.round(couplingRatio * 100)}% ({activeCase.cCouplingFf.toFixed(1)} fF)
                     </span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1">
+                  <div className="grid grid-cols-5 gap-1.5">
                     {spice.crosstalk.couplingRatios.map((r) => (
                       <button
                         key={r}
                         type="button"
                         onClick={() => setCouplingRatio(r)}
-                        className={`rounded border py-1.5 font-mono text-[11.5px] tabular-nums ${
+                        className={`rounded-[8px] border-[1.5px] py-2 font-ds-mono text-xs font-bold tabular-nums ${
                           Math.abs(couplingRatio - r) < 0.01
-                            ? 'border-[#1D5BFF] bg-[#1D5BFF] font-medium text-white'
-                            : 'border-[#DFDCD4] bg-white text-[#525866] hover:text-[#17191C]'
+                            ? 'border-ds-ink-line bg-ds-ink text-white'
+                            : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
                         }`}
                       >
                         {Math.round(r * 100)}%
                       </button>
                     ))}
                   </div>
-                  <p className="mt-1 text-[11.5px] text-[#525866]">
+                  <p className="mt-1.5 text-xs text-ds-muted">
                     Higher coupling models tighter metal spacing or longer parallel run length.
                   </p>
                 </div>
 
-                {/* Victim driver strength */}
                 <div>
-                  <div className="mb-1.5 text-[13px] font-medium text-[#17191C]">Victim Driver Strength</div>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase text-ds-muted">
+                    Victim Driver Strength
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
                     {spice.crosstalk.victimDrivers.map((d) => (
                       <button
                         key={d.id}
                         type="button"
                         onClick={() => setDriverId(d.id)}
-                        className={`rounded border px-2 py-1.5 text-[11.5px] font-medium ${
+                        className={`rounded-[9px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-bold ${
                           driverId === d.id
-                            ? 'border-[#1D5BFF] bg-[#EDF2FF] text-[#1D5BFF]'
-                            : 'border-[#DFDCD4] bg-white text-[#525866] hover:text-[#17191C]'
+                            ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                            : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
                         }`}
                       >
-                        {d.id === 'weak' ? 'Weak (1x)' : d.id === 'medium' ? 'Med (2x)' : 'Strong (4x)'}
+                        {d.id === 'weak' ? '1x Weak' : d.id === 'medium' ? '2x Med' : '4x Strong'}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Mini physical cross-section diagram */}
-                <div className="rounded-md border border-[#E5E2DC] bg-white p-3">
-                  <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[#757C8A]">
+                <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
+                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
                     Cross-Section Coupling Model
                   </div>
-                  <svg viewBox="0 0 280 76" className="block w-full">
-                    <rect x={0} y={64} width={280} height={10} fill="#E5E2DC" />
-                    <text x={140} y={72} textAnchor="middle" fill="#525866" fontSize="8" fontFamily="JetBrains Mono">
-                      Silicon Substrate / Ground Plane
+                  <svg viewBox="0 0 300 94" className="block w-full">
+                    <rect x={0} y={76} width={300} height={16} rx={3} fill="#DCE5DE" stroke={SURFACES.inkLine} strokeWidth="1.2" />
+                    <text x={150} y={88} textAnchor="middle" fill={INK.primary} fontSize="11" fontWeight="600" fontFamily="JetBrains Mono, monospace">
+                      Silicon Ground Plane
                     </text>
-                    {/* Aggressor & Victim metal bars move closer at high coupling */}
                     {(() => {
-                      const gap = Math.round(92 - couplingRatio * 74);
-                      const ax = 140 - gap * 0.5 - 48;
-                      const vx = 140 + gap * 0.5;
+                      const gap = Math.round(92 - couplingRatio * 68);
+                      const ax = 150 - gap * 0.5 - 54;
+                      const vx = 150 + gap * 0.5;
                       return (
                         <>
-                          <rect x={ax} y={16} width={48} height={24} rx={3} fill="#FB7185" />
-                          <text x={ax + 24} y={31} textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="600">
+                          <rect x={ax} y={24} width={54} height={26} rx={5} fill={ACCENTS.rose} stroke={SURFACES.inkLine} strokeWidth="1.6" />
+                          <text x={ax + 27} y={41} textAnchor="middle" fill={INK.primary} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                             Agg
                           </text>
-                          <rect x={vx} y={16} width={48} height={24} rx={3} fill="#1D5BFF" />
-                          <text x={vx + 24} y={31} textAnchor="middle" fill="#FFFFFF" fontSize="9" fontWeight="600">
-                            Victim
+                          <rect x={vx} y={24} width={54} height={26} rx={5} fill={ACCENTS.sky} stroke={SURFACES.inkLine} strokeWidth="1.6" />
+                          <text x={vx + 27} y={41} textAnchor="middle" fill={INK.primary} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+                            Vic
                           </text>
-                          {/* Coupling capacitor plates */}
-                          <line x1={ax + 48} y1={28} x2={136} y2={28} stroke="#B45309" strokeWidth="1.5" />
-                          <line x1={136} y1={20} x2={136} y2={36} stroke="#B45309" strokeWidth="2" />
-                          <line x1={144} y1={20} x2={144} y2={36} stroke="#B45309" strokeWidth="2" />
-                          <line x1={144} y1={28} x2={vx} y2={28} stroke="#B45309" strokeWidth="1.5" />
+                          <line x1={ax + 54} y1={37} x2={145} y2={37} stroke={ACCENTS.fieldArrow} strokeWidth="1.8" />
+                          <line x1={145} y1={28} x2={145} y2={46} stroke={ACCENTS.fieldArrow} strokeWidth="2.2" />
+                          <line x1={155} y1={28} x2={155} y2={46} stroke={ACCENTS.fieldArrow} strokeWidth="2.2" />
+                          <line x1={155} y1={37} x2={vx} y2={37} stroke={ACCENTS.fieldArrow} strokeWidth="1.8" />
                           <text
-                            x={140}
-                            y={12}
+                            x={150}
+                            y={16}
                             textAnchor="middle"
-                            fill="#B45309"
-                            fontSize="8.5"
-                            fontWeight="600"
-                            fontFamily="JetBrains Mono"
+                            fill={ACCENTS.amberDeep}
+                            fontSize="11.5"
+                            fontWeight="700"
+                            fontFamily="JetBrains Mono, monospace"
                           >
                             C_c = {activeCase.cCouplingFf.toFixed(0)} fF
                           </text>
-                          {/* Ground caps */}
-                          <line x1={vx + 24} y1={40} x2={vx + 24} y2={64} stroke="#64748B" strokeDasharray="3 2" />
-                          <text x={vx + 30} y={55} fill="#525866" fontSize="8" fontFamily="JetBrains Mono">
-                            C_g {activeCase.cGroundFf.toFixed(0)}fF
+                          <line x1={vx + 27} y1={50} x2={vx + 27} y2={76} stroke={SURFACES.inkLine} strokeDasharray="3 2" strokeWidth="1.4" />
+                          <text x={vx + 34} y={68} fill={INK.muted} fontSize="11" fontFamily="JetBrains Mono, monospace">
+                            {activeCase.cGroundFf.toFixed(0)}fF
                           </text>
                         </>
                       );
@@ -316,9 +305,7 @@ export function NoiseChapterPage({
                 </div>
               </div>
 
-              {/* Right Oscilloscope & Verdict */}
               <div className="flex flex-col justify-between gap-5 p-6">
-                {/* Headline Verdict Strip */}
                 {(() => {
                   const glitchFail = mode === 'glitch' && activeCase.glitchPeakMv > GLITCH_LIMIT_MV;
                   const delayImpact =
@@ -330,76 +317,69 @@ export function NoiseChapterPage({
                   return (
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                       <div
-                        className={`rounded-md border p-3.5 ${
-                          glitchFail
-                            ? 'border-[#FECACA] bg-[#FEF2F2]'
-                            : 'border-[#E5E2DC] bg-[#FAF9F6]'
+                        className={`ds-meter ${
+                          glitchFail ? 'border-ds-ink-line bg-ds-rose' : ''
                         }`}
                       >
-                        <div className="flex items-center justify-between text-xs text-[#525866]">
-                          <span>Peak Glitch Voltage</span>
+                        <div className="flex items-center justify-between gap-2 text-xs text-ds-muted">
+                          <span className="font-semibold">Peak Glitch</span>
                           {mode === 'glitch' && (
-                            <span
-                              className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
-                                glitchFail ? 'text-[#DC2626]' : 'text-[#15803D]'
-                              }`}
-                            >
+                            <span className="inline-flex items-center gap-1 font-bold text-ds-ink">
                               {glitchFail ? (
-                                <AlertTriangle className="h-3 w-3" />
+                                <AlertTriangle className="h-3.5 w-3.5 text-[#991B1B]" />
                               ) : (
-                                <CheckCircle2 className="h-3 w-3" />
+                                <CheckCircle2 className="h-3.5 w-3.5 text-ds-mint-deep" />
                               )}
-                              {glitchFail ? 'VIOLATED' : 'SAFE'}
+                              {glitchFail ? 'FAIL' : 'SAFE'}
                             </span>
                           )}
                         </div>
                         <div
-                          className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${
-                            glitchFail ? 'text-[#DC2626]' : 'text-[#17191C]'
+                          className={`mt-1 text-2xl font-bold ${
+                            glitchFail ? 'text-[#991B1B]' : 'text-ds-ink'
                           }`}
                         >
                           {activeCase.glitchPeakMv.toFixed(0)} mV
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">
+                        <div className="mt-0.5 text-xs text-ds-muted">
                           Limit: {GLITCH_LIMIT_MV} mV (35% VDD)
                         </div>
                       </div>
 
-                      <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5">
-                        <div className="text-xs text-[#525866]">Opposite Switch (Setup)</div>
-                        <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#B45309]">
+                      <div className="ds-meter">
+                        <div className="text-xs font-semibold text-ds-muted">Opposite (Setup)</div>
+                        <div className="mt-1 text-2xl font-bold text-ds-amber-deep">
                           +{activeCase.oppositeDeltaPs.toFixed(1)} ps
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">
+                        <div className="mt-0.5 text-xs text-ds-muted">
                           Delay pushout vs quiet
                         </div>
                       </div>
 
-                      <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5">
-                        <div className="text-xs text-[#525866]">Same Direction (Hold)</div>
-                        <div className="mt-1 font-mono text-2xl font-semibold tabular-nums text-[#1D5BFF]">
+                      <div className="ds-meter ds-meter-highlight">
+                        <div className="text-xs font-semibold text-ds-muted">Same Dir (Hold)</div>
+                        <div className="mt-1 text-2xl font-bold text-ds-sky-ink">
                           {activeCase.sameDeltaPs.toFixed(1)} ps
                         </div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#757C8A]">
+                        <div className="mt-0.5 text-xs text-ds-muted">
                           {mode === 'glitch'
-                            ? 'Speedup risk on fast paths'
-                            : `Active delta: ${delayImpact >= 0 ? '+' : ''}${delayImpact.toFixed(1)} ps`}
+                            ? 'Speedup on fast paths'
+                            : `Delta: ${delayImpact >= 0 ? '+' : ''}${delayImpact.toFixed(1)} ps`}
                         </div>
                       </div>
                     </div>
                   );
                 })()}
 
-                {/* Transient Waveform Plot */}
                 {(() => {
                   const wf = activeCase.waveforms[mode];
                   const quietWf = activeCase.waveforms.quiet;
                   const w = 680;
-                  const h = 250;
-                  const pl = 48;
-                  const pr = 18;
-                  const pt = 18;
-                  const pb = 30;
+                  const h = 258;
+                  const pl = 52;
+                  const pr = 30;
+                  const pt = 20;
+                  const pb = 32;
                   const maxT = 1.6;
                   const toX = (t: number) => pl + (Math.min(maxT, t) / maxT) * (w - pl - pr);
                   const toY = (v: number) => pt + (1 - Math.max(-0.1, Math.min(2.0, v)) / 2.1) * (h - pt - pb);
@@ -408,42 +388,41 @@ export function NoiseChapterPage({
 
                   return (
                     <div>
-                      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#525866]">
+                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ds-muted">
                         <span>Far-end transient waveforms (real ngspice simulation)</span>
-                        <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3 font-ds-mono">
                           <span className="inline-flex items-center gap-1.5">
-                            <span className="h-0.5 w-4 bg-[#FB7185]" /> Aggressor
+                            <span className="h-0.5 w-4 bg-[#C2410C]" /> Aggressor
                           </span>
                           <span className="inline-flex items-center gap-1.5">
-                            <span className="h-0.5 w-4 bg-[#1D5BFF]" /> Victim
+                            <span className="h-0.5 w-4 bg-ds-sky-ink" /> Victim
                           </span>
                           {mode !== 'glitch' && (
                             <span className="inline-flex items-center gap-1.5">
-                              <span className="h-0.5 w-4 border-t border-dashed border-[#64748B]" /> Quiet Victim Baseline
+                              <span className="h-0.5 w-4 border-t-2 border-dashed border-[#64748B]" /> Quiet Baseline
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <div className="overflow-x-auto rounded-md border border-[#E5E2DC] bg-white p-2">
+                      <div className="overflow-x-auto rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft p-3">
                         <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[500px]">
                           {[0, 0.9, 1.8].map((v) => (
                             <g key={v}>
-                              <line x1={pl} y1={toY(v)} x2={w - pr} y2={toY(v)} stroke="#EFECE6" />
+                              <line x1={pl} y1={toY(v)} x2={w - pr} y2={toY(v)} stroke={SURFACES.grid2d} strokeWidth="1.2" />
                               <text
-                                x={pl - 7}
-                                y={toY(v) + 3.5}
+                                x={pl - 8}
+                                y={toY(v) + 4}
                                 textAnchor="end"
-                                fill="#757C8A"
-                                fontSize="9.5"
-                                fontFamily="JetBrains Mono"
+                                fill={INK.muted}
+                                fontSize="11.5"
+                                fontFamily="JetBrains Mono, monospace"
                               >
                                 {v.toFixed(1)}V
                               </text>
                             </g>
                           ))}
 
-                          {/* Glitch threshold line in glitch mode */}
                           {mode === 'glitch' && (
                             <g>
                               <line
@@ -451,17 +430,18 @@ export function NoiseChapterPage({
                                 y1={toY(GLITCH_LIMIT_MV / 1000)}
                                 x2={w - pr}
                                 y2={toY(GLITCH_LIMIT_MV / 1000)}
-                                stroke="#DC2626"
-                                strokeWidth="1.2"
+                                stroke="#991B1B"
+                                strokeWidth="1.5"
                                 strokeDasharray="5 3"
                               />
                               <text
                                 x={w - pr - 4}
-                                y={toY(GLITCH_LIMIT_MV / 1000) - 5}
+                                y={toY(GLITCH_LIMIT_MV / 1000) - 6}
                                 textAnchor="end"
-                                fill="#DC2626"
-                                fontSize="9.5"
-                                fontFamily="JetBrains Mono"
+                                fill="#991B1B"
+                                fontSize="11.5"
+                                fontWeight="700"
+                                fontFamily="JetBrains Mono, monospace"
                               >
                                 Receiver noise limit (630 mV)
                               </text>
@@ -474,25 +454,25 @@ export function NoiseChapterPage({
                               x={toX(t)}
                               y={h - 6}
                               textAnchor="middle"
-                              fill="#757C8A"
-                              fontSize="9.5"
-                              fontFamily="JetBrains Mono"
+                              fill={INK.muted}
+                              fontSize="11.5"
+                              fontFamily="JetBrains Mono, monospace"
                             >
                               {t.toFixed(1)} ns
                             </text>
                           ))}
 
-                          <path d={toPath(wf.tNs, wf.vAgg)} fill="none" stroke="#FB7185" strokeWidth="1.8" opacity="0.85" />
+                          <path d={toPath(wf.tNs, wf.vAgg)} fill="none" stroke="#C2410C" strokeWidth="2.1" opacity="0.88" />
                           {mode !== 'glitch' && (
                             <path
                               d={toPath(quietWf.tNs, quietWf.vVic)}
                               fill="none"
                               stroke="#64748B"
-                              strokeWidth="1.5"
+                              strokeWidth="1.7"
                               strokeDasharray="4 3"
                             />
                           )}
-                          <path d={toPath(wf.tNs, wf.vVic)} fill="none" stroke="#1D5BFF" strokeWidth="2.5" />
+                          <path d={toPath(wf.tNs, wf.vVic)} fill="none" stroke={INK.skyLabel} strokeWidth="2.8" />
                         </svg>
                       </div>
                     </div>
@@ -504,16 +484,16 @@ export function NoiseChapterPage({
         </LabFrame>
       </section>
 
-      {/* Section 2: Real SKY130 Coupling-Dominated Nets from OpenRCX */}
+      {/* Section 2: Real SKY130 Coupling-Dominated Nets */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             Real Neighbor Coupling Inside Our SKY130 Designs
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             How much capacitance on a real routed chip actually goes to neighbors rather than ground? Inspect
             the top coupling-heavy nets parsed directly from OpenRCX{' '}
-            <span className="font-mono text-[14px]">6_final.spef</span> across all three SKY130 specimens.
+            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">6_final.spef</code> across all three SKY130 specimens.
           </p>
         </div>
 
@@ -531,20 +511,20 @@ export function NoiseChapterPage({
           }
         >
           {!parasitics ? (
-            <div className="p-8 text-center font-mono text-xs text-[#757C8A]">Loading SPEF data...</div>
+            <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">Loading SPEF data...</div>
           ) : (
-            <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-[1.2fr_0.8fr] lg:divide-x lg:divide-y-0">
+            <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[1.2fr_0.8fr] lg:divide-x-[1.5px] lg:divide-y-0">
               <div className="overflow-x-auto">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EAE7DF] bg-[#FAF9F6] font-mono text-[10.5px] uppercase tracking-wider text-[#525866]">
-                      <th className="px-4 py-2.5 font-medium">Net Name</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Total Cap</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Coupling</th>
-                      <th className="px-4 py-2.5 font-medium">Ground vs. Neighbor Share</th>
+                    <tr className="border-b-[1.5px] border-ds-line bg-ds-draft font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                      <th className="px-4 py-3">Net Name</th>
+                      <th className="px-3 py-3 text-right">Total Cap</th>
+                      <th className="px-3 py-3 text-right">Coupling</th>
+                      <th className="px-4 py-3">Ground vs. Neighbor Share</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE6]">
+                  <tbody className="divide-y divide-ds-line">
                     {parasitics.featuredNets.slice(0, 9).map((net, idx) => {
                       const denom = Math.max(0.01, net.groundCapFf + net.couplingCapFf);
                       const cplPct = Math.round((net.couplingCapFf / denom) * 100);
@@ -554,22 +534,22 @@ export function NoiseChapterPage({
                           key={net.netName}
                           onClick={() => setSelectedNetIdx(idx)}
                           className={`cursor-pointer transition-colors ${
-                            active ? 'bg-[#EDF2FF]' : 'hover:bg-[#FAF9F6]'
+                            active ? 'bg-ds-mint-tint' : 'hover:bg-ds-draft'
                           }`}
                         >
-                          <td className="px-4 py-2.5 font-mono font-medium text-[#17191C]">
+                          <td className="px-4 py-3 font-ds-mono font-bold text-ds-ink">
                             {net.netName}
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#525866]">
+                          <td className="px-3 py-3 text-right font-ds-mono tabular-nums text-ds-muted">
                             {net.totalCapFf.toFixed(2)} fF
                           </td>
-                          <td className="px-3 py-2.5 text-right font-mono font-semibold tabular-nums text-[#B45309]">
+                          <td className="px-3 py-3 text-right font-ds-mono font-bold tabular-nums text-ds-amber-deep">
                             {cplPct}%
                           </td>
-                          <td className="px-4 py-2.5">
-                            <div className="flex h-2.5 w-36 overflow-hidden rounded-full bg-[#E5E2DC]">
-                              <div className="bg-[#64748B]" style={{ width: `${100 - cplPct}%` }} />
-                              <div className="bg-[#F59E0B]" style={{ width: `${cplPct}%` }} />
+                          <td className="px-4 py-3">
+                            <div className="flex h-3 w-36 overflow-hidden rounded-full border border-ds-ink-line bg-ds-draft">
+                              <div className="bg-ds-sky" style={{ width: `${100 - cplPct}%` }} />
+                              <div className="bg-ds-amber" style={{ width: `${cplPct}%` }} />
                             </div>
                           </td>
                         </tr>
@@ -579,14 +559,14 @@ export function NoiseChapterPage({
                 </table>
               </div>
 
-              <div className="bg-[#FAF9F6] p-5">
-                <div className="font-mono text-[10.5px] uppercase tracking-wider text-[#757C8A]">
+              <div className="bg-ds-draft p-5">
+                <div className="font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
                   Top Coupled Neighbor Nets for
                 </div>
-                <div className="mt-1 break-all font-mono text-sm font-semibold text-[#1D5BFF]">
+                <div className="mt-1 break-all font-ds-mono text-sm font-bold text-ds-mint-deep">
                   {featuredNet?.netName}
                 </div>
-                <p className="mt-1 text-xs text-[#525866]">
+                <p className="mt-1.5 text-xs text-ds-muted">
                   Every entry below is an actual physical neighbor wire that ran beside this net in SKY130 routing.
                 </p>
 
@@ -594,10 +574,10 @@ export function NoiseChapterPage({
                   {featuredNet?.couplings.slice(0, 7).map((c, i) => (
                     <div
                       key={`${c.neighborNet}-${i}`}
-                      className="flex items-center justify-between rounded border border-[#E5E2DC] bg-white px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-[10px] border-[1.5px] border-ds-line bg-ds-sheet px-3.5 py-2.5 text-xs"
                     >
-                      <span className="truncate pr-2 font-mono text-[#17191C]">{c.neighborNet}</span>
-                      <span className="shrink-0 font-mono font-semibold tabular-nums text-[#B45309]">
+                      <span className="truncate pr-2 font-ds-mono font-semibold text-ds-ink">{c.neighborNet}</span>
+                      <span className="shrink-0 font-ds-mono font-bold tabular-nums text-ds-amber-deep">
                         {c.capFf.toFixed(3)} fF
                       </span>
                     </div>
@@ -615,20 +595,14 @@ export function NoiseChapterPage({
         onChapterCompleted={onChapterCompleted}
       />
 
-      <div className="mt-10 flex items-center justify-between border-t border-[#E5E2DC] pt-6">
-        <Link
-          to="/chapter/extraction"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
+        <Link to="/chapter/extraction" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           <span>Previous: Parasitic Extraction</span>
         </Link>
-        <Link
-          to="/chapter/power"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
-        >
-          <span>Next: Power & IR-Drop Verification</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+        <Link to="/chapter/power" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
+          <span>Next: Power &amp; IR-Drop Verification</span>
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </div>
     </article>

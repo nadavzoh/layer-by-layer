@@ -30,102 +30,108 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
   const currentChapter = CHAPTERS.find((c) => pathname === c.path);
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-[#E5E2DC] bg-[#FAF9F6]/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-5">
+    <header className="sticky top-0 z-40 border-b-[1.5px] border-ds-line bg-ds-canvas/95 backdrop-blur-xs">
+      <div className="mx-auto flex max-w-[1420px] items-center justify-between gap-4 px-5 py-3">
+        <div className="flex items-center gap-4">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-[#17191C] no-underline hover:opacity-85"
+            className="flex items-center gap-2.5 text-ds-ink no-underline transition-opacity hover:opacity-85"
           >
-            {/* Authored geometric silicon-stack mark */}
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 3L21 7.8L12 12.6L3 7.8L12 3Z" fill="#1D5BFF" />
-              <path d="M3 12L12 16.8L21 12" stroke="#17191C" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-              <path d="M3 16.2L12 21L21 16.2" stroke="#757C8A" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <span className="font-serif text-[17px] font-semibold tracking-tight">
+            <span className="inline-flex items-center justify-center rounded-[9px] bg-ds-ink px-3 py-2 font-ds-mono text-xs font-bold leading-none text-ds-mint">
+              Si
+            </span>
+            <span className="font-ds-display text-[19px] font-extrabold tracking-tight text-ds-ink">
               Layer by Layer
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+          <nav
+            className="hidden items-center gap-1.5 rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet px-2.5 py-2 md:flex"
+            aria-label="Primary navigation"
+          >
             <Link
               to="/"
-              className={`rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors ${
+              className={`rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-semibold transition-colors ${
                 pathname === '/'
-                  ? 'bg-[#EAE7DF] font-medium text-[#17191C]'
-                  : 'text-[#525866] hover:bg-[#F3F1EC] hover:text-[#17191C]'
+                  ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                  : 'border-transparent text-ds-muted hover:bg-ds-draft hover:text-ds-ink'
               }`}
             >
               Lifecycle Map
             </Link>
+
+            <span className="px-0.5 font-ds-mono text-xs text-ds-sep" aria-hidden="true">/</span>
 
             <div className="relative" ref={menuRef}>
               <button
                 type="button"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors ${
+                className={`inline-flex items-center gap-1.5 rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-semibold transition-colors ${
                   currentChapter
-                    ? 'bg-[#EAE7DF] font-medium text-[#17191C]'
-                    : 'text-[#525866] hover:bg-[#F3F1EC] hover:text-[#17191C]'
+                    ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                    : 'border-transparent text-ds-muted hover:bg-ds-draft hover:text-ds-ink'
                 }`}
               >
-                <span>{currentChapter ? currentChapter.shortTitle : 'Chapters'}</span>
-                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.7} />
+                <span>{currentChapter ? currentChapter.shortTitle : 'Signoff Chapters'}</span>
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={2} />
               </button>
 
               {menuOpen && (
-                <div className="absolute left-0 top-full mt-1.5 w-80 rounded-lg border border-[#DAD6CC] bg-white p-1.5 shadow-xl">
-                  <div className="px-2.5 py-1.5 font-mono text-[10.5px] uppercase tracking-wider text-[#757C8A]">
-                    Signoff & Extraction Deep Dives
+                <div className="absolute left-0 top-full mt-2.5 w-80 rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-sheet p-2.5 shadow-ds-sheet">
+                  <div className="px-3 py-2 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                    Signoff &amp; Extraction Chapters
                   </div>
-                  {CHAPTERS.map((ch) => {
-                    const active = pathname === ch.path;
-                    const solved = completedChapters.has(ch.id);
-                    return (
-                      <Link
-                        key={ch.id}
-                        to={ch.path}
-                        className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[13.5px] transition-colors ${
-                          active
-                            ? 'bg-[#EDF2FF] font-medium text-[#1D5BFF]'
-                            : 'text-[#17191C] hover:bg-[#FAF9F6]'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                              solved
-                                ? 'border-[#15803D] bg-[#15803D] text-white'
-                                : ch.ready
-                                  ? 'border-[#1D5BFF]/40 bg-[#EDF2FF]'
-                                  : 'border-[#DFDCD4] bg-[#F3F1EC]'
-                            }`}
-                          >
-                            {solved && <Check className="h-2.5 w-2.5" strokeWidth={2.5} />}
+                  <div className="mt-1 space-y-1">
+                    {CHAPTERS.map((ch) => {
+                      const active = pathname === ch.path;
+                      const solved = completedChapters.has(ch.id);
+                      return (
+                        <Link
+                          key={ch.id}
+                          to={ch.path}
+                          className={`flex items-center justify-between gap-2 rounded-[9px] border-[1.5px] px-3 py-2 text-[13.5px] transition-colors ${
+                            active
+                              ? 'border-ds-ink-line bg-ds-mint font-semibold text-ds-ink'
+                              : 'border-transparent text-ds-ink hover:bg-ds-draft'
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                                solved
+                                  ? 'border-ds-ink-line bg-ds-mint-deep text-white'
+                                  : ch.ready
+                                    ? 'border-ds-ink-line bg-ds-mint-tint'
+                                    : 'border-ds-line bg-ds-draft'
+                              }`}
+                            >
+                              {solved && <Check className="h-2.5 w-2.5" strokeWidth={2.5} />}
+                            </span>
+                            <span className="truncate">{ch.shortTitle}</span>
+                          </div>
+                          <span className="shrink-0 font-ds-mono text-xs text-ds-muted">
+                            {ch.ready ? 'Ready' : 'Queued'}
                           </span>
-                          <span className="truncate">{ch.shortTitle}</span>
-                        </div>
-                        <span className="shrink-0 font-mono text-[10.5px] text-[#757C8A]">
-                          {ch.ready ? 'Ready' : 'Queued'}
-                        </span>
-                      </Link>
-                    );
-                  })}
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
 
+            <span className="px-0.5 font-ds-mono text-xs text-ds-sep" aria-hidden="true">/</span>
+
             <Link
               to="/explorer"
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-semibold transition-colors ${
                 pathname === '/explorer'
-                  ? 'bg-[#EAE7DF] font-medium text-[#17191C]'
-                  : 'text-[#525866] hover:bg-[#F3F1EC] hover:text-[#17191C]'
+                  ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                  : 'border-transparent text-ds-muted hover:bg-ds-draft hover:text-ds-ink'
               }`}
             >
-              <Layers className="h-3.5 w-3.5" strokeWidth={1.7} />
+              <Layers className="h-3.5 w-3.5" strokeWidth={1.9} />
               <span>Silicon Explorer</span>
             </Link>
           </nav>
@@ -134,13 +140,13 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
         <div className="flex items-center gap-2">
           <Link
             to="/chapter/timing"
-            className="rounded-md px-2 py-1 text-xs font-medium text-[#1D5BFF] hover:bg-[#EDF2FF] md:hidden"
+            className="rounded-[9px] border-[1.5px] border-ds-ink-line bg-ds-mint px-3 py-2 font-ds-mono text-xs font-bold text-ds-ink md:hidden"
           >
             Timing
           </Link>
           <Link
             to="/explorer"
-            className="rounded-md px-2 py-1 text-xs font-medium text-[#525866] hover:bg-[#F3F1EC] md:hidden"
+            className="rounded-[9px] border-[1.5px] border-ds-line bg-ds-sheet px-3 py-2 font-ds-mono text-xs font-semibold text-ds-ink md:hidden"
           >
             3D
           </Link>
@@ -148,22 +154,22 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
           <button
             type="button"
             onClick={onOpenGlossary}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#DFDCD4] bg-white px-2.5 py-1.5 text-[13px] font-medium text-[#17191C] transition-colors hover:border-[#BFC4CE] hover:bg-[#FAF9F6]"
+            className="ds-btn ds-btn-compact"
           >
-            <BookOpen className="h-3.5 w-3.5 text-[#525866]" strokeWidth={1.7} />
+            <BookOpen className="h-3.5 w-3.5 text-ds-ink" strokeWidth={1.9} />
             <span>Glossary</span>
           </button>
 
           <Link
             to="/licenses"
             title="Open-source licenses and provenance"
-            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] transition-colors ${
+            className={`inline-flex items-center gap-1.5 rounded-[9px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-semibold transition-colors ${
               pathname === '/licenses'
-                ? 'bg-[#EAE7DF] font-medium text-[#17191C]'
-                : 'text-[#525866] hover:bg-[#F3F1EC] hover:text-[#17191C]'
+                ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
             }`}
           >
-            <Scale className="h-3.5 w-3.5" strokeWidth={1.7} />
+            <Scale className="h-3.5 w-3.5" strokeWidth={1.9} />
             <span className="hidden sm:inline">Licenses</span>
           </Link>
         </div>

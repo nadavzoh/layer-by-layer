@@ -48,21 +48,23 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#17191C]">
+    <div className="min-h-screen bg-ds-canvas text-ds-ink">
       <TopNav
         completedChapters={completedChapters}
         onOpenGlossary={() => setGlossaryOpen(true)}
       />
 
       {error ? (
-        <div className="mx-auto max-w-xl px-6 py-20 text-center">
-          <h1 className="font-serif text-2xl font-semibold text-[#17191C]">
-            Baked SKY130 data not found
-          </h1>
-          <p className="mt-2 text-sm text-[#525866]">{error}</p>
+        <div className="mx-auto max-w-xl px-6 py-20">
+          <div className="ds-sheet p-8 text-center">
+            <h1 className="font-ds-display text-2xl font-extrabold text-ds-ink">
+              Baked SKY130 data not found
+            </h1>
+            <p className="mt-3 text-sm text-ds-muted">{error}</p>
+          </div>
         </div>
       ) : !manifest ? (
-        <div className="mx-auto max-w-7xl px-6 py-20 font-mono text-xs text-[#757C8A]">
+        <div className="mx-auto max-w-7xl px-6 py-20 font-ds-mono text-xs font-semibold text-ds-muted">
           Loading SkyWater SKY130 manifest...
         </div>
       ) : (

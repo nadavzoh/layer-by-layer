@@ -14,6 +14,7 @@ import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { SiliconViewport2D } from '../components/SiliconViewport2D';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface ExtractionChapterPageProps {
   manifest: ManifestData;
@@ -26,7 +27,7 @@ const EXTRACTION_QUESTIONS: CheckQuestion[] = [
   {
     id: 'ext-q1',
     prompt:
-      'You route a long unbuffered wire on SKY130 metal 1 and double its length from 100 um to 200 um. Roughly how does the wire\'s intrinsic distributed RC propagation delay change?',
+      "You route a long unbuffered wire on SKY130 metal 1 and double its length from 100 um to 200 um. Roughly how does the wire's intrinsic distributed RC propagation delay change?",
     options: [
       { id: 'a', label: 'It stays the same because signal speed in metal is constant.' },
       { id: 'b', label: 'It doubles (2x) because capacitance doubles.' },
@@ -64,7 +65,6 @@ const EXTRACTION_QUESTIONS: CheckQuestion[] = [
 ];
 
 function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
-  // Clean 4-column schematic layout: Driver -> Steiner Trunk -> Receiver Pins -> Coupled Neighbors
   const layout = useMemo(() => {
     const driver = net.nodes.find((n) => n.kind === 'driver') ?? net.nodes[0];
     const steiners = net.nodes.filter((n) => n.kind === 'steiner' && n.id !== driver?.id).slice(0, 4);
@@ -72,7 +72,6 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
     const sinks = allSinks.slice(0, 5);
     const hiddenSinkCount = Math.max(0, allSinks.length - sinks.length);
 
-    // Deduplicate neighbor nets so each neighbor appears once with summed coupling cap
     const neighborTotals = new Map<string, number>();
     for (const c of net.couplings) {
       neighborTotals.set(c.neighborNet, (neighborTotals.get(c.neighborNet) ?? 0) + c.capFf);
@@ -82,25 +81,24 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
       .slice(0, 4)
       .map(([neighborNet, capFf]) => ({ neighborNet, capFf }));
 
-    const w = 640;
-    const h = 370;
+    const w = 680;
+    const h = 436;
     const pos = new Map<string, { x: number; y: number }>();
 
-    if (driver) pos.set(driver.id, { x: 64, y: h * 0.5 });
+    if (driver) pos.set(driver.id, { x: 68, y: h * 0.5 });
 
     const steinerList = steiners.length > 0 ? steiners : [];
     steinerList.forEach((n, idx) => {
-      const y = 66 + ((idx + 0.5) / steinerList.length) * (h - 132);
-      pos.set(n.id, { x: 205, y });
+      const y = 78 + ((idx + 0.5) / steinerList.length) * (h - 148);
+      pos.set(n.id, { x: 215, y });
     });
 
-    const sinkX = steinerList.length > 0 ? 355 : 270;
+    const sinkX = steinerList.length > 0 ? 368 : 282;
     sinks.forEach((n, idx) => {
-      const y = 52 + ((idx + 0.5) / Math.max(1, sinks.length)) * (h - 116);
+      const y = 62 + ((idx + 0.5) / Math.max(1, sinks.length)) * (h - 122);
       pos.set(n.id, { x: sinkX, y });
     });
 
-    // Compute clean trunk resistors (either actual direct SPEF edges or averaged trunk branches)
     const edges: { from: string; to: string; resOhm: number }[] = [];
     const avgSegRes = net.totalResOhm / Math.max(1, steinerList.length + sinks.length);
     if (driver) {
@@ -112,7 +110,11 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
           edges.push({ from: driver.id, to: st.id, resOhm: direct ? direct.resOhm : avgSegRes });
         });
         sinks.forEach((sk, idx) => {
-          const parent = steinerList[idx % steinerList.length];
+          const parentIdx = Math.min(
+            steinerList.length - 1,
+            Math.floor((idx * steinerList.length) / Math.max(1, sinks.length))
+          );
+          const parent = steinerList[parentIdx];
           const direct = net.resistors.find(
             (r) => (r.from === parent.id && r.to === sk.id) || (r.to === parent.id && r.from === sk.id)
           );
@@ -140,33 +142,31 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
 
   const shortNode = (id: string) => {
     const clean = id.replace(`${net.netName}:`, 'n');
-    return clean.length > 15 ? `${clean.slice(0, 13)}..` : clean;
+    return clean.length > 13 ? `${clean.slice(0, 11)}..` : clean;
   };
 
   return (
     <div className="flex flex-col">
-      <div className="overflow-x-auto bg-[#FAF9F6] p-3">
+      <div className="overflow-x-auto bg-ds-draft p-3">
         <svg
           viewBox={`0 0 ${layout.w} ${layout.h}`}
-          className="block w-full min-w-[520px]"
+          className="block w-full min-w-[540px]"
           role="img"
           aria-label={`SPEF RC parasitic network graph for net ${net.netName}`}
         >
-          {/* Subtle column headers */}
-          <text x={64} y={20} textAnchor="middle" fill="#757C8A" fontSize="9" fontFamily="JetBrains Mono">
+          <text x={68} y={22} textAnchor="middle" fill={INK.muted} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
             DRIVER
           </text>
-          <text x={205} y={20} textAnchor="middle" fill="#757C8A" fontSize="9" fontFamily="JetBrains Mono">
-            WIRE RC TRUNK
+          <text x={215} y={22} textAnchor="middle" fill={INK.muted} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+            RC TRUNK
           </text>
-          <text x={layout.sinkX} y={20} textAnchor="middle" fill="#757C8A" fontSize="9" fontFamily="JetBrains Mono">
-            RECEIVER PINS
+          <text x={layout.sinkX} y={22} textAnchor="middle" fill={INK.muted} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+            RECEIVERS
           </text>
-          <text x={560} y={20} textAnchor="middle" fill="#B45309" fontSize="9" fontFamily="JetBrains Mono">
-            COUPLED NEIGHBORS
+          <text x={592} y={22} textAnchor="middle" fill={ACCENTS.amberDeep} fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
+            NEIGHBORS
           </text>
 
-          {/* Resistor edges */}
           {layout.edges.map((e, idx) => {
             const p1 = layout.pos.get(e.from);
             const p2 = layout.pos.get(e.to);
@@ -175,24 +175,24 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
             const my = p1.y + (p2.y - p1.y) * 0.5;
             return (
               <g key={`r-${idx}`}>
-                <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke="#64748B" strokeWidth="1.5" />
+                <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} stroke={SURFACES.inkLine} strokeWidth="1.6" />
                 <rect
-                  x={mx - 20}
-                  y={my - 8}
-                  width={40}
-                  height={16}
-                  rx={3}
-                  fill="#FFFFFF"
-                  stroke="#CBD5E1"
-                  strokeWidth="1"
+                  x={mx - 24}
+                  y={my - 10}
+                  width={48}
+                  height={20}
+                  rx={5}
+                  fill={SURFACES.sheet}
+                  stroke={SURFACES.inkLine}
+                  strokeWidth="1.3"
                 />
                 <text
                   x={mx}
-                  y={my + 3}
+                  y={my + 4}
                   textAnchor="middle"
-                  fill="#17191C"
-                  fontSize="8.5"
-                  fontWeight="600"
+                  fill={INK.primary}
+                  fontSize="11.5"
+                  fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                 >
                   {e.resOhm >= 10 ? `${e.resOhm.toFixed(0)}Ω` : `${e.resOhm.toFixed(1)}Ω`}
@@ -201,113 +201,111 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
             );
           })}
 
-          {/* Coupling capacitors to named neighbor nets in dedicated right lane */}
           {layout.topNeighbors.map((c, idx) => {
             const anchorId = layout.anchorIds[idx % Math.max(1, layout.anchorIds.length)];
-            const p = anchorId ? layout.pos.get(anchorId) : { x: layout.sinkX, y: 180 };
+            const p = anchorId ? layout.pos.get(anchorId) : { x: layout.sinkX, y: 185 };
             if (!p) return null;
-            const tx = 502;
-            const ty = 64 + idx * 72;
-            const capX = 446;
+            const tx = 524;
+            const ty = 76 + idx * 88;
+            const capX = 462;
             const capY = ty;
             return (
               <g key={`cc-${idx}`}>
                 <path
-                  d={`M ${layout.sinkX + 12} ${p.y} C ${layout.sinkX + 52} ${p.y}, ${capX - 38} ${capY}, ${tx} ${ty}`}
+                  d={`M ${layout.sinkX + 13} ${p.y} C ${layout.sinkX + 54} ${p.y}, ${capX - 40} ${capY}, ${tx} ${ty}`}
                   fill="none"
-                  stroke="#D97706"
-                  strokeWidth="1.25"
+                  stroke={ACCENTS.fieldArrow}
+                  strokeWidth="1.5"
                   strokeDasharray="4 3"
                 />
                 <rect
-                  x={capX - 24}
-                  y={capY - 8}
-                  width={48}
-                  height={16}
-                  rx={3}
-                  fill="#FFFBEB"
-                  stroke="#F59E0B"
-                  strokeWidth="1"
+                  x={capX - 30}
+                  y={capY - 10}
+                  width={60}
+                  height={20}
+                  rx={5}
+                  fill={SURFACES.sheet}
+                  stroke={SURFACES.inkLine}
+                  strokeWidth="1.3"
                 />
                 <text
                   x={capX}
-                  y={capY + 3}
+                  y={capY + 4}
                   textAnchor="middle"
-                  fill="#92400E"
-                  fontSize="8.5"
-                  fontWeight="600"
+                  fill={ACCENTS.amberDeep}
+                  fontSize="11.5"
+                  fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                 >
-                  {c.capFf.toFixed(2)}fF
+                  {c.capFf.toFixed(1)}fF
                 </text>
                 <rect
                   x={tx}
-                  y={ty - 12}
-                  width={122}
-                  height={24}
-                  rx={4}
-                  fill="#FEF3C7"
-                  stroke="#D97706"
-                  strokeWidth="1"
+                  y={ty - 14}
+                  width={136}
+                  height={28}
+                  rx={7}
+                  fill={ACCENTS.amber}
+                  stroke={SURFACES.inkLine}
+                  strokeWidth="1.5"
                 />
                 <text
-                  x={tx + 61}
-                  y={ty + 3.5}
+                  x={tx + 68}
+                  y={ty + 4}
                   textAnchor="middle"
-                  fill="#78350F"
-                  fontSize="8.5"
+                  fill={INK.primary}
+                  fontSize="11.5"
+                  fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                 >
-                  {c.neighborNet.length > 16 ? `${c.neighborNet.slice(0, 14)}..` : c.neighborNet}
+                  {c.neighborNet.length > 14 ? `${c.neighborNet.slice(0, 12)}..` : c.neighborNet}
                 </text>
               </g>
             );
           })}
 
-          {/* Nodes + ground cap drop */}
           {layout.visibleNodes.map((n) => {
             const p = layout.pos.get(n.id)!;
             const fill =
-              n.kind === 'driver' ? '#FEF3C7' : n.kind === 'sink' ? '#ECFDF3' : '#EDF2FF';
-            const stroke =
-              n.kind === 'driver' ? '#D97706' : n.kind === 'sink' ? '#15803D' : '#1D5BFF';
+              n.kind === 'driver' ? ACCENTS.amber : n.kind === 'sink' ? ACCENTS.mint : ACCENTS.sky;
             return (
               <g key={n.id}>
                 {n.groundCapFf > 0.01 && (
                   <g>
-                    <line x1={p.x} y1={p.y + 10} x2={p.x} y2={p.y + 18} stroke="#64748B" strokeWidth="1.1" />
-                    <line x1={p.x - 5} y1={p.y + 18} x2={p.x + 5} y2={p.y + 18} stroke="#64748B" strokeWidth="1.2" />
-                    <line x1={p.x - 5} y1={p.y + 22} x2={p.x + 5} y2={p.y + 22} stroke="#64748B" strokeWidth="1.2" />
+                    <line x1={p.x} y1={p.y + 12} x2={p.x} y2={p.y + 20} stroke={SURFACES.inkLine} strokeWidth="1.4" />
+                    <line x1={p.x - 6} y1={p.y + 20} x2={p.x + 6} y2={p.y + 20} stroke={SURFACES.inkLine} strokeWidth="1.5" />
+                    <line x1={p.x - 6} y1={p.y + 24} x2={p.x + 6} y2={p.y + 24} stroke={SURFACES.inkLine} strokeWidth="1.5" />
                     <text
-                      x={p.x + 9}
-                      y={p.y + 23}
-                      fill="#525866"
-                      fontSize="7.8"
+                      x={p.x + 10}
+                      y={p.y + 26}
+                      fill={INK.muted}
+                      fontSize="11.5"
                       fontFamily="JetBrains Mono, monospace"
                     >
-                      {n.groundCapFf.toFixed(2)}fF
+                      {n.groundCapFf.toFixed(1)}fF
                     </text>
                   </g>
                 )}
 
-                <circle cx={p.x} cy={p.y} r={10} fill={fill} stroke={stroke} strokeWidth="1.8" />
+                <circle cx={p.x} cy={p.y} r={12} fill={fill} stroke={SURFACES.inkLine} strokeWidth="1.8" />
                 <text
                   x={p.x}
-                  y={p.y + 3}
+                  y={p.y + 4}
                   textAnchor="middle"
-                  fill="#17191C"
-                  fontSize="8"
+                  fill={INK.primary}
+                  fontSize="11.5"
                   fontWeight="700"
                   fontFamily="JetBrains Mono, monospace"
                 >
-                  {n.kind === 'driver' ? 'D' : n.kind === 'sink' ? 'S' : '•'}
+                  {n.kind === 'driver' ? 'D' : n.kind === 'sink' ? 'S' : 'o'}
                 </text>
                 <text
                   x={p.x}
-                  y={p.y - 14}
+                  y={p.y - 16}
                   textAnchor="middle"
-                  fill="#17191C"
-                  fontSize="8.2"
+                  fill={INK.primary}
+                  fontSize="11.5"
+                  fontWeight="600"
                   fontFamily="JetBrains Mono, monospace"
                 >
                   {shortNode(n.id)}
@@ -321,9 +319,9 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
               x={layout.sinkX}
               y={layout.h - 10}
               textAnchor="middle"
-              fill="#525866"
-              fontSize="9"
-              fontFamily="JetBrains Mono"
+              fill={INK.muted}
+              fontSize="11.5"
+              fontFamily="JetBrains Mono, monospace"
             >
               + {layout.hiddenSinkCount} additional fanout receiver pin
               {layout.hiddenSinkCount > 1 ? 's' : ''}
@@ -332,27 +330,22 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
         </svg>
       </div>
 
-      {/* Legend strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAE7DF] bg-white px-4 py-2.5 text-[11.5px] text-[#525866]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line bg-ds-sheet px-4 py-3 text-xs text-ds-muted">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full border border-[#D97706] bg-[#FEF3C7]" />
+            <span className="h-3 w-3 rounded-full border border-ds-ink-line bg-ds-amber" />
             Driver (D)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full border border-[#1D5BFF] bg-[#EDF2FF]" />
+            <span className="h-3 w-3 rounded-full border border-ds-ink-line bg-ds-sky" />
             Steiner wire node
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full border border-[#15803D] bg-[#ECFDF3]" />
+            <span className="h-3 w-3 rounded-full border border-ds-ink-line bg-ds-mint" />
             Receiver pin (S)
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-xs border border-[#D97706] bg-[#FEF3C7]" />
-            Coupling cap to neighbor net
-          </span>
         </div>
-        <span className="font-mono text-[11px] tabular-nums text-[#17191C]">
+        <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-ink">
           R={net.totalResOhm.toFixed(1)} Ω | C_gnd={net.groundCapFf.toFixed(2)} fF | C_cpl=
           {net.couplingCapFf.toFixed(2)} fF
         </span>
@@ -376,7 +369,6 @@ export function ExtractionChapterPage({
   const [selectedNetIdx, setSelectedNetIdx] = useState(0);
   const [showRawSpef, setShowRawSpef] = useState(false);
 
-  // ngspice RC wire lab state
   const [rcLayer, setRcLayer] = useState<string>('met1');
   const [rcLengthUm, setRcLengthUm] = useState<number>(200);
   const [showSpiceNetlist, setShowSpiceNetlist] = useState(false);
@@ -431,22 +423,19 @@ export function ExtractionChapterPage({
   }, [rcLayer, spice]);
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6">
+    <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
       <div className="mb-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+        <Link to="/" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
           <span>Back to Lifecycle Map</span>
         </Link>
       </div>
 
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#17191C] sm:text-[42px] sm:leading-[1.14]">
+        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
           Parasitic Extraction
         </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-[#525866]">
+        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-ds-ink-body">
           In a Verilog schematic, a wire is an ideal zero-delay connection. On real silicon, a wire is a
           microscopic strip of metal suspended in silicon dioxide only hundreds of nanometers from neighboring
           wires. Parasitic Extraction converts those drawn shapes into an electrical network of resistances
@@ -479,14 +468,14 @@ export function ExtractionChapterPage({
       {/* Section 1: Synced Layout & SPEF RC Graph */}
       <section className="mt-14 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             From Routed Metal Polygons to an RC Graph
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             OpenRCX walks every routed net segment by segment. Long narrow runs on lower metal layers produce
             higher series resistance; proximity to the silicon substrate or planes above and below produces{' '}
-            <strong className="text-[#17191C]">ground capacitance</strong>; and parallel neighboring wires on the
-            same metal layer produce <strong className="text-[#17191C]">coupling capacitance</strong>. Select any
+            <strong className="text-ds-ink">ground capacitance</strong>; and parallel neighboring wires on the
+            same metal layer produce <strong className="text-ds-ink">coupling capacitance</strong>. Select any
             real net below to see its physical copper trace on the left alongside its extracted SPEF electrical
             graph on the right.
           </p>
@@ -506,20 +495,19 @@ export function ExtractionChapterPage({
           }
         >
           {!parasitics || !layout ? (
-            <div className="p-8 text-center font-mono text-xs text-[#757C8A]">
+            <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">
               Loading OpenRCX parasitic networks...
             </div>
           ) : (
             <div>
-              {/* Specimen extraction summary + net selector */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE7DF] bg-[#FAF9F6] px-5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3.5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-xs text-[#525866]">
+                  <label className="flex items-center gap-2 font-ds-mono text-xs font-semibold text-ds-muted">
                     <span>Inspect extracted net:</span>
                     <select
                       value={selectedNetIdx}
                       onChange={(e) => setSelectedNetIdx(Number(e.target.value))}
-                      className="max-w-[300px] rounded border border-[#DFDCD4] bg-white px-2.5 py-1 font-mono text-xs text-[#17191C]"
+                      className="max-w-[300px] rounded-[9px] border-[1.5px] border-ds-ink-line bg-ds-sheet px-3 py-2 font-ds-mono text-xs font-semibold text-ds-ink"
                     >
                       {parasitics.featuredNets.map((n, idx) => (
                         <option key={n.netName} value={idx}>
@@ -528,29 +516,28 @@ export function ExtractionChapterPage({
                       ))}
                     </select>
                   </label>
-                  <span className="font-mono text-[11.5px] tabular-nums text-[#525866]">
-                    Chip coupling share:{' '}
-                    <strong className="text-[#17191C]">{parasitics.totalCouplingRatioPct}%</strong> |
-                    Median cap: <strong className="text-[#17191C]">{parasitics.medianCapFf} fF</strong>
+                  <span className="font-ds-mono text-xs tabular-nums text-ds-muted">
+                    Coupling share:{' '}
+                    <strong className="text-ds-ink">{parasitics.totalCouplingRatioPct}%</strong> |
+                    Median cap: <strong className="text-ds-ink">{parasitics.medianCapFf} fF</strong>
                   </span>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setShowRawSpef((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded border border-[#DFDCD4] bg-white px-2.5 py-1 text-xs font-medium text-[#17191C] hover:border-[#9CA3AF]"
+                  className="ds-btn ds-btn-compact"
                 >
-                  <FileCode2 className="h-3.5 w-3.5 text-[#525866]" strokeWidth={1.7} />
+                  <FileCode2 className="h-3.5 w-3.5" strokeWidth={1.9} />
                   <span>{showRawSpef ? 'Hide SPEF Snippet' : 'Inspect Raw SPEF'}</span>
                 </button>
               </div>
 
-              {/* Split View: 2D Layout Highlight <-> SPEF RC Network Graph */}
-              <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-                <div className="bg-[#0B0F17]">
-                  <div className="border-b border-[#1E293B] bg-[#0F1521] px-4 py-2 font-mono text-[11px] text-[#94A3B8]">
+              <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-2 lg:divide-x-[1.5px] lg:divide-y-0">
+                <div className="bg-ds-scope-bg">
+                  <div className="border-b border-ds-scope-border bg-ds-scope-panel px-4 py-2.5 font-ds-mono text-xs text-[#B8C4D8]">
                     Physical Layout: highlighting{' '}
-                    <span className="text-[#38BDF8]">{featuredNet?.netName}</span> (scroll over canvas to zoom)
+                    <span className="font-bold text-ds-mint">{featuredNet?.netName}</span> (scroll to zoom)
                   </div>
                   <SiliconViewport2D
                     layout={layout}
@@ -564,12 +551,12 @@ export function ExtractionChapterPage({
                       if (idx >= 0) setSelectedNetIdx(idx);
                     }}
                     onSelectCell={() => {}}
-                    heightClass="h-[390px]"
+                    heightClass="h-[410px]"
                   />
                 </div>
 
-                <div className="flex flex-col justify-between bg-white">
-                  <div className="border-b border-[#EAE7DF] bg-[#FAF9F6] px-4 py-2 font-mono text-[11px] text-[#525866]">
+                <div className="flex flex-col justify-between bg-ds-sheet">
+                  <div className="border-b-[1.5px] border-ds-line bg-ds-draft px-4 py-2.5 font-ds-mono text-xs font-semibold text-ds-muted">
                     Extracted RC Pi-Tree ({featuredNet?.nodes.length ?? 0} nodes,{' '}
                     {featuredNet?.resistors.length ?? 0} resistors, {featuredNet?.couplings.length ?? 0}{' '}
                     neighbor couplings)
@@ -579,11 +566,11 @@ export function ExtractionChapterPage({
               </div>
 
               {showRawSpef && (
-                <div className="border-t border-[#EAE7DF] bg-[#0B0F17] p-4">
-                  <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
+                <div className="border-t border-ds-scope-border bg-ds-scope-bg p-5">
+                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase tracking-wider text-[#B8C4D8]">
                     Unmodified OpenRCX IEEE 1481 SPEF Excerpt ({activeSpecimen.designName}/6_final.spef)
                   </div>
-                  <pre className="silicon-scroll max-h-72 overflow-auto font-mono text-[11.5px] leading-relaxed text-[#CBD5E1]">
+                  <pre className="silicon-scroll max-h-72 overflow-auto font-ds-mono text-xs leading-relaxed text-[#E2E8F0]">
                     {parasitics.spefExcerpt}
                   </pre>
                 </div>
@@ -596,16 +583,16 @@ export function ExtractionChapterPage({
       {/* Section 2: Real ngspice Distributed RC Wire Physics */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            Why Metal Layer & Wire Length Matter: Quadratic RC Delay
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
+            Why Metal Layer &amp; Wire Length Matter: Quadratic RC Delay
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Not all metal layers are created equal. In SkyWater SKY130, narrow local interconnect (
-            <span className="font-mono text-[14px]">li1</span>) has over{' '}
-            <strong className="text-[#17191C]">3,900x higher resistance per micron</strong> than thick top-level{' '}
-            <span className="font-mono text-[14px]">met5</span>, and even{' '}
-            <span className="font-mono text-[14px]">met1</span> is 65x more resistive than{' '}
-            <span className="font-mono text-[14px]">met5</span>. Because a wire's resistance and capacitance both
+            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">li1</code>) has over{' '}
+            <strong className="text-ds-ink">3,900x higher resistance per micron</strong> than thick top-level{' '}
+            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>, and even{' '}
+            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met1</code> is 65x more resistive than{' '}
+            <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>. Because a wire&apos;s resistance and capacitance both
             grow with length, its intrinsic delay grows with the <em>square</em> of its length.
           </p>
         </div>
@@ -617,34 +604,33 @@ export function ExtractionChapterPage({
           provenanceDetail={`Simulated offline using ${spice?.simulator ?? 'ngspice-36'} on a 10-segment distributed RC pi-ladder using exact SKY130 setRC.tcl metal resistance and capacitance per micron (VDD = 1.8 V).`}
         >
           {!spice || !activeRcCase ? (
-            <div className="p-8 text-center font-mono text-xs text-[#757C8A]">
+            <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">
               Loading ngspice RC wire simulations...
             </div>
           ) : (
-            <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-[340px_1fr] lg:divide-x lg:divide-y-0">
-              {/* Controls */}
-              <div className="space-y-5 bg-[#FAF9F6] p-5">
+            <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[360px_1fr] lg:divide-x-[1.5px] lg:divide-y-0">
+              <div className="space-y-5 bg-ds-draft p-5">
                 <div>
-                  <div className="mb-2 text-[13px] font-medium text-[#17191C]">SKY130 Metal Layer</div>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase text-ds-muted">SKY130 Metal Layer</div>
+                  <div className="grid grid-cols-2 gap-2">
                     {Object.entries(spice.rcWire.layers).map(([lid, meta]) => (
                       <button
                         key={lid}
                         type="button"
                         onClick={() => setRcLayer(lid)}
-                        className={`flex items-center gap-2 rounded border px-2.5 py-2 text-left text-xs transition-colors ${
+                        className={`flex items-center gap-2.5 rounded-[10px] border-[1.5px] px-3 py-2.5 text-left text-xs transition-colors ${
                           rcLayer === lid
-                            ? 'border-[#1D5BFF] bg-[#EDF2FF] font-medium text-[#1D5BFF]'
-                            : 'border-[#DFDCD4] bg-white text-[#17191C] hover:border-[#9CA3AF]'
+                            ? 'border-ds-ink-line bg-ds-mint font-bold text-ds-ink shadow-ds-chip'
+                            : 'border-ds-line bg-ds-sheet text-ds-ink hover:border-ds-ink-line'
                         }`}
                       >
                         <span
-                          className="h-2.5 w-2.5 shrink-0 rounded-xs"
+                          className="h-3 w-3 shrink-0 rounded-[3px] border border-ds-ink-line"
                           style={{ backgroundColor: meta.color }}
                         />
                         <div>
-                          <div className="font-mono font-semibold">{lid}</div>
-                          <div className="font-mono text-[10px] text-[#525866]">
+                          <div className="font-ds-mono font-bold">{lid}</div>
+                          <div className="font-ds-mono text-xs text-ds-muted">
                             {meta.rOhmPerUm >= 10
                               ? `${meta.rOhmPerUm.toFixed(0)} Ω/um`
                               : `${meta.rOhmPerUm.toFixed(2)} Ω/um`}
@@ -656,22 +642,22 @@ export function ExtractionChapterPage({
                 </div>
 
                 <div>
-                  <div className="mb-2 flex items-baseline justify-between text-[13px]">
-                    <span className="font-medium text-[#17191C]">Wire Length</span>
-                    <span className="font-mono text-xs font-semibold tabular-nums text-[#1D5BFF]">
+                  <div className="mb-2 flex items-baseline justify-between text-xs">
+                    <span className="font-ds-mono font-bold uppercase text-ds-muted">Wire Length</span>
+                    <span className="font-ds-mono font-bold tabular-nums text-ds-mint-deep">
                       {rcLengthUm} um
                     </span>
                   </div>
-                  <div className="grid grid-cols-5 gap-1">
+                  <div className="grid grid-cols-5 gap-1.5">
                     {spice.rcWire.lengthsUm.map((len) => (
                       <button
                         key={len}
                         type="button"
                         onClick={() => setRcLengthUm(len)}
-                        className={`rounded border py-1.5 font-mono text-[11.5px] tabular-nums transition-colors ${
+                        className={`rounded-[8px] border-[1.5px] py-2 font-ds-mono text-xs font-bold tabular-nums transition-colors ${
                           rcLengthUm === len
-                            ? 'border-[#1D5BFF] bg-[#1D5BFF] font-medium text-white'
-                            : 'border-[#DFDCD4] bg-white text-[#525866] hover:text-[#17191C]'
+                            ? 'border-ds-ink-line bg-ds-ink text-white'
+                            : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
                         }`}
                       >
                         {len}
@@ -680,35 +666,34 @@ export function ExtractionChapterPage({
                   </div>
                 </div>
 
-                {/* Extracted wire stats */}
-                <dl className="divide-y divide-[#E5E2DC] rounded-md border border-[#E5E2DC] bg-white px-3.5 text-xs">
-                  <div className="flex justify-between py-2">
-                    <dt className="text-[#525866]">Total Wire Resistance</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#17191C]">
+                <dl className="divide-y divide-ds-line rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet px-4 text-xs">
+                  <div className="flex justify-between py-2.5">
+                    <dt className="text-ds-muted">Total Wire Resistance</dt>
+                    <dd className="font-ds-mono font-bold tabular-nums text-ds-ink">
                       {activeRcCase.rWireOhm.toLocaleString()} Ω
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2">
-                    <dt className="text-[#525866]">Total Wire Capacitance</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#17191C]">
+                  <div className="flex justify-between py-2.5">
+                    <dt className="text-ds-muted">Total Wire Capacitance</dt>
+                    <dd className="font-ds-mono font-bold tabular-nums text-ds-ink">
                       {activeRcCase.cWireFf.toFixed(1)} fF
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2">
-                    <dt className="text-[#525866]">SPICE 50% Delay (t_pd)</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#1D5BFF]">
+                  <div className="flex justify-between py-2.5">
+                    <dt className="text-ds-muted">SPICE 50% Delay (t_pd)</dt>
+                    <dd className="font-ds-mono font-bold tabular-nums text-ds-mint-deep">
                       {(activeRcCase.tpdSpiceNs * 1000).toFixed(1)} ps
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2">
-                    <dt className="text-[#525866]">Elmore RC Estimate</dt>
-                    <dd className="font-mono tabular-nums text-[#525866]">
+                  <div className="flex justify-between py-2.5">
+                    <dt className="text-ds-muted">Elmore RC Estimate</dt>
+                    <dd className="font-ds-mono tabular-nums text-ds-muted">
                       {(activeRcCase.tpdElmoreNs * 1000).toFixed(1)} ps
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2">
-                    <dt className="text-[#525866]">Far-End Slew (20-80%)</dt>
-                    <dd className="font-mono font-semibold tabular-nums text-[#B45309]">
+                  <div className="flex justify-between py-2.5">
+                    <dt className="text-ds-muted">Far-End Slew (20-80%)</dt>
+                    <dd className="font-ds-mono font-bold tabular-nums text-ds-amber-deep">
                       {(activeRcCase.slewFarNs * 1000).toFixed(1)} ps
                     </dd>
                   </div>
@@ -717,37 +702,36 @@ export function ExtractionChapterPage({
                 <button
                   type="button"
                   onClick={() => setShowSpiceNetlist((v) => !v)}
-                  className="text-xs font-medium text-[#1D5BFF] hover:underline"
+                  className="ds-btn ds-btn-compact w-full"
                 >
                   {showSpiceNetlist ? 'Hide sample ngspice netlist' : 'View sample ngspice netlist'}
                 </button>
               </div>
 
-              {/* Right: Waveform Plot + Quadratic Length Scaling Chart */}
-              <div className="space-y-6 p-5">
+              <div className="space-y-6 p-6">
                 <div>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[#525866]">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ds-muted">
                     <span>
                       Real ngspice transient response (VDD = 1.8 V, 10-segment RC pi-ladder on{' '}
-                      <strong className="font-mono text-[#17191C]">{rcLayer}</strong>)
+                      <strong className="font-ds-mono text-ds-ink">{rcLayer}</strong>)
                     </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 font-ds-mono">
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-0.5 w-4 bg-[#94A3B8]" /> Near end (driver output)
+                        <span className="h-0.5 w-4 bg-[#64748B]" /> Near end
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <span className="h-0.5 w-4 bg-[#1D5BFF]" /> Far end (receiver input)
+                        <span className="h-0.5 w-4 bg-ds-mint-deep" /> Far end
                       </span>
                     </div>
                   </div>
 
                   {(() => {
                     const w = 640;
-                    const h = 220;
-                    const pl = 44;
-                    const pr = 16;
+                    const h = 230;
+                    const pl = 48;
+                    const pr = 30;
                     const pt = 14;
-                    const pb = 28;
+                    const pb = 30;
                     const maxT = Math.max(0.4, activeRcCase.tStopNs);
                     const toX = (t: number) => pl + (t / maxT) * (w - pl - pr);
                     const toY = (v: number) => pt + (1 - Math.max(0, Math.min(2.0, v)) / 2.0) * (h - pt - pb);
@@ -756,7 +740,7 @@ export function ExtractionChapterPage({
                         .map((t, i) => `${i === 0 ? 'M' : 'L'} ${toX(t).toFixed(1)} ${toY(ys[i]).toFixed(1)}`)
                         .join(' ');
                     return (
-                      <div className="overflow-x-auto rounded-md border border-[#E5E2DC] bg-white p-2">
+                      <div className="overflow-x-auto rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft p-3">
                         <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[480px]">
                           {[0, 0.9, 1.8].map((v) => (
                             <g key={v}>
@@ -765,15 +749,15 @@ export function ExtractionChapterPage({
                                 y1={toY(v)}
                                 x2={w - pr}
                                 y2={toY(v)}
-                                stroke={v === 0.9 ? '#CBD5E1' : '#EFECE6'}
+                                stroke={v === 0.9 ? SURFACES.line : SURFACES.grid2d}
                                 strokeDasharray={v === 0.9 ? '4 3' : undefined}
                               />
                               <text
-                                x={pl - 6}
-                                y={toY(v) + 3.5}
+                                x={pl - 8}
+                                y={toY(v) + 4}
                                 textAnchor="end"
-                                fill="#757C8A"
-                                fontSize="9.5"
+                                fill={INK.muted}
+                                fontSize="11.5"
                                 fontFamily="JetBrains Mono, monospace"
                               >
                                 {v.toFixed(1)}V
@@ -786,51 +770,50 @@ export function ExtractionChapterPage({
                               x={toX(maxT * f)}
                               y={h - 6}
                               textAnchor="middle"
-                              fill="#757C8A"
-                              fontSize="9.5"
+                              fill={INK.muted}
+                              fontSize="11.5"
                               fontFamily="JetBrains Mono, monospace"
                             >
                               {(maxT * f).toFixed(2)}ns
                             </text>
                           ))}
-                          <path d={buildPath(activeRcCase.vNear)} fill="none" stroke="#94A3B8" strokeWidth="1.8" />
-                          <path d={buildPath(activeRcCase.vFar)} fill="none" stroke="#1D5BFF" strokeWidth="2.4" />
+                          <path d={buildPath(activeRcCase.vNear)} fill="none" stroke="#64748B" strokeWidth="2" />
+                          <path d={buildPath(activeRcCase.vFar)} fill="none" stroke={ACCENTS.mintDeep} strokeWidth="2.8" />
                         </svg>
                       </div>
                     );
                   })()}
                 </div>
 
-                {/* Quadratic Delay vs Length bar strip */}
                 <div>
-                  <div className="mb-2 text-xs font-medium text-[#525866]">
-                    Propagation delay across wire lengths on <span className="font-mono text-[#17191C]">{rcLayer}</span> (notice non-linear growth on resistive layers)
+                  <div className="mb-2.5 text-xs font-semibold text-ds-muted">
+                    Propagation delay across wire lengths on <span className="font-ds-mono font-bold text-ds-ink">{rcLayer}</span> (notice non-linear growth on resistive layers)
                   </div>
-                  <div className="grid grid-cols-5 items-end gap-2 rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-4 pb-3 pt-4">
+                  <div className="grid grid-cols-5 items-end gap-2.5 rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft px-4 pb-3.5 pt-5">
                     {(() => {
                       const maxD = Math.max(0.01, ...layerLengthSeries.map((c) => c.tpdSpiceNs));
                       return layerLengthSeries.map((c) => {
-                        const pct = Math.max(6, Math.round((c.tpdSpiceNs / maxD) * 100));
+                        const pct = Math.max(8, Math.round((c.tpdSpiceNs / maxD) * 100));
                         const active = c.lengthUm === rcLengthUm;
                         return (
                           <button
                             key={c.lengthUm}
                             type="button"
                             onClick={() => setRcLengthUm(c.lengthUm)}
-                            className="flex flex-col items-center gap-1 text-center"
+                            className="flex flex-col items-center gap-1.5 text-center"
                           >
-                            <span className="font-mono text-[10.5px] tabular-nums text-[#525866]">
+                            <span className="font-ds-mono text-xs font-semibold tabular-nums text-ds-muted">
                               {(c.tpdSpiceNs * 1000).toFixed(0)} ps
                             </span>
                             <div className="flex h-20 w-full items-end">
                               <div
-                                className={`w-full rounded-t transition-all ${
-                                  active ? 'bg-[#1D5BFF]' : 'bg-[#CBD5E1] hover:bg-[#94A3B8]'
+                                className={`w-full rounded-t-[6px] border-[1.5px] border-ds-ink-line transition-all ${
+                                  active ? 'bg-ds-mint' : 'bg-ds-sheet hover:bg-ds-mint-tint'
                                 }`}
                                 style={{ height: `${pct}%` }}
                               />
                             </div>
-                            <span className="font-mono text-[10.5px] text-[#17191C]">{c.lengthUm} um</span>
+                            <span className="font-ds-mono text-xs font-bold text-ds-ink">{c.lengthUm} um</span>
                           </button>
                         );
                       });
@@ -839,7 +822,7 @@ export function ExtractionChapterPage({
                 </div>
 
                 {showSpiceNetlist && (
-                  <pre className="silicon-scroll max-h-52 overflow-auto rounded-md bg-[#0B0F17] p-3.5 font-mono text-[11px] leading-relaxed text-[#CBD5E1]">
+                  <pre className="silicon-scroll max-h-56 overflow-auto rounded-[12px] border-[1.5px] border-ds-ink-line bg-ds-scope-bg p-4 font-ds-mono text-xs leading-relaxed text-[#E2E8F0]">
                     {spice.rcWire.sampleNetlist}
                   </pre>
                 )}
@@ -855,20 +838,14 @@ export function ExtractionChapterPage({
         onChapterCompleted={onChapterCompleted}
       />
 
-      <div className="mt-10 flex items-center justify-between border-t border-[#E5E2DC] pt-6">
-        <Link
-          to="/chapter/timing"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
+        <Link to="/chapter/timing" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           <span>Previous: Timing (STA)</span>
         </Link>
-        <Link
-          to="/chapter/noise"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
-        >
+        <Link to="/chapter/noise" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
           <span>Next: Noise Verification (Crosstalk)</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </div>
     </article>

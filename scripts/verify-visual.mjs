@@ -80,10 +80,12 @@ async function main() {
     await page.waitForSelector('canvas[aria-label*="Interactive 2D SKY130 layout"]');
     await page.waitForTimeout(400);
     await checkNoOverflow(page, '/chapter/timing (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '02-timing-chapter-top.png') });
 
     const canvasLoc = page.locator('canvas[aria-label*="Interactive 2D SKY130 layout"]').first();
     await canvasLoc.scrollIntoViewIfNeeded();
     await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(OUT_DIR, '02b-timing-path-lab.png') });
     const box = await canvasLoc.boundingBox();
     if (!box) throw new Error('Timing embedded 2D canvas missing boundingBox');
 
@@ -226,6 +228,26 @@ async function main() {
     // 9. Licenses + Explorer + Narrow Laptop Overflow Sweep across all routes
     await page.goto(`${BASE_URL}/licenses`, { waitUntil: 'networkidle' });
     await checkNoOverflow(page, '/licenses (1440px)', errors);
+
+    const explorerPage = await context.newPage();
+    explorerPage.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(`console.error (/explorer): ${msg.text()}`);
+    });
+    explorerPage.on('pageerror', (err) => {
+      errors.push(`pageerror (/explorer): ${err.message}`);
+    });
+    await explorerPage.goto(`${BASE_URL}/explorer`, { waitUntil: 'networkidle' });
+    await explorerPage.waitForSelector('h1');
+    await explorerPage.getByRole('button', { name: /2D Layout/i }).click();
+    await explorerPage.waitForSelector('canvas[aria-label*="Interactive 2D SKY130 layout"]');
+    await explorerPage.waitForTimeout(450);
+    await checkNoOverflow(explorerPage, '/explorer (1440px)', errors);
+    await explorerPage.screenshot({
+      path: path.join(OUT_DIR, '03-silicon-explorer-2d.png'),
+      animations: 'disabled',
+    });
+    console.log('Captured 03-silicon-explorer-2d.png');
+    await explorerPage.close();
 
     await page.setViewportSize({ width: 1024, height: 768 });
     for (const route of [

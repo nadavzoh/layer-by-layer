@@ -8,53 +8,53 @@ interface LicensesPageProps {
 
 export function LicensesPage({ manifest }: LicensesPageProps) {
   return (
-    <main className="mx-auto max-w-5xl px-4 pb-24 pt-12 sm:px-6">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+    <main className="mx-auto max-w-5xl px-5 pb-24 pt-10">
+      <Link to="/" className="ds-btn ds-btn-compact no-underline">
+        <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
         <span>Back to Lifecycle Map</span>
       </Link>
 
-      <h1 className="mt-6 font-serif text-4xl font-semibold tracking-tight text-[#17191C]">
-        Open-Source Licenses & Data Provenance
+      <h1 className="mt-6 font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink">
+        Open-Source Licenses &amp; Data Provenance
       </h1>
-      <p className="prose-measure mt-3 text-[16px] text-[#525866]">
+      <p className="prose-measure mt-3 text-[16px] text-ds-ink-body">
         Layer by Layer uses strictly public open-source chip designs, open Process Design Kits (PDKs),
         open-source Electronic Design Automation (EDA) flows, and permissive frontend libraries. Every
         bundled dataset was generated offline using pinned Docker image{' '}
-        <code className="font-mono text-sm text-[#17191C]">{manifest.orfsImage}</code>.
+        <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold text-ds-ink">
+          {manifest.orfsImage}
+        </code>
+        .
       </p>
 
       <section className="mt-10">
-        <h2 className="font-serif text-2xl font-semibold text-[#17191C]">
-          Bundled Chip Specimens & PDK
+        <h2 className="font-ds-display text-2xl font-extrabold text-ds-ink">
+          Bundled Chip Specimens &amp; PDK
         </h2>
-        <div className="mt-4 overflow-x-auto rounded-lg border border-[#DFDCD4] bg-white">
+        <div className="ds-sheet mt-4 overflow-x-auto">
           <table className="w-full min-w-[600px] border-collapse text-left text-sm">
             <thead>
-              <tr className="border-b border-[#EAE7DF] bg-[#FAF9F6] font-mono text-[11px] uppercase tracking-wider text-[#525866]">
-                <th className="px-4 py-3 font-medium">Asset</th>
-                <th className="px-4 py-3 font-medium">Source</th>
-                <th className="px-4 py-3 font-medium">License</th>
+              <tr className="border-b-[1.5px] border-ds-line bg-ds-draft font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                <th className="px-5 py-3.5">Asset</th>
+                <th className="px-4 py-3.5">Source</th>
+                <th className="px-4 py-3.5">License</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EAE7DF]">
+            <tbody className="divide-y-[1.5px] divide-ds-line">
               <tr>
-                <td className="px-4 py-3 font-medium text-[#17191C]">
+                <td className="px-5 py-3.5 font-bold text-ds-ink">
                   SkyWater SKY130 PDK ({manifest.pdk})
                 </td>
-                <td className="px-4 py-3 text-[#525866]">Google / SkyWater Technology Foundry</td>
-                <td className="px-4 py-3 font-mono text-xs text-[#17191C]">Apache-2.0</td>
+                <td className="px-4 py-3.5 text-ds-muted">Google / SkyWater Technology Foundry</td>
+                <td className="px-4 py-3.5 font-ds-mono text-xs font-semibold text-ds-ink">Apache-2.0</td>
               </tr>
               {manifest.specimens.map((sp) => (
                 <tr key={sp.id}>
-                  <td className="px-4 py-3 font-medium text-[#17191C]">
+                  <td className="px-5 py-3.5 font-bold text-ds-ink">
                     {sp.name} ({sp.tier})
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs text-[#525866]">{sp.sourceLabel}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-[#17191C]">{sp.license}</td>
+                  <td className="px-4 py-3.5 font-ds-mono text-xs text-ds-muted">{sp.sourceLabel}</td>
+                  <td className="px-4 py-3.5 font-ds-mono text-xs font-semibold text-ds-ink">{sp.license}</td>
                 </tr>
               ))}
             </tbody>
@@ -63,52 +63,52 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
       </section>
 
       <section className="mt-10">
-        <h2 className="font-serif text-2xl font-semibold text-[#17191C]">
-          Offline Tooling & Web Runtime Libraries
+        <h2 className="font-ds-display text-2xl font-extrabold text-ds-ink">
+          Offline Tooling &amp; Web Runtime Libraries
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-lg border border-[#DFDCD4] bg-white p-5">
-            <h3 className="font-serif text-lg font-semibold text-[#17191C]">
+          <div className="ds-sheet p-6">
+            <h3 className="font-ds-display text-lg font-bold text-ds-ink">
               Offline EDA Pipeline (Not Bundled in Browser)
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[#525866]">
+            <ul className="mt-3 space-y-2.5 text-sm text-ds-ink-body">
               <li>
-                <strong className="text-[#17191C]">OpenROAD / OpenROAD-flow-scripts</strong> (OpenSTA,
+                <strong className="text-ds-ink">OpenROAD / OpenROAD-flow-scripts</strong> (OpenSTA,
                 OpenRCX, PDNSim, TritonCTS, TritonRoute) - BSD-3-Clause
               </li>
               <li>
-                <strong className="text-[#17191C]">Yosys</strong> (synthesis &amp; formal LEC proofs) - ISC License
+                <strong className="text-ds-ink">Yosys</strong> (synthesis &amp; formal LEC proofs) - ISC License
               </li>
               <li>
-                <strong className="text-[#17191C]">ngspice-36</strong> (offline RC &amp; crosstalk SPICE sweeps) - Modified BSD License
+                <strong className="text-ds-ink">ngspice-36</strong> (offline RC &amp; crosstalk SPICE sweeps) - Modified BSD License
               </li>
               <li>
-                <strong className="text-[#17191C]">KLayout</strong> (offline GDS merge) - GPL-2.0+ (not
+                <strong className="text-ds-ink">KLayout</strong> (offline GDS merge) - GPL-2.0+ (not
                 linked into web bundle)
               </li>
               <li>
-                <strong className="text-[#17191C]">gdstk</strong> (offline Python GDS parser) - BSL-1.0
+                <strong className="text-ds-ink">gdstk</strong> (offline Python GDS parser) - BSL-1.0
               </li>
             </ul>
           </div>
 
-          <div className="rounded-lg border border-[#DFDCD4] bg-white p-5">
-            <h3 className="font-serif text-lg font-semibold text-[#17191C]">
-              Bundled Frontend Packages & Fonts
+          <div className="ds-sheet p-6">
+            <h3 className="font-ds-display text-lg font-bold text-ds-ink">
+              Bundled Frontend Packages &amp; Fonts
             </h3>
-            <ul className="mt-3 space-y-2 text-sm text-[#525866]">
+            <ul className="mt-3 space-y-2.5 text-sm text-ds-ink-body">
               <li>
-                <strong className="text-[#17191C]">React, React Router, Three.js, Tailwind CSS</strong> - MIT
+                <strong className="text-ds-ink">React, React Router, Three.js, Tailwind CSS</strong> - MIT
               </li>
               <li>
-                <strong className="text-[#17191C]">ELK.js</strong> - EPL-2.0
+                <strong className="text-ds-ink">ELK.js</strong> - EPL-2.0
               </li>
               <li>
-                <strong className="text-[#17191C]">Lucide Icons</strong> - ISC
+                <strong className="text-ds-ink">Lucide Icons</strong> - ISC
               </li>
               <li>
-                <strong className="text-[#17191C]">
-                  Source Serif 4, IBM Plex Sans, JetBrains Mono
+                <strong className="text-ds-ink">
+                  Bricolage Grotesque, DM Sans, JetBrains Mono
                 </strong>{' '}
                 - SIL Open Font License 1.1 (OFL-1.1)
               </li>

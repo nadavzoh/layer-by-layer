@@ -26,67 +26,70 @@ export function GlossaryDrawer({ open, onClose }: GlossaryDrawerProps) {
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Domain Glossary">
       <div
-        className="fixed inset-0 bg-[#0B0F17]/35 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#18211C]/40 backdrop-blur-[1px]"
         onClick={onClose}
       />
 
-      <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[#DAD6CC] bg-[#FAF9F6] shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E5E2DC] bg-white px-5 py-4">
+      <div className="relative z-10 flex h-full w-full max-w-md flex-col border-l-[1.5px] border-ds-ink-line bg-ds-canvas shadow-2xl">
+        <div className="flex items-center justify-between border-b-[1.5px] border-ds-line bg-ds-sheet px-5 py-4">
           <div>
-            <h2 className="font-serif text-lg font-semibold text-[#17191C]">Domain Glossary</h2>
-            <p className="text-xs text-[#525866]">Canonical vocabulary synced with CONTEXT.md</p>
+            <h2 className="font-ds-display text-lg font-extrabold text-ds-ink">Domain Glossary</h2>
+            <p className="text-xs text-ds-muted">Canonical vocabulary synced with CONTEXT.md</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close glossary"
-            className="rounded-md p-1.5 text-[#525866] hover:bg-[#F3F1EC] hover:text-[#17191C]"
+            className="rounded-[9px] border-[1.5px] border-ds-line bg-ds-draft p-2 text-ds-ink transition-colors hover:border-ds-ink-line hover:bg-ds-mint"
           >
-            <X className="h-4 w-4" strokeWidth={1.7} />
+            <X className="h-4 w-4" strokeWidth={2} />
           </button>
         </div>
 
-        <div className="border-b border-[#E5E2DC] bg-[#FAF9F6] px-5 py-3">
+        <div className="border-b-[1.5px] border-ds-line bg-ds-canvas px-5 py-3.5">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#757C8A]" strokeWidth={1.6} />
+            <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ds-muted" strokeWidth={1.8} />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter terms (for example slack, SPEF, physical)..."
-              className="w-full rounded-md border border-[#DFDCD4] bg-white py-2 pl-9 pr-3 text-sm text-[#17191C] placeholder:text-[#757C8A] focus:border-[#1D5BFF] focus:outline-none"
+              className="w-full rounded-[11px] border-[1.5px] border-ds-ink-line bg-ds-sheet py-2.5 pl-10 pr-3.5 text-sm text-ds-ink placeholder:text-ds-muted focus:outline-none focus:ring-2 focus:ring-ds-mint-deep"
             />
           </div>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#757C8A]">
-              No glossary entries match "{query}".
+            <p className="py-8 text-center text-sm text-ds-muted">
+              No glossary entries match &ldquo;{query}&rdquo;.
             </p>
           ) : (
-            <dl className="divide-y divide-[#E5E2DC]">
+            <dl className="space-y-3">
               {filtered.map((entry) => (
-                <div key={entry.term} className="py-3.5 first:pt-0">
+                <div
+                  key={entry.term}
+                  className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-4"
+                >
                   <div className="flex items-baseline justify-between gap-2">
-                    <dt className="font-serif text-[15.5px] font-semibold text-[#17191C]">
+                    <dt className="font-ds-display text-[16px] font-bold text-ds-ink">
                       {entry.term}
                       {entry.shortForm && (
-                        <span className="ml-1.5 font-sans text-xs font-normal text-[#525866]">
+                        <span className="ml-1.5 font-ds-sans text-xs font-medium text-ds-muted">
                           ({entry.shortForm})
                         </span>
                       )}
                     </dt>
-                    <span className="shrink-0 font-mono text-[10.5px] text-[#757C8A]">
+                    <span className="shrink-0 rounded-[6px] border border-ds-line bg-ds-draft px-2.5 py-1 font-ds-mono text-xs font-semibold text-ds-muted">
                       {entry.category === 'Project Vocabulary' ? 'Canonical' : 'EDA'}
                     </span>
                   </div>
-                  <dd className="mt-1 text-[13.5px] leading-relaxed text-[#525866]">
+                  <dd className="mt-1.5 text-[14px] leading-relaxed text-ds-ink-body">
                     {entry.definition}
                   </dd>
                   {entry.avoid && (
-                    <dd className="mt-1.5 text-[12px] text-[#9A3412]">
-                      <span className="font-medium">Avoid:</span> {entry.avoid}
+                    <dd className="mt-2 rounded-[8px] border border-ds-ink-line/20 bg-ds-rose/60 px-3 py-1.5 text-xs text-ds-ink">
+                      <span className="font-semibold">Avoid:</span> {entry.avoid}
                     </dd>
                   )}
                 </div>

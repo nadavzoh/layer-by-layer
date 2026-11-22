@@ -1,47 +1,23 @@
 @import "tailwindcss";
-@import "@fontsource/source-serif-4/400.css";
-@import "@fontsource/source-serif-4/600.css";
-@import "@fontsource/source-serif-4/700.css";
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/500.css";
-@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/bricolage-grotesque/600.css";
+@import "@fontsource/bricolage-grotesque/700.css";
+@import "@fontsource/bricolage-grotesque/800.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+@import "@fontsource/dm-sans/700.css";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
-
-@theme {
-  --font-serif: "Source Serif 4", Georgia, Cambria, serif;
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --color-paper: #FAF9F6;
-  --color-surface: #FFFFFF;
-  --color-subtle: #F3F1EC;
-  --color-hairline: #E5E2DC;
-  --color-border-strong: #CFCBC2;
-  --color-ink: #17191C;
-  --color-ink-secondary: #525866;
-  --color-ink-muted: #757C8A;
-  --color-cobalt: #1D5BFF;
-  --color-cobalt-soft: #EDF2FF;
-
-  --color-status-pass: #15803D;
-  --color-status-pass-soft: #ECFDF3;
-  --color-status-warn: #B45309;
-  --color-status-warn-soft: #FFFBEB;
-  --color-status-fail: #DC2626;
-  --color-status-fail-soft: #FEF2F2;
-
-  --color-silicon-bg: #0B0F17;
-  --color-silicon-panel: #111827;
-  --color-silicon-grid: #1A2233;
-  --color-silicon-border: #263148;
-}
+@import "@fontsource/jetbrains-mono/600.css";
+@import "@fontsource/jetbrains-mono/700.css";
+@import "./design-system/tokens.css";
+@import "./design-system/primitives.css";
 
 @layer base {
   html {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
+    background-color: var(--ds-canvas);
+    color: var(--ds-ink);
+    font-family: var(--ds-font-sans);
     scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
   }
@@ -49,20 +25,20 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    background-color: var(--ds-canvas);
+    color: var(--ds-ink);
     font-size: 16px;
-    line-height: 1.65;
+    line-height: 1.6;
   }
 
   h1, h2, h3 {
-    font-family: var(--font-serif);
-    letter-spacing: -0.02em;
+    font-family: var(--ds-font-display);
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
   code, pre, kbd, .font-mono {
-    font-family: var(--font-mono);
+    font-family: var(--ds-font-mono);
   }
 
   .tabular-nums {
@@ -70,8 +46,8 @@
   }
 
   ::selection {
-    background-color: #D7E4FF;
-    color: #0F172A;
+    background-color: var(--ds-mint);
+    color: var(--ds-ink);
   }
 
   a {
@@ -79,25 +55,24 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cobalt);
+    outline: 2px solid var(--ds-mint-deep);
     outline-offset: 2px;
   }
 
-  /* Custom subtle scrollbars themed to paper & obsidian */
   ::-webkit-scrollbar {
     width: 10px;
     height: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: var(--color-subtle);
+    background: var(--ds-canvas);
   }
   ::-webkit-scrollbar-thumb {
-    background: #C8C3B8;
+    background: #A9BCB0;
     border-radius: 999px;
-    border: 2px solid var(--color-subtle);
+    border: 2px solid var(--ds-canvas);
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #A59F93;
+    background: #7F9788;
   }
 
   .silicon-scroll::-webkit-scrollbar-track {
@@ -113,45 +88,55 @@
   max-width: 66ch;
 }
 
-/* Custom hairline range sliders matching Cleanroom Monograph */
-input[type="range"].monograph-slider {
+/* Tactile range sliders for light drafting labs */
+input[type="range"].monograph-slider,
+input[type="range"].ds-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 6px;
   border-radius: 999px;
-  background: #DFDCD4;
+  background: var(--ds-line);
+  border: 1px solid var(--ds-ink-line);
   outline: none;
-}
-
-input[type="range"].monograph-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: #1D5BFF;
-  border: 2px solid #FFFFFF;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
   cursor: pointer;
 }
 
+input[type="range"].monograph-slider::-webkit-slider-thumb,
+input[type="range"].ds-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--ds-mint);
+  border: 2px solid var(--ds-ink-line);
+  box-shadow: 0 2px 0 var(--ds-ink-line);
+  cursor: pointer;
+}
+
+input[type="range"].ds-slider-amber::-webkit-slider-thumb {
+  background: var(--ds-amber);
+}
+
+/* Dark microscope viewport slider */
 input[type="range"].silicon-slider {
   -webkit-appearance: none;
   appearance: none;
-  height: 4px;
+  height: 5px;
   border-radius: 999px;
   background: #27334B;
   outline: none;
+  cursor: pointer;
 }
 
 input[type="range"].silicon-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
-  background: #38BDF8;
+  background: var(--ds-mint);
   border: 2px solid #0B0F17;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
   cursor: pointer;
 }

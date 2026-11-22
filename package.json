@@ -11,9 +11,9 @@
     "verify:visual": "PLAYWRIGHT_BROWSERS_PATH=./.playwright node scripts/verify-visual.mjs"
   },
   "dependencies": {
-    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "@fontsource/bricolage-grotesque": "^5.3.0",
+    "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.2.5",
-    "@fontsource/source-serif-4": "^5.2.5",
     "elkjs": "^0.10.0",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",

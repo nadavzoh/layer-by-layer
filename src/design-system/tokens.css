@@ -1,0 +1,123 @@
+/*
+ * Layer by Layer - Design System Tokens
+ * Spec documentation: DESIGN.md
+ *
+ * Ready to @import into src/index.css when applying the design system across the app.
+ */
+
+:root {
+  /* Surfaces & Structural Lines */
+  --ds-canvas: #EDF3EE;
+  --ds-sheet: #FFFFFF;
+  --ds-draft: #F7FAF8;
+  --ds-line: #CBD7CE;
+  --ds-ink-line: #1C2620;
+  --ds-sheet-shadow: #D2DDD4;
+
+  /* Ink Hierarchy (WCAG AA >= 4.5:1 on light surfaces) */
+  --ds-ink: #18211C;
+  --ds-ink-body: #25332B;
+  --ds-muted: #3A4B41;
+  --ds-sep: #4A5D52;
+
+  /* Semantic Accents */
+  --ds-mint: #C6E6AB;
+  --ds-mint-tint: #ECF7E3;
+  --ds-mint-border: #7BB569;
+  --ds-mint-deep: #246828;
+
+  --ds-amber: #FAD885;
+  --ds-amber-deep: #9A5804;
+  --ds-field: #B86204;
+
+  --ds-sky: #BCE0FD;
+  --ds-sky-ink: #133A63;
+  --ds-oxide-ink: #1E5278;
+
+  --ds-violet: #E3DAFE;
+  --ds-violet-bg: #F4F1FF;
+  --ds-violet-border: #B7A8EF;
+  --ds-violet-ink: #221B4D;
+
+  --ds-rose: #FDD6DC;
+
+  /* Dark Inspection Viewport Pairing (GDS / DEF / 3D Silicon) */
+  --ds-scope-bg: #0B0F17;
+  --ds-scope-panel: #111827;
+  --ds-scope-grid: #1A2233;
+  --ds-scope-border: #263148;
+  --ds-scope-ink: #F8FAFC;
+  --ds-scope-muted: #B8C4D8;
+
+  /* Typography */
+  --ds-font-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --ds-font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --ds-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Radii */
+  --ds-radius-sheet: 18px;
+  --ds-radius-stage: 14px;
+  --ds-radius-tile: 12px;
+  --ds-radius-btn: 11px;
+  --ds-radius-control: 9px;
+  --ds-radius-pill: 999px;
+
+  /* Tactile Hard-Offset Elevation */
+  --ds-shadow-sheet: 0 4px 0 var(--ds-sheet-shadow);
+  --ds-shadow-btn: 0 3px 0 var(--ds-ink-line);
+  --ds-shadow-btn-pressed: 0 1px 0 var(--ds-ink-line);
+  --ds-shadow-chip: 0 2px 0 var(--ds-ink-line);
+
+  /* Layout Rhythm */
+  --ds-max-width: 1420px;
+  --ds-guide-width: 400px;
+  --ds-gap: 18px;
+}
+
+/* Tailwind CSS v4 @theme bindings (enables bg-ds-canvas, text-ds-ink, font-ds-display, etc.) */
+@theme {
+  --color-ds-canvas: #EDF3EE;
+  --color-ds-sheet: #FFFFFF;
+  --color-ds-draft: #F7FAF8;
+  --color-ds-line: #CBD7CE;
+  --color-ds-ink-line: #1C2620;
+  --color-ds-sheet-shadow: #D2DDD4;
+
+  --color-ds-ink: #18211C;
+  --color-ds-ink-body: #25332B;
+  --color-ds-muted: #3A4B41;
+  --color-ds-sep: #4A5D52;
+
+  --color-ds-mint: #C6E6AB;
+  --color-ds-mint-tint: #ECF7E3;
+  --color-ds-mint-border: #7BB569;
+  --color-ds-mint-deep: #246828;
+
+  --color-ds-amber: #FAD885;
+  --color-ds-amber-deep: #9A5804;
+  --color-ds-sky: #BCE0FD;
+  --color-ds-sky-ink: #133A63;
+  --color-ds-violet: #E3DAFE;
+  --color-ds-violet-bg: #F4F1FF;
+  --color-ds-violet-border: #B7A8EF;
+  --color-ds-violet-ink: #221B4D;
+  --color-ds-rose: #FDD6DC;
+
+  --color-ds-scope-bg: #0B0F17;
+  --color-ds-scope-panel: #111827;
+  --color-ds-scope-border: #263148;
+
+  --font-ds-display: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --font-ds-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-ds-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-ds-sheet: 18px;
+  --radius-ds-stage: 14px;
+  --radius-ds-tile: 12px;
+  --radius-ds-btn: 11px;
+  --radius-ds-control: 9px;
+
+  --shadow-ds-sheet: 0 4px 0 #D2DDD4;
+  --shadow-ds-btn: 0 3px 0 #1C2620;
+  --shadow-ds-chip: 0 2px 0 #1C2620;
+}

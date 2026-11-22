@@ -19,10 +19,10 @@ export function SpecimenPillSwitcher({
     <div
       role="tablist"
       aria-label="Select SKY130 chip specimen"
-      className={`inline-flex items-center rounded-md border p-0.5 ${
+      className={`inline-flex items-center gap-1 rounded-[10px] border-[1.5px] p-1 ${
         dark
-          ? 'border-[#253149] bg-[#0B101A]'
-          : 'border-[#DFDCD4] bg-[#F3F1EC]'
+          ? 'border-ds-scope-border bg-ds-scope-bg'
+          : 'border-ds-ink-line bg-ds-draft'
       }`}
     >
       {specimens.map((sp) => {
@@ -34,27 +34,27 @@ export function SpecimenPillSwitcher({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(sp.id)}
-            className={`rounded px-2.5 py-1 text-left text-xs transition-colors ${
+            className={`rounded-[7px] px-3 py-2 text-left font-ds-mono text-xs font-bold leading-none transition-colors ${
               active
                 ? dark
-                  ? 'bg-[#1D5BFF] text-white font-medium shadow-xs'
-                  : 'bg-white text-[#17191C] font-medium shadow-xs'
+                  ? 'bg-ds-mint text-ds-ink'
+                  : 'bg-ds-ink text-white'
                 : dark
-                  ? 'text-[#94A3B8] hover:text-[#E2E8F0]'
-                  : 'text-[#525866] hover:text-[#17191C]'
+                  ? 'text-[#B8C4D8] hover:text-white'
+                  : 'text-ds-muted hover:text-ds-ink'
             }`}
           >
             <span>{sp.tier}</span>
             {!compact && (
               <span
-                className={`ml-1.5 font-mono text-[11px] tabular-nums ${
+                className={`ml-1.5 font-ds-mono text-xs font-medium tabular-nums ${
                   active
                     ? dark
-                      ? 'text-[#DBEAFE]'
-                      : 'text-[#525866]'
+                      ? 'text-ds-ink-body'
+                      : 'text-[#D6E2DA]'
                     : dark
-                      ? 'text-[#64748B]'
-                      : 'text-[#757C8A]'
+                      ? 'text-[#9BA8BE]'
+                      : 'text-ds-muted'
                 }`}
               >
                 {sp.metrics.cellCount.toLocaleString()} cells

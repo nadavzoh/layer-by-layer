@@ -77,55 +77,56 @@ export function CheckYourself({
   return (
     <section
       aria-label={title}
-      className="my-12 rounded-lg border border-[#DAD6CC] bg-white px-6 py-6"
+      className="ds-sheet my-12 px-6 py-6"
     >
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#EBE8E1] pb-3.5">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-3 border-b-[1.5px] border-ds-line pb-4">
         <div>
-          <h2 className="font-serif text-xl font-semibold text-[#17191C]">{title}</h2>
-          <p className="mt-1 text-sm text-[#525866]">
+          <h2 className="font-ds-display text-[22px] font-extrabold text-ds-ink">{title}</h2>
+          <p className="mt-1 text-sm text-ds-muted">
             Test your mental model before moving to the next topic. Progress is saved locally in your browser.
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-xs tabular-nums text-[#525866]">
+          <span className="ds-badge bg-ds-mint-tint tabular-nums">
             {correctCount} / {questions.length} solved
           </span>
           {Object.keys(selected).length > 0 && (
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 text-xs text-[#525866] hover:text-[#17191C]"
+              className="ds-btn ds-btn-compact"
             >
-              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.6} />
+              <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.8} />
               Reset
             </button>
           )}
         </div>
       </div>
 
-      <div className="space-y-7">
+      <div className="space-y-8">
         {questions.map((q, idx) => {
           const picked = selected[q.id];
           const isCorrect = picked === q.correctId;
           return (
             <div key={q.id}>
-              <p className="text-[15px] font-medium leading-relaxed text-[#17191C]">
-                <span className="mr-2 font-mono text-xs text-[#757C8A]">Q{idx + 1}.</span>
+              <p className="text-[15.5px] font-semibold leading-relaxed text-ds-ink">
+                <span className="mr-2 font-ds-mono text-xs font-bold text-ds-muted">Q{idx + 1}.</span>
                 {q.prompt}
               </p>
 
-              <div className="mt-3 grid grid-cols-1 gap-2">
+              <div className="mt-3 grid grid-cols-1 gap-2.5">
                 {q.options.map((opt) => {
                   const chosen = picked === opt.id;
                   const rightOption = opt.id === q.correctId;
-                  let borderCls = 'border-[#E5E2DC] bg-[#FAF9F6] hover:border-[#BFC4CE]';
+                  let borderCls =
+                    'border-ds-line bg-ds-draft text-ds-ink hover:border-ds-ink-line hover:bg-ds-sheet';
                   if (picked) {
                     if (chosen && isCorrect) {
-                      borderCls = 'border-[#15803D] bg-[#ECFDF3] text-[#14532D]';
+                      borderCls = 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip';
                     } else if (chosen && !isCorrect) {
-                      borderCls = 'border-[#DC2626] bg-[#FEF2F2] text-[#7F1D1D]';
+                      borderCls = 'border-ds-ink-line bg-ds-rose text-ds-ink';
                     } else if (rightOption) {
-                      borderCls = 'border-[#86EFAC] bg-[#F6FEF9] text-[#14532D]';
+                      borderCls = 'border-ds-mint-border bg-ds-mint-tint text-ds-ink';
                     }
                   }
                   return (
@@ -133,9 +134,9 @@ export function CheckYourself({
                       key={opt.id}
                       type="button"
                       onClick={() => setSelected((prev) => ({ ...prev, [q.id]: opt.id }))}
-                      className={`flex items-start gap-3 rounded-md border px-3.5 py-2.5 text-left text-[14px] leading-snug transition-colors ${borderCls}`}
+                      className={`flex items-start gap-3 rounded-[11px] border-[1.5px] px-4 py-3 text-left text-[14.5px] leading-snug transition-colors ${borderCls}`}
                     >
-                      <span className="mt-0.5 font-mono text-xs font-semibold uppercase text-[#757C8A]">
+                      <span className="mt-0.5 font-ds-mono text-xs font-bold uppercase text-ds-muted">
                         {opt.id}
                       </span>
                       <span className="flex-1">{opt.label}</span>
@@ -146,16 +147,16 @@ export function CheckYourself({
 
               {picked && (
                 <div
-                  className={`mt-3 flex items-start gap-2.5 rounded-md border px-3.5 py-2.5 text-[13.5px] leading-relaxed ${
+                  className={`mt-3 flex items-start gap-3 rounded-[12px] border-[1.5px] px-4 py-3 text-[14px] leading-relaxed ${
                     isCorrect
-                      ? 'border-[#BBF7D0] bg-[#ECFDF3] text-[#14532D]'
-                      : 'border-[#FECACA] bg-[#FEF2F2] text-[#7F1D1D]'
+                      ? 'border-ds-mint-border bg-ds-mint-tint text-ds-ink'
+                      : 'border-ds-ink-line bg-ds-rose text-ds-ink'
                   }`}
                 >
                   {isCorrect ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803D]" strokeWidth={1.7} />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-ds-mint-deep" strokeWidth={2} />
                   ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" strokeWidth={1.7} />
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#991B1B]" strokeWidth={2} />
                   )}
                   <p>{q.explanation}</p>
                 </div>

@@ -26,7 +26,7 @@ const PHYSICAL_QUESTIONS: CheckQuestion[] = [
     ],
     correctId: 'b',
     explanation:
-      'DRC knows nothing about your circuit\'s intended connectivity - it only checks optical lithography and etching geometry rules. LVS extracts transistors and wires back out of the GDSII mask polygons and mathematically checks graph isomorphism against the golden gate-level netlist.',
+      "DRC knows nothing about your circuit's intended connectivity - it only checks optical lithography and etching geometry rules. LVS extracts transistors and wires back out of the GDSII mask polygons and mathematically checks graph isomorphism against the golden gate-level netlist.",
   },
   {
     id: 'phys-q2',
@@ -46,7 +46,6 @@ const PHYSICAL_QUESTIONS: CheckQuestion[] = [
   },
 ];
 
-// Exact rules read directly from SKY130 sky130_fd_sc_hd.tlef
 const SKY130_MET1_MIN_WIDTH = 0.14;
 const SKY130_MET1_MIN_SPACE = 0.14;
 const SKY130_VIA_MIN_ENCLOSURE = 0.055;
@@ -59,16 +58,13 @@ export function PhysicalVerificationPage({
   manifest,
   onChapterCompleted,
 }: PhysicalVerificationPageProps) {
-  // Lab 1: Interactive SKY130 DRC geometry controls
   const [wireWidth, setWireWidth] = useState(0.16);
-  const [wireSpace, setWireSpace] = useState(0.11); // start with 1 intentional violation so user sees DRC marker!
+  const [wireSpace, setWireSpace] = useState(0.11);
   const [viaEnc, setViaEnc] = useState(0.06);
   const [islandArea, setIslandArea] = useState(0.095);
 
-  // Lab 2: Interactive LVS fault injector
   const [lvsFault, setLvsFault] = useState<LvsFault>('clean');
 
-  // Lab 3: Antenna ratio visualizer
   const [antLengthUm, setAntLengthUm] = useState(140);
   const [antFix, setAntFix] = useState<'none' | 'jumper' | 'diode'>('none');
 
@@ -108,7 +104,6 @@ export function PhysicalVerificationPage({
 
   const drcFailCount = drcChecks.filter((c) => !c.pass).length;
 
-  // Antenna side-area ratio: met1 perimeter * thickness (0.36 um) / gate oxide area (0.15 um * 0.65 um = 0.0975 um^2)
   const antennaStats = useMemo(() => {
     const gateAreaUm2 = 0.15 * 0.65;
     const effectiveLength = antFix === 'jumper' ? 12 : antLengthUm;
@@ -120,27 +115,24 @@ export function PhysicalVerificationPage({
   }, [antFix, antLengthUm]);
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6">
+    <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
       <div className="mb-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+        <Link to="/" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
           <span>Back to Lifecycle Map</span>
         </Link>
       </div>
 
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#17191C] sm:text-[42px] sm:leading-[1.14]">
-          Physical Verification (DRC, LVS & Antenna)
+        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
+          Physical Verification (DRC, LVS &amp; Antenna)
         </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-[#525866]">
-          Before a chip's mask blueprint (GDSII) is shipped to a semiconductor foundry, Physical Verification
+        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-ds-ink-body">
+          Before a chip&apos;s mask blueprint (GDSII) is shipped to a semiconductor foundry, Physical Verification
           acts as the final manufacturing gatekeeper. It proves three orthogonal things: every drawn shape can
-          actually be printed by lithography (<strong className="text-[#17191C]">DRC</strong>), the merged silicon
-          polygons wire up the exact intended transistors (<strong className="text-[#17191C]">LVS</strong>), and
-          plasma etching will not fry delicate gate oxides (<strong className="text-[#17191C]">Antenna</strong>).
+          actually be printed by lithography (<strong className="text-ds-ink">DRC</strong>), the merged silicon
+          polygons wire up the exact intended transistors (<strong className="text-ds-ink">LVS</strong>), and
+          plasma etching will not fry delicate gate oxides (<strong className="text-ds-ink">Antenna</strong>).
         </p>
       </header>
 
@@ -170,14 +162,14 @@ export function PhysicalVerificationPage({
       {/* Section 1: Interactive SKY130 DRC Grid */}
       <section className="mt-14 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             1. Design Rule Check (DRC): Manufacturable Geometry
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Foundries publish hundreds of geometric rules derived from optical lithography wavelengths and etch
             chemistry. Too narrow a wire pinches open; too tight a gap bridges into a short; too thin a via
             overhang breaks when the mask shifts by 15 nanometers. Drag the sliders below against exact rules
-            pulled from SkyWater's <span className="font-mono text-[14px]">sky130_fd_sc_hd.tlef</span> technology
+            pulled from SkyWater&apos;s <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd.tlef</code> technology
             file and watch DRC clean up to zero markers.
           </p>
         </div>
@@ -189,15 +181,14 @@ export function PhysicalVerificationPage({
           provenanceDetail="Rule limits are exact numbers read directly from OpenROAD's SKY130 sky130_fd_sc_hd.tlef (Met1.1 = 0.14 um, Met1.2 = 0.14 um, Met1.6 = 0.083 um^2, Via1 = 0.15 um)."
           dark
         >
-          <div className="grid grid-cols-1 divide-y divide-[#1E293B] lg:grid-cols-[340px_1fr] lg:divide-x lg:divide-y-0">
-            {/* Sliders */}
-            <div className="space-y-4 bg-[#0E1420] p-5 text-[13px]">
-              <div className="flex items-center justify-between">
+          <div className="grid grid-cols-1 divide-y divide-ds-scope-border lg:grid-cols-[360px_1fr] lg:divide-x lg:divide-y-0">
+            <div className="space-y-4 bg-[#0E1420] p-5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 font-mono text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-2 font-ds-mono text-xs font-bold ${
                     drcFailCount === 0
-                      ? 'bg-[#15803D]/25 text-[#86EFAC]'
-                      : 'bg-[#DC2626]/25 text-[#FCA5A5]'
+                      ? 'border-ds-mint bg-[#122618] text-ds-mint'
+                      : 'border-[#F87171] bg-[#2D1418] text-[#FCA5A5]'
                   }`}
                 >
                   {drcFailCount === 0 ? (
@@ -215,20 +206,20 @@ export function PhysicalVerificationPage({
                     setViaEnc(0.06);
                     setIslandArea(0.095);
                   }}
-                  className="inline-flex items-center gap-1 text-xs text-[#94A3B8] hover:text-white"
+                  className="inline-flex items-center gap-1.5 rounded-[8px] border border-ds-scope-border bg-ds-scope-panel px-3 py-2 font-ds-mono text-xs font-bold text-[#E2E8F0] hover:bg-[#1E293B]"
                 >
-                  <RotateCcw className="h-3 w-3" /> Fix all
+                  <RotateCcw className="h-3.5 w-3.5" /> Fix all
                 </button>
               </div>
 
               <div>
-                <div className="flex justify-between">
-                  <label htmlFor="drc-w" className="text-[#CBD5E1]">
+                <div className="flex justify-between font-ds-mono">
+                  <label htmlFor="drc-w" className="text-[#E2E8F0]">
                     Met1.1 Wire Width (&gt;= 0.14 um)
                   </label>
                   <span
-                    className={`font-mono text-xs tabular-nums ${
-                      wireWidth < SKY130_MET1_MIN_WIDTH ? 'text-[#FCA5A5]' : 'text-[#38BDF8]'
+                    className={`font-bold tabular-nums ${
+                      wireWidth < SKY130_MET1_MIN_WIDTH ? 'text-[#FCA5A5]' : 'text-ds-mint'
                     }`}
                   >
                     {wireWidth.toFixed(3)} um
@@ -242,18 +233,18 @@ export function PhysicalVerificationPage({
                   step={0.01}
                   value={wireWidth}
                   onChange={(e) => setWireWidth(parseFloat(e.target.value))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="silicon-slider mt-2 w-full"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between">
-                  <label htmlFor="drc-s" className="text-[#CBD5E1]">
+                <div className="flex justify-between font-ds-mono">
+                  <label htmlFor="drc-s" className="text-[#E2E8F0]">
                     Met1.2 Wire Spacing (&gt;= 0.14 um)
                   </label>
                   <span
-                    className={`font-mono text-xs tabular-nums ${
-                      wireSpace < SKY130_MET1_MIN_SPACE ? 'text-[#FCA5A5]' : 'text-[#38BDF8]'
+                    className={`font-bold tabular-nums ${
+                      wireSpace < SKY130_MET1_MIN_SPACE ? 'text-[#FCA5A5]' : 'text-ds-mint'
                     }`}
                   >
                     {wireSpace.toFixed(3)} um
@@ -267,18 +258,18 @@ export function PhysicalVerificationPage({
                   step={0.01}
                   value={wireSpace}
                   onChange={(e) => setWireSpace(parseFloat(e.target.value))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="silicon-slider mt-2 w-full"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between">
-                  <label htmlFor="drc-v" className="text-[#CBD5E1]">
-                    Via1.4 Metal Enclosure (&gt;= 0.055 um)
+                <div className="flex justify-between font-ds-mono">
+                  <label htmlFor="drc-v" className="text-[#E2E8F0]">
+                    Via1.4 Enclosure (&gt;= 0.055 um)
                   </label>
                   <span
-                    className={`font-mono text-xs tabular-nums ${
-                      viaEnc < SKY130_VIA_MIN_ENCLOSURE ? 'text-[#FCA5A5]' : 'text-[#38BDF8]'
+                    className={`font-bold tabular-nums ${
+                      viaEnc < SKY130_VIA_MIN_ENCLOSURE ? 'text-[#FCA5A5]' : 'text-ds-mint'
                     }`}
                   >
                     {viaEnc.toFixed(3)} um
@@ -292,18 +283,18 @@ export function PhysicalVerificationPage({
                   step={0.005}
                   value={viaEnc}
                   onChange={(e) => setViaEnc(parseFloat(e.target.value))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="silicon-slider mt-2 w-full"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between">
-                  <label htmlFor="drc-a" className="text-[#CBD5E1]">
+                <div className="flex justify-between font-ds-mono">
+                  <label htmlFor="drc-a" className="text-[#E2E8F0]">
                     Met1.6 Island Area (&gt;= 0.083 um^2)
                   </label>
                   <span
-                    className={`font-mono text-xs tabular-nums ${
-                      islandArea < SKY130_MET1_MIN_AREA ? 'text-[#FCA5A5]' : 'text-[#38BDF8]'
+                    className={`font-bold tabular-nums ${
+                      islandArea < SKY130_MET1_MIN_AREA ? 'text-[#FCA5A5]' : 'text-ds-mint'
                     }`}
                   >
                     {islandArea.toFixed(3)} um^2
@@ -317,18 +308,17 @@ export function PhysicalVerificationPage({
                   step={0.005}
                   value={islandArea}
                   onChange={(e) => setIslandArea(parseFloat(e.target.value))}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="silicon-slider mt-2 w-full"
                 />
               </div>
 
-              {/* Rule Table */}
-              <div className="divide-y divide-[#1E293B] rounded border border-[#263148] bg-[#0B0F17] text-[11.5px] font-mono">
+              <div className="divide-y divide-ds-scope-border rounded-[10px] border border-ds-scope-border bg-ds-scope-bg font-ds-mono text-xs">
                 {drcChecks.map((r) => (
-                  <div key={r.code} className="flex items-center justify-between px-3 py-1.5">
-                    <span className="text-[#CBD5E1]">
+                  <div key={r.code} className="flex items-center justify-between px-3.5 py-2">
+                    <span className="text-[#E2E8F0]">
                       {r.code} {r.name}
                     </span>
-                    <span className={r.pass ? 'text-[#86EFAC]' : 'font-semibold text-[#FCA5A5]'}>
+                    <span className={r.pass ? 'font-bold text-ds-mint' : 'font-bold text-[#FCA5A5]'}>
                       {r.pass ? 'CLEAN' : 'ERROR'}
                     </span>
                   </div>
@@ -336,10 +326,9 @@ export function PhysicalVerificationPage({
               </div>
             </div>
 
-            {/* Dark Silicon Mask Geometry SVG */}
             <div className="p-5">
               {(() => {
-                const scale = 360; // px per um
+                const scale = 360;
                 const wPx = wireWidth * scale;
                 const sPx = wireSpace * scale;
                 const viaSizePx = 0.15 * scale;
@@ -354,7 +343,7 @@ export function PhysicalVerificationPage({
                 const areaBad = islandArea < SKY130_MET1_MIN_AREA - 1e-6;
 
                 return (
-                  <svg viewBox="0 0 640 330" className="block w-full rounded border border-[#263148] bg-[#0B0F17]">
+                  <svg viewBox="0 0 640 340" className="block w-full rounded-[12px] border border-ds-scope-border bg-ds-scope-bg">
                     <defs>
                       <pattern id="drc-grid" width="36" height="36" patternUnits="userSpaceOnUse">
                         <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#1A2233" strokeWidth="1" />
@@ -366,23 +355,21 @@ export function PhysicalVerificationPage({
                         patternTransform="rotate(45 0 0)"
                         patternUnits="userSpaceOnUse"
                       >
-                        <line x1="0" y1="0" x2="0" y2="8" stroke="#DC2626" strokeWidth="2.5" />
+                        <line x1="0" y1="0" x2="0" y2="8" stroke="#EF4444" strokeWidth="2.5" />
                       </pattern>
                     </defs>
-                    <rect width="640" height="330" fill="url(#drc-grid)" />
+                    <rect width="640" height="340" fill="url(#drc-grid)" />
 
-                    {/* Parallel Met1 Wire A */}
                     <rect
                       x={w1X}
                       y={55}
                       width={wPx}
                       height={215}
                       fill="#38BDF8"
-                      fillOpacity={0.78}
+                      fillOpacity={0.82}
                       stroke="#7DD3FC"
                       strokeWidth="1.2"
                     />
-                    {/* Width Violation Marker */}
                     {widthBad && (
                       <g>
                         <rect
@@ -391,27 +378,25 @@ export function PhysicalVerificationPage({
                           width={wPx}
                           height={215}
                           fill="url(#drc-hatch)"
-                          stroke="#EF4444"
+                          stroke="#F87171"
                           strokeWidth="2"
                         />
-                        <text x={w1X + wPx * 0.5} y={42} textAnchor="middle" fill="#FCA5A5" fontSize="10" fontFamily="JetBrains Mono">
+                        <text x={w1X + wPx * 0.5} y={40} textAnchor="middle" fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                           Met1.1 WIDTH ERROR
                         </text>
                       </g>
                     )}
 
-                    {/* Parallel Met1 Wire B */}
                     <rect
                       x={w2X}
                       y={55}
                       width={58}
                       height={215}
                       fill="#38BDF8"
-                      fillOpacity={0.78}
+                      fillOpacity={0.82}
                       stroke="#7DD3FC"
                       strokeWidth="1.2"
                     />
-                    {/* Spacing Violation Marker */}
                     {spaceBad && (
                       <g>
                         <rect
@@ -420,32 +405,32 @@ export function PhysicalVerificationPage({
                           width={sPx}
                           height={175}
                           fill="url(#drc-hatch)"
-                          stroke="#EF4444"
+                          stroke="#F87171"
                           strokeWidth="2"
                         />
                         <text
                           x={w1X + wPx + sPx * 0.5}
-                          y={294}
+                          y={296}
                           textAnchor="middle"
                           fill="#FCA5A5"
-                          fontSize="10"
-                          fontFamily="JetBrains Mono"
+                          fontSize="11.5"
+                          fontWeight="700"
+                          fontFamily="JetBrains Mono, monospace"
                         >
-                          Met1.2 SPACING &lt; 0.14 um
+                          Met1.2 SPACE &lt; 0.14 um
                         </text>
                       </g>
                     )}
 
-                    {/* Via1 Landing Pad */}
-                    <g transform="translate(365, 110)">
+                    <g transform="translate(365, 112)">
                       <rect
                         x={-padPx * 0.5}
                         y={-padPx * 0.5}
                         width={padPx}
                         height={padPx}
                         fill="#38BDF8"
-                        fillOpacity={0.78}
-                        stroke={viaBad ? '#EF4444' : '#7DD3FC'}
+                        fillOpacity={0.82}
+                        stroke={viaBad ? '#F87171' : '#7DD3FC'}
                         strokeWidth={viaBad ? '2.5' : '1.2'}
                       />
                       <rect
@@ -457,30 +442,28 @@ export function PhysicalVerificationPage({
                         stroke="#0B0F17"
                         strokeWidth="1.5"
                       />
-                      <text y={padPx * 0.5 + 18} textAnchor="middle" fill={viaBad ? '#FCA5A5' : '#94A3B8'} fontSize="10" fontFamily="JetBrains Mono">
-                        {viaBad ? 'Via1.4 ENCLOSURE ERROR' : 'Via1 Landing Pad'}
+                      <text y={padPx * 0.5 + 20} textAnchor="middle" fill={viaBad ? '#FCA5A5' : '#B8C4D8'} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
+                        {viaBad ? 'Via1.4 ENCLOSURE' : 'Via1 Landing Pad'}
                       </text>
                     </g>
 
-                    {/* Isolated Met1 Island (Min Area) */}
-                    <g transform="translate(535, 175)">
+                    <g transform="translate(535, 178)">
                       <rect
                         x={-islandSidePx * 0.5}
                         y={-islandSidePx * 0.5}
                         width={islandSidePx}
                         height={islandSidePx}
                         fill={areaBad ? 'url(#drc-hatch)' : '#38BDF8'}
-                        fillOpacity={areaBad ? 1 : 0.78}
-                        stroke={areaBad ? '#EF4444' : '#7DD3FC'}
+                        fillOpacity={areaBad ? 1 : 0.82}
+                        stroke={areaBad ? '#F87171' : '#7DD3FC'}
                         strokeWidth={areaBad ? '2.5' : '1.2'}
                       />
-                      <text y={islandSidePx * 0.5 + 18} textAnchor="middle" fill={areaBad ? '#FCA5A5' : '#94A3B8'} fontSize="10" fontFamily="JetBrains Mono">
-                        {areaBad ? 'Met1.6 MIN AREA ERROR' : 'Met1 Island (Area OK)'}
+                      <text y={islandSidePx * 0.5 + 20} textAnchor="middle" fill={areaBad ? '#FCA5A5' : '#B8C4D8'} fontSize="11.5" fontFamily="JetBrains Mono, monospace">
+                        {areaBad ? 'Met1.6 MIN AREA' : 'Met1 Island OK'}
                       </text>
                     </g>
 
-                    {/* Grid scale legend */}
-                    <text x={14} y={318} fill="#64748B" fontSize="10" fontFamily="JetBrains Mono">
+                    <text x={14} y={328} fill="#B8C4D8" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
                       Grid pitch = 0.10 um | SKY130 metal 1 (cyan) &amp; via1 (white)
                     </text>
                   </svg>
@@ -494,10 +477,10 @@ export function PhysicalVerificationPage({
       {/* Section 2: Interactive LVS Netlist Matcher */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             2. Layout Versus Schematic (LVS): Proving Electrical Identity
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             LVS software parses the raw GDSII layers, recognizes every transistor wherever polysilicon crosses
             diffusion, traces every metal-and-via connection to build an extracted netlist, and compares that
             graph one-to-one against your golden schematic. Inject three classic silicon layout mistakes below
@@ -506,12 +489,12 @@ export function PhysicalVerificationPage({
         </div>
 
         <LabFrame
-          title="Interactive LVS Graph Matcher (2-Input CMOS Inverter / Buffer Stage)"
+          title="Interactive LVS Graph Matcher (2-Input CMOS Stage)"
           subtitle="Switch between Clean Layout and three real layout faults to inspect both mask geometry and extracted netlist mismatch."
           provenance="Educational Model"
           provenanceDetail="Illustrates how Netgen / Calibre LVS extracts devices and connectivity graphs from mask polygons and compares them against a golden schematic."
         >
-          <div className="border-b border-[#EAE7DF] bg-[#FAF9F6] px-5 py-3">
+          <div className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-2">
               {[
                 { id: 'clean', label: 'Clean Match (LVS PASS)' },
@@ -523,12 +506,12 @@ export function PhysicalVerificationPage({
                   key={f.id}
                   type="button"
                   onClick={() => setLvsFault(f.id as LvsFault)}
-                  className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  className={`rounded-[9px] border-[1.5px] px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
                     lvsFault === f.id
                       ? f.id === 'clean'
-                        ? 'border-[#15803D] bg-[#ECFDF3] text-[#15803D]'
-                        : 'border-[#DC2626] bg-[#FEF2F2] text-[#DC2626]'
-                      : 'border-[#DFDCD4] bg-white text-[#525866] hover:text-[#17191C]'
+                        ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                        : 'border-ds-ink-line bg-ds-rose text-ds-ink shadow-ds-chip'
+                      : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
                   }`}
                 >
                   {f.label}
@@ -537,109 +520,101 @@ export function PhysicalVerificationPage({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            {/* Extracted Mask Schematic */}
-            <div className="bg-[#0B0F17] p-5">
-              <div className="mb-2 font-mono text-[11px] text-[#94A3B8]">
-                GDSII Mask View (Poly = purple, Diffusion = green, Metal1 = cyan, Contact = white)
+          <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-2 lg:divide-x-[1.5px] lg:divide-y-0">
+            <div className="bg-ds-scope-bg p-5">
+              <div className="mb-2.5 font-ds-mono text-xs text-[#B8C4D8]">
+                GDSII Mask View (Poly = violet, Diffusion = green, Metal1 = cyan, Contact = white)
               </div>
-              <svg viewBox="0 0 460 220" className="block w-full rounded border border-[#263148] bg-[#0E1420]">
-                {/* VDD & VSS rails */}
-                <rect x={20} y={18} width={420} height={14} fill="#FACC15" fillOpacity={0.8} />
-                <text x={28} y={28} fill="#0B0F17" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">VDD</text>
-                <rect x={20} y={188} width={420} height={14} fill="#FACC15" fillOpacity={0.8} />
-                <text x={28} y={198} fill="#0B0F17" fontSize="9" fontWeight="700" fontFamily="JetBrains Mono">VSS</text>
+              <svg viewBox="0 0 460 228" className="block w-full rounded-[12px] border border-ds-scope-border bg-[#0E1420]">
+                <rect x={20} y={18} width={420} height={16} fill="#FAD885" fillOpacity={0.92} />
+                <text x={28} y={30} fill="#0B0F17" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">VDD</text>
+                <rect x={20} y={194} width={420} height={16} fill="#FAD885" fillOpacity={0.92} />
+                <text x={28} y={206} fill="#0B0F17" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">VSS</text>
 
-                {/* PMOS & NMOS Diffusion islands */}
-                <rect x={120} y={48} width={170} height={34} rx={3} fill="#34D399" fillOpacity={0.6} />
-                <rect x={120} y={136} width={170} height={34} rx={3} fill="#34D399" fillOpacity={0.6} />
-                <text x={112} y={68} textAnchor="end" fill="#6EE7B7" fontSize="9" fontFamily="JetBrains Mono">P-Diff (PMOS)</text>
-                <text x={112} y={156} textAnchor="end" fill="#6EE7B7" fontSize="9" fontFamily="JetBrains Mono">N-Diff (NMOS)</text>
+                <rect x={128} y={50} width={166} height={34} rx={3} fill="#34D399" fillOpacity={0.68} />
+                <rect x={128} y={140} width={166} height={34} rx={3} fill="#34D399" fillOpacity={0.68} />
+                <text x={118} y={71} textAnchor="end" fill="#86EFAC" fontSize="11.5" fontFamily="JetBrains Mono, monospace">P-Diff</text>
+                <text x={118} y={161} textAnchor="end" fill="#86EFAC" fontSize="11.5" fontFamily="JetBrains Mono, monospace">N-Diff</text>
 
-                {/* Polysilicon gates A & B */}
-                <rect x={165} y={40} width={14} height={138} fill="#A78BFA" />
-                <rect x={225} y={40} width={14} height={138} fill="#A78BFA" />
-                <text x={172} y={114} textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono">
+                <rect x={170} y={42} width={16} height={142} fill="#A78BFA" />
+                <rect x={230} y={42} width={16} height={142} fill="#A78BFA" />
+                <text x={178} y={118} textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                   {lvsFault === 'swap' ? 'B' : 'A'}
                 </text>
-                <text x={232} y={114} textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontWeight="700" fontFamily="JetBrains Mono">
+                <text x={238} y={118} textAnchor="middle" fill="#FFFFFF" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">
                   {lvsFault === 'swap' ? 'A' : 'B'}
                 </text>
 
-                {/* Output Met1 strap connecting PMOS drain to NMOS drain */}
-                <rect x={266} y={56} width={14} height={106} fill="#38BDF8" />
-                <rect x={266} y={100} width={110} height={12} fill="#38BDF8" />
-                <text x={386} y={109} fill="#38BDF8" fontSize="10" fontWeight="700" fontFamily="JetBrains Mono">OUT</text>
+                <rect x={270} y={58} width={14} height={108} fill="#38BDF8" />
+                <rect x={270} y={102} width={104} height={14} fill="#38BDF8" />
+                <text x={384} y={114} fill="#38BDF8" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">OUT</text>
 
-                {/* Drain contact (removed in OPEN fault) */}
                 {lvsFault !== 'open' ? (
-                  <rect x={269} y={148} width={8} height={8} fill="#FFFFFF" />
+                  <rect x={273} y={152} width={8} height={8} fill="#FFFFFF" />
                 ) : (
                   <g>
-                    <circle cx={273} cy={152} r={14} fill="none" stroke="#EF4444" strokeWidth="2" strokeDasharray="3 2" />
-                    <text x={300} y={156} fill="#FCA5A5" fontSize="9.5" fontFamily="JetBrains Mono">Missing contact!</text>
+                    <circle cx={277} cy={156} r={14} fill="none" stroke="#F87171" strokeWidth="2.2" strokeDasharray="3 2" />
+                    <text x={298} y={160} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Missing via!</text>
                   </g>
                 )}
 
-                {/* Stray short to VSS (added in SHORT fault) */}
                 {lvsFault === 'short' && (
                   <g>
-                    <rect x={268} y={162} width={10} height={28} fill="#EF4444" />
-                    <text x={286} y={178} fill="#FCA5A5" fontSize="9.5" fontFamily="JetBrains Mono">Short to VSS!</text>
+                    <rect x={272} y={166} width={10} height={28} fill="#EF4444" />
+                    <text x={290} y={184} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Short to VSS!</text>
                   </g>
                 )}
 
                 {lvsFault === 'swap' && (
-                  <text x={150} y={100} fill="#FCA5A5" fontSize="9.5" fontFamily="JetBrains Mono">Pins A/B swapped</text>
+                  <text x={144} y={104} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Pins swapped</text>
                 )}
               </svg>
             </div>
 
-            {/* LVS Comparison Diagnosis */}
             <div className="flex flex-col justify-between p-6">
               <div>
                 <div className="flex items-center gap-2">
                   {lvsFault === 'clean' ? (
-                    <CheckCircle2 className="h-5 w-5 text-[#15803D]" />
+                    <CheckCircle2 className="h-5 w-5 text-ds-mint-deep" />
                   ) : (
-                    <AlertTriangle className="h-5 w-5 text-[#DC2626]" />
+                    <AlertTriangle className="h-5 w-5 text-[#991B1B]" />
                   )}
-                  <h4
-                    className={`font-serif text-lg font-semibold ${
-                      lvsFault === 'clean' ? 'text-[#15803D]' : 'text-[#DC2626]'
+                  <h3
+                    className={`font-ds-display text-lg font-bold ${
+                      lvsFault === 'clean' ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {lvsFault === 'clean' && 'Circuits Match Uniquely (LVS CLEAN)'}
                     {lvsFault === 'open' && 'LVS MISMATCH: Open Net Detected'}
                     {lvsFault === 'short' && 'LVS MISMATCH: Net Short (OUT == VSS)'}
                     {lvsFault === 'swap' && 'LVS MISMATCH: Top-Level Pin Swap (A <-> B)'}
-                  </h4>
+                  </h3>
                 </div>
 
-                <dl className="mt-4 divide-y divide-[#EAE7DF] rounded-md border border-[#E5E2DC] bg-[#FAF9F6] px-4 text-xs font-mono">
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-[#525866]">Golden Schematic Nets / Devices</dt>
-                    <dd className="text-[#17191C]">5 nets / 4 MOSFETs</dd>
+                <dl className="mt-4 divide-y divide-ds-line rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft px-4 font-ds-mono text-xs">
+                  <div className="flex justify-between gap-2 py-2.5">
+                    <dt className="text-ds-muted">Golden Schematic</dt>
+                    <dd className="font-semibold text-ds-ink">5 nets / 4 MOSFETs</dd>
                   </div>
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-[#525866]">Extracted Layout Nets / Devices</dt>
-                    <dd className={lvsFault === 'clean' ? 'text-[#15803D]' : 'font-semibold text-[#DC2626]'}>
+                  <div className="flex justify-between gap-2 py-2.5">
+                    <dt className="text-ds-muted">Extracted Layout</dt>
+                    <dd className={lvsFault === 'clean' ? 'font-bold text-ds-mint-deep' : 'font-bold text-[#991B1B]'}>
                       {lvsFault === 'clean' && '5 nets / 4 MOSFETs'}
                       {lvsFault === 'open' && '6 nets (floating drain!) / 4 MOSFETs'}
-                      {lvsFault === 'short' && '4 nets (OUT merged with VSS!) / 4 MOSFETs'}
+                      {lvsFault === 'short' && '4 nets (OUT == VSS!) / 4 MOSFETs'}
                       {lvsFault === 'swap' && '5 nets / pin labels A, B inverted'}
                     </dd>
                   </div>
-                  <div className="flex justify-between py-2.5">
-                    <dt className="text-[#525866]">Would DRC catch this error?</dt>
-                    <dd className="font-semibold text-[#B45309]">
-                      {lvsFault === 'clean' ? 'N/A (Clean)' : 'NO - all polygons obey DRC rules!'}
+                  <div className="flex justify-between gap-2 py-2.5">
+                    <dt className="text-ds-muted">Would DRC catch it?</dt>
+                    <dd className="font-bold text-ds-amber-deep">
+                      {lvsFault === 'clean' ? 'N/A (Clean)' : 'NO - all polygons obey DRC!'}
                     </dd>
                   </div>
                 </dl>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-[#525866]">
+              <div className="ds-note mt-4 text-xs leading-relaxed">
                 {lvsFault === 'clean' &&
                   'Every MOSFET source, drain, gate, bulk connection, and device width/length in the extracted GDSII graph maps 1-to-1 onto the golden schematic.'}
                 {lvsFault === 'open' &&
@@ -648,23 +623,23 @@ export function PhysicalVerificationPage({
                   'A perfectly legal DRC-clean metal stub bridging OUT to VSS merges two distinct nets into one, dropping net count from 5 to 4 and short-circuiting VDD to ground whenever PMOS turns on.'}
                 {lvsFault === 'swap' &&
                   'Even with identical transistor count and topology, swapping asymmetric pins A and B breaks logical behavior and timing arc correspondence; LVS flags the pin mismatch.'}
-              </p>
+              </div>
             </div>
           </div>
         </LabFrame>
       </section>
 
-      {/* Section 3: Antenna Effect Lab + Real SKY130 Physical Verification Results */}
+      {/* Section 3: Antenna Effect Lab + Real SKY130 Scorecard */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            3. Antenna Effect & Our Real SKY130 Physical Signoff Results
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
+            3. Antenna Effect &amp; Our Real SKY130 Physical Signoff Results
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             During wafer manufacturing, ionized plasma etches metal layers one by one. A long floating metal
             segment connected to a thin MOSFET gate oxide acts like a radio antenna collecting electrical charge
-            until voltage punches through the gate oxide. Below, trigger an antenna violation against SKY130's
-            real <span className="font-mono text-[14px]">400:1</span> side-area ratio limit, apply a standard
+            until voltage punches through the gate oxide. Below, trigger an antenna violation against SKY130&apos;s
+            real <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">400:1</code> side-area ratio limit, apply a standard
             jumper or diode fix, and review our real OpenROAD routing DRC/antenna counts across all three chips.
           </p>
         </div>
@@ -675,30 +650,27 @@ export function PhysicalVerificationPage({
           provenance="Flow Output"
           provenanceDetail="Left panel is an Educational Model calibrated to SKY130's exact 400:1 met1 side-area antenna ratio; right scorecard shows real OpenROAD Flow Output metrics across all three SKY130 runs."
         >
-          <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-            {/* Left: Antenna Fixer */}
+          <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-2 lg:divide-x-[1.5px] lg:divide-y-0">
             <div className="space-y-4 p-6">
-              <div className="flex items-center justify-between">
-                <h4 className="font-serif text-lg font-semibold text-[#17191C]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-ds-display text-lg font-bold text-ds-ink">
                   Interactive Antenna Ratio Lab (Limit: 400:1)
-                </h4>
+                </h3>
                 <span
-                  className={`rounded px-2 py-0.5 font-mono text-xs font-semibold ${
-                    antennaStats.pass
-                      ? 'bg-[#ECFDF3] text-[#15803D]'
-                      : 'bg-[#FEF2F2] text-[#DC2626]'
+                  className={`ds-badge ${
+                    antennaStats.pass ? 'bg-ds-mint text-ds-ink' : 'bg-ds-rose text-ds-ink'
                   }`}
                 >
                   {antennaStats.effectiveRatio.toFixed(0)} : 1 ({antennaStats.pass ? 'PASS' : 'VIOLATED'})
                 </span>
               </div>
 
-              <div>
-                <div className="flex justify-between text-xs">
-                  <label htmlFor="ant-len" className="font-medium text-[#17191C]">
+              <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft p-3.5">
+                <div className="flex justify-between gap-2 font-ds-mono text-xs">
+                  <label htmlFor="ant-len" className="font-bold text-ds-ink">
                     Unbroken met1 Wire Length Attached to Gate
                   </label>
-                  <span className="font-mono font-semibold tabular-nums text-[#1D5BFF]">
+                  <span className="font-bold tabular-nums text-ds-mint-deep">
                     {antLengthUm} um
                   </span>
                 </div>
@@ -713,25 +685,24 @@ export function PhysicalVerificationPage({
                     setAntLengthUm(parseInt(e.target.value, 10));
                     setAntFix('none');
                   }}
-                  className="monograph-slider mt-1.5 w-full"
+                  className="ds-slider mt-2.5 w-full"
                 />
               </div>
 
-              {/* Fix buttons */}
               <div className="flex flex-wrap gap-2">
                 {[
                   { id: 'none', label: 'No Fix (Raw met1)' },
-                  { id: 'jumper', label: 'Fix 1: Break with met3 Jumper' },
-                  { id: 'diode', label: 'Fix 2: Add Antenna Diode' },
+                  { id: 'jumper', label: 'Fix 1: met3 Jumper' },
+                  { id: 'diode', label: 'Fix 2: Antenna Diode' },
                 ].map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
                     onClick={() => setAntFix(opt.id as 'none' | 'jumper' | 'diode')}
-                    className={`rounded border px-3 py-1.5 text-xs font-medium ${
+                    className={`rounded-[9px] border-[1.5px] px-3.5 py-2 font-ds-mono text-xs font-bold transition-colors ${
                       antFix === opt.id
-                        ? 'border-[#1D5BFF] bg-[#EDF2FF] text-[#1D5BFF]'
-                        : 'border-[#DFDCD4] bg-white text-[#525866] hover:text-[#17191C]'
+                        ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
+                        : 'border-ds-line bg-ds-sheet text-ds-muted hover:border-ds-ink-line hover:text-ds-ink'
                     }`}
                   >
                     {opt.label}
@@ -739,21 +710,20 @@ export function PhysicalVerificationPage({
                 ))}
               </div>
 
-              {/* Ratio gauge bar */}
-              <div className="rounded-md border border-[#E5E2DC] bg-[#FAF9F6] p-3.5">
-                <div className="mb-1.5 flex justify-between font-mono text-[11px] text-[#525866]">
+              <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft p-4">
+                <div className="mb-2 flex justify-between font-ds-mono text-xs font-semibold text-ds-muted">
                   <span>0</span>
-                  <span className="text-[#DC2626]">SKY130 limit: 400:1</span>
+                  <span className="font-bold text-[#991B1B]">SKY130 limit: 400:1</span>
                   <span>1200</span>
                 </div>
-                <div className="relative h-3 w-full overflow-hidden rounded-full bg-[#E5E2DC]">
+                <div className="relative h-4 w-full overflow-hidden rounded-full border border-ds-ink-line bg-ds-sheet">
                   <div
-                    className={`h-full transition-all ${antennaStats.pass ? 'bg-[#15803D]' : 'bg-[#DC2626]'}`}
+                    className={`h-full transition-all ${antennaStats.pass ? 'bg-ds-mint' : 'bg-ds-rose'}`}
                     style={{ width: `${Math.min(100, (antennaStats.effectiveRatio / 1200) * 100)}%` }}
                   />
-                  <div className="absolute bottom-0 top-0 left-[33.3%] w-0.5 bg-[#17191C]" />
+                  <div className="absolute bottom-0 top-0 left-[33.3%] w-0.5 bg-ds-ink" />
                 </div>
-                <p className="mt-2.5 text-xs text-[#525866]">
+                <p className="mt-3 text-xs leading-relaxed text-ds-muted">
                   {antFix === 'none' &&
                     'Plasma charge collected along the entire met1 sidewall flows directly into one 0.098 um^2 transistor gate oxide.'}
                   {antFix === 'jumper' &&
@@ -764,37 +734,36 @@ export function PhysicalVerificationPage({
               </div>
             </div>
 
-            {/* Right: Real OpenROAD Signoff Results Table */}
-            <div className="bg-[#FAF9F6] p-6">
-              <h4 className="font-serif text-lg font-semibold text-[#17191C]">
+            <div className="bg-ds-draft p-6">
+              <h3 className="font-ds-display text-lg font-bold text-ds-ink">
                 Real SKY130 OpenROAD Routing Verification Scorecard
-              </h4>
-              <p className="mt-1 text-xs text-[#525866]">
+              </h3>
+              <p className="mt-1.5 text-xs text-ds-muted">
                 Actual post-detailed-route verification metrics produced by OpenROAD TritonRoute &amp;
                 Antenna Checker across all three baked chips.
               </p>
 
-              <div className="mt-4 overflow-x-auto rounded-md border border-[#E5E2DC] bg-white">
+              <div className="mt-4 overflow-x-auto rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
-                    <tr className="border-b border-[#EAE7DF] bg-[#FAF9F6] font-mono text-[10.5px] uppercase text-[#525866]">
-                      <th className="px-3.5 py-2.5 font-medium">Specimen</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Cells</th>
-                      <th className="px-3 py-2.5 font-medium text-right">Route DRC</th>
-                      <th className="px-3.5 py-2.5 font-medium text-right">Antenna</th>
+                    <tr className="border-b-[1.5px] border-ds-line bg-ds-draft font-ds-mono text-xs font-bold uppercase text-ds-muted">
+                      <th className="px-3.5 py-3">Specimen</th>
+                      <th className="px-3.5 py-3 text-right">Cells</th>
+                      <th className="px-3.5 py-3 text-right">Route DRC</th>
+                      <th className="px-3.5 py-3 text-right">Antenna</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EFECE6] font-mono tabular-nums">
+                  <tbody className="divide-y divide-ds-line font-ds-mono tabular-nums">
                     {manifest.specimens.map((s) => (
                       <tr key={s.id}>
-                        <td className="px-3.5 py-2.5 font-sans font-medium text-[#17191C]">{s.name}</td>
-                        <td className="px-3 py-2.5 text-right text-[#525866]">
+                        <td className="px-3.5 py-3 font-ds-sans font-bold text-ds-ink">{s.name}</td>
+                        <td className="px-3.5 py-3 text-right text-ds-muted">
                           {s.metrics.cellCount.toLocaleString()}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-semibold text-[#15803D]">
+                        <td className="px-3.5 py-3 text-right font-bold text-ds-mint-deep">
                           {s.metrics.drcViolations} (CLEAN)
                         </td>
-                        <td className="px-3.5 py-2.5 text-right font-semibold text-[#15803D]">
+                        <td className="px-3.5 py-3 text-right font-bold text-ds-mint-deep">
                           {s.metrics.antennaViolations} (CLEAN)
                         </td>
                       </tr>
@@ -803,11 +772,11 @@ export function PhysicalVerificationPage({
                 </table>
               </div>
 
-              <p className="mt-3 text-xs leading-relaxed text-[#525866]">
-                Notice that while OpenROAD's internal router guarantees clean routing DRC on standard-cell
+              <div className="ds-note mt-4 text-xs leading-relaxed">
+                Notice that while OpenROAD&apos;s internal router guarantees clean routing DRC on standard-cell
                 metal tracks, full tape-out signoff always runs an independent foundry deck (Magic / KLayout
                 DRC + Netgen LVS on the merged GDSII) to verify every sub-cell polygon too.
-              </p>
+              </div>
             </div>
           </div>
         </LabFrame>
@@ -819,20 +788,14 @@ export function PhysicalVerificationPage({
         onChapterCompleted={onChapterCompleted}
       />
 
-      <div className="mt-10 flex items-center justify-between border-t border-[#E5E2DC] pt-6">
-        <Link
-          to="/chapter/reliability"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
-          <span>Previous: Reliability (EM & Aging)</span>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
+        <Link to="/chapter/reliability" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
+          <span>Previous: Reliability (EM &amp; Aging)</span>
         </Link>
-        <Link
-          to="/chapter/lec"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
-        >
+        <Link to="/chapter/lec" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
           <span>Next: Logical Equivalence Checking (LEC)</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </div>
     </article>

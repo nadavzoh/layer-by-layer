@@ -25,27 +25,29 @@ export function LabFrame({
 }: LabFrameProps) {
   return (
     <section
-      className={`my-10 overflow-hidden rounded-lg border ${
+      className={`my-10 overflow-hidden rounded-[18px] border-[1.5px] border-ds-ink-line shadow-ds-sheet ${
         dark
-          ? 'border-[#253047] bg-[#0B0F17] text-[#E2E8F0] shadow-[0_12px_36px_rgba(9,13,22,0.22)]'
-          : 'border-[#DFDCD4] bg-white text-[#17191C] shadow-[0_6px_24px_rgba(23,25,28,0.04)]'
+          ? 'bg-ds-scope-bg text-[#E2E8F0]'
+          : 'bg-ds-sheet text-ds-ink'
       } ${className}`}
     >
       <header
-        className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3.5 ${
-          dark ? 'border-[#1E293B] bg-[#0F1521]' : 'border-[#EAE7DF] bg-[#FAF9F6]'
+        className={`flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] px-5 py-4 ${
+          dark
+            ? 'border-ds-scope-border bg-ds-scope-panel'
+            : 'border-ds-line bg-ds-draft'
         }`}
       >
         <div className="min-w-0">
-          <h3
-            className={`font-serif text-[18px] font-semibold leading-snug tracking-tight ${
-              dark ? 'text-[#F8FAFC]' : 'text-[#17191C]'
+          <h2
+            className={`font-ds-display text-[19px] font-bold leading-snug tracking-tight ${
+              dark ? 'text-[#F8FAFC]' : 'text-ds-ink'
             }`}
           >
             {title}
-          </h3>
+          </h2>
           {subtitle && (
-            <p className={`mt-0.5 text-[13px] ${dark ? 'text-[#94A3B8]' : 'text-[#525866]'}`}>
+            <p className={`mt-1 text-[13.5px] ${dark ? 'text-[#B8C4D8]' : 'text-ds-muted'}`}>
               {subtitle}
             </p>
           )}

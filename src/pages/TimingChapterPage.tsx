@@ -104,23 +104,19 @@ export function TimingChapterPage({
   }, [timing]);
 
   return (
-    <article className="mx-auto max-w-7xl px-4 pb-24 pt-10 sm:px-6">
+    <article className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
       <div className="mb-6">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.7} />
+        <Link to="/" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
           <span>Back to Lifecycle Map</span>
         </Link>
       </div>
 
-      {/* Editorial Header */}
       <header className="max-w-3xl">
-        <h1 className="font-serif text-4xl font-semibold tracking-tight text-[#17191C] sm:text-[42px] sm:leading-[1.14]">
+        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[42px] sm:leading-[1.12]">
           Timing Verification (Static Timing Analysis)
         </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-[#525866]">
+        <p className="prose-measure mt-4 text-[17px] leading-[1.68] text-ds-ink-body">
           Transistors and copper wires do not switch instantaneously. Static Timing Analysis (STA) checks
           every possible signal path between flip-flops mathematically - without running simulation test
           vectors - to prove that every bit arrives before the next clock edge (setup) and never races ahead
@@ -128,7 +124,6 @@ export function TimingChapterPage({
         </p>
       </header>
 
-      {/* Consistent 5-field Domain Dossier */}
       <DomainDossier
         question="At our target clock frequency and across temperature and voltage extremes, does every signal arrive neither too late (setup) nor too early (hold)?"
         flowPosition="Runs in fast approximate mode inside synthesis, placement, and routing to guide optimization; runs as a formal golden Signoff Domain after Parasitic Extraction produces the final SPEF network."
@@ -156,26 +151,25 @@ export function TimingChapterPage({
       {/* Section 1: Anatomy of a Synchronous Timing Path */}
       <section className="mt-14 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             Anatomy of a Register-to-Register Timing Path
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Think of a synchronous digital chip as a relay race coordinated by a shared metronome (the clock).
-            On a rising clock edge, a <strong className="text-[#17191C]">launch flip-flop</strong> releases a new bit onto its
-            output pin (<span className="font-mono text-[14px]">Q</span>). That electrical transition propagates through a chain of combinational
+            On a rising clock edge, a <strong className="text-ds-ink">launch flip-flop</strong> releases a new bit onto its
+            output pin (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">Q</code>). That electrical transition propagates through a chain of combinational
             logic gates (adders, multiplexers, NAND/NOR gates) and resistive-capacitive metal wires before
-            arriving at the data input (<span className="font-mono text-[14px]">D</span>) of a <strong className="text-[#17191C]">capture flip-flop</strong>.
+            arriving at the data input (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">D</code>) of a <strong className="text-ds-ink">capture flip-flop</strong>.
           </p>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Inspect real OpenSTA paths below across all three SKY130 specimens. Notice how the{' '}
-            <strong className="text-[#17191C]">Micro-Circuit</strong> clearly separates its slow 4-stage carry-chain
+            <strong className="text-ds-ink">Micro-Circuit</strong> clearly separates its slow 4-stage carry-chain
             setup path from its zero-gate direct shift hold path, while the{' '}
-            <strong className="text-[#17191C]">Reference Block</strong> and{' '}
-            <strong className="text-[#17191C]">Core Block</strong> exhibit much deeper logic cones and larger clock trees.
+            <strong className="text-ds-ink">Reference Block</strong> and{' '}
+            <strong className="text-ds-ink">Core Block</strong> exhibit much deeper logic cones and larger clock trees.
           </p>
         </div>
 
-        {/* Lab Frame 1: Real OpenSTA Path Explorer + Physical Path Location */}
         <LabFrame
           title="OpenSTA Timing Path Explorer"
           subtitle="Real register-to-register paths extracted from SKY130 post-route netlists and OpenRCX SPEF parasitics."
@@ -190,27 +184,22 @@ export function TimingChapterPage({
           }
         >
           {!timing ? (
-            <div className="p-8 text-center font-mono text-xs text-[#757C8A]">
+            <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">
               Loading real OpenSTA timing paths...
             </div>
           ) : (
             <div>
-              {/* Mode Toggle + Path Picker Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE7DF] bg-[#FAF9F6] px-5 py-3">
-                <div className="inline-flex rounded-md border border-[#DFDCD4] bg-white p-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3.5">
+                <div className="ds-segmented">
                   <button
                     type="button"
                     onClick={() => {
                       setPathMode('setup');
                       setSelectedPathIdx(0);
                     }}
-                    className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                      pathMode === 'setup'
-                        ? 'bg-[#1D5BFF] text-white'
-                        : 'text-[#525866] hover:text-[#17191C]'
-                    }`}
+                    className={`ds-segmented-item ${pathMode === 'setup' ? 'is-active' : ''}`}
                   >
-                    Setup Paths (Max Delay)
+                    Setup Paths (Max)
                   </button>
                   <button
                     type="button"
@@ -218,23 +207,19 @@ export function TimingChapterPage({
                       setPathMode('hold');
                       setSelectedPathIdx(0);
                     }}
-                    className={`rounded px-3 py-1 text-xs font-medium transition-colors ${
-                      pathMode === 'hold'
-                        ? 'bg-[#1D5BFF] text-white'
-                        : 'text-[#525866] hover:text-[#17191C]'
-                    }`}
+                    className={`ds-segmented-item ${pathMode === 'hold' ? 'is-active' : ''}`}
                   >
-                    Hold Paths (Min Delay)
+                    Hold Paths (Min)
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-xs text-[#525866]">
+                  <label className="flex items-center gap-2 font-ds-mono text-xs font-semibold text-ds-muted">
                     <span>Ranked path:</span>
                     <select
                       value={selectedPathIdx}
                       onChange={(e) => setSelectedPathIdx(Number(e.target.value))}
-                      className="max-w-[320px] rounded border border-[#DFDCD4] bg-white px-2.5 py-1 font-mono text-xs text-[#17191C]"
+                      className="max-w-[320px] rounded-[9px] border-[1.5px] border-ds-ink-line bg-ds-sheet px-3 py-2 font-ds-mono text-xs font-semibold text-ds-ink"
                     >
                       {activePaths.map((p, idx) => (
                         <option key={p.id} value={idx}>
@@ -248,9 +233,9 @@ export function TimingChapterPage({
                   <button
                     type="button"
                     onClick={() => setShowRawReport((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#DFDCD4] bg-white px-2.5 py-1 text-xs font-medium text-[#17191C] hover:border-[#9CA3AF]"
+                    className="ds-btn ds-btn-compact"
                   >
-                    <FileText className="h-3.5 w-3.5 text-[#525866]" strokeWidth={1.7} />
+                    <FileText className="h-3.5 w-3.5" strokeWidth={1.9} />
                     <span>{showRawReport ? 'Hide Raw OpenSTA' : 'Raw OpenSTA Report'}</span>
                   </button>
                 </div>
@@ -258,46 +243,49 @@ export function TimingChapterPage({
 
               {activePath && (
                 <>
-                  {/* Key path numeric summary strip */}
-                  <div className="grid grid-cols-2 gap-4 border-b border-[#EAE7DF] bg-white px-5 py-3.5 sm:grid-cols-6">
-                    <div>
-                      <div className="text-[11px] text-[#757C8A]">Clock Period</div>
-                      <div className="font-mono text-sm font-semibold tabular-nums text-[#17191C]">
+                  <div className="grid grid-cols-2 gap-3 border-b-[1.5px] border-ds-line bg-ds-sheet p-5 sm:grid-cols-6">
+                    <div className="ds-meter">
+                      <div className="text-xs font-semibold text-ds-muted">Clock Period</div>
+                      <div className="mt-1 text-sm font-bold text-ds-ink">
                         {activePath.clockPeriodNs.toFixed(2)} ns
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-[#757C8A]">Data Arrival</div>
-                      <div className="font-mono text-sm font-semibold tabular-nums text-[#1D5BFF]">
+                    <div className="ds-meter">
+                      <div className="text-xs font-semibold text-ds-muted">Data Arrival</div>
+                      <div className="mt-1 text-sm font-bold text-ds-sky-ink">
                         {activePath.dataArrivalNs.toFixed(4)} ns
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-[#757C8A]">Required Time</div>
-                      <div className="font-mono text-sm font-semibold tabular-nums text-[#17191C]">
+                    <div className="ds-meter">
+                      <div className="text-xs font-semibold text-ds-muted">Required Time</div>
+                      <div className="mt-1 text-sm font-bold text-ds-ink">
                         {activePath.dataRequiredNs.toFixed(4)} ns
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-[#757C8A]">Clock Skew</div>
-                      <div className="font-mono text-sm font-semibold tabular-nums text-[#17191C]">
+                    <div className="ds-meter">
+                      <div className="text-xs font-semibold text-ds-muted">Clock Skew</div>
+                      <div className="mt-1 text-sm font-bold text-ds-ink">
                         {activePath.clockSkewNs >= 0 ? '+' : ''}
                         {activePath.clockSkewNs.toFixed(4)} ns
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-[#757C8A]">
-                        Library {pathMode === 'setup' ? 'Setup' : 'Hold'}
+                    <div className="ds-meter">
+                      <div className="text-xs font-semibold text-ds-muted">
+                        Lib {pathMode === 'setup' ? 'Setup' : 'Hold'}
                       </div>
-                      <div className="font-mono text-sm font-semibold tabular-nums text-[#525866]">
+                      <div className="mt-1 text-sm font-bold text-ds-ink">
                         {activePath.libraryConstraintNs.toFixed(4)} ns
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[11px] text-[#757C8A]">Path Slack</div>
+                    <div
+                      className={`ds-meter ${
+                        activePath.slackNs >= 0 ? 'ds-meter-highlight' : 'border-ds-ink-line bg-ds-rose'
+                      }`}
+                    >
+                      <div className="text-xs font-semibold text-ds-muted">Path Slack</div>
                       <div
-                        className={`font-mono text-sm font-semibold tabular-nums ${
-                          activePath.slackNs >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                        className={`mt-1 text-sm font-bold ${
+                          activePath.slackNs >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                         }`}
                       >
                         {activePath.slackNs >= 0 ? '+' : ''}
@@ -306,25 +294,23 @@ export function TimingChapterPage({
                     </div>
                   </div>
 
-                  {/* Schematic + Waveform */}
                   <TimingPathSchematic path={activePath} />
 
-                  {/* Physical Silicon Path Location Preview */}
                   {layout && (
-                    <div className="border-t border-[#EAE7DF] bg-[#0F1521]">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] px-5 py-2.5 text-xs text-[#CBD5E1]">
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-3.5 w-3.5 text-[#38BDF8]" strokeWidth={1.7} />
-                          <span className="font-medium text-white">
+                    <div className="border-t-[1.5px] border-ds-ink-line bg-ds-scope-panel">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ds-scope-border px-5 py-3 text-xs text-[#E2E8F0]">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <MapPin className="h-4 w-4 text-ds-mint" strokeWidth={1.9} />
+                          <span className="font-semibold text-white">
                             Physical route of this timing path across {activeSpecimen.name}
                           </span>
-                          <span className="text-[#94A3B8]">
-                            (yellow: launch FF, cyan: logic gates, green: capture FF)
+                          <span className="text-[#B8C4D8]">
+                            (amber: launch FF, cyan: logic gates, mint: capture FF)
                           </span>
                         </div>
                         <Link
                           to="/explorer"
-                          className="font-mono text-[11px] text-[#38BDF8] hover:underline"
+                          className="font-ds-mono text-xs font-bold text-ds-mint hover:underline"
                         >
                           Inspect full chip in 2D / 3D -&gt;
                         </Link>
@@ -343,13 +329,12 @@ export function TimingChapterPage({
                     </div>
                   )}
 
-                  {/* Raw unmodified OpenSTA report toggle */}
                   {showRawReport && (
-                    <div className="border-t border-[#EAE7DF] bg-[#0B0F17] p-4">
-                      <div className="mb-2 font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
+                    <div className="border-t border-ds-scope-border bg-ds-scope-bg p-5">
+                      <div className="mb-2 font-ds-mono text-xs font-bold uppercase tracking-wider text-[#B8C4D8]">
                         Unmodified OpenSTA report_checks output
                       </div>
-                      <pre className="silicon-scroll max-h-80 overflow-auto font-mono text-[11.5px] leading-relaxed text-[#CBD5E1]">
+                      <pre className="silicon-scroll max-h-80 overflow-auto font-ds-mono text-xs leading-relaxed text-[#E2E8F0]">
                         {pathMode === 'setup' ? timing.rawReportSetup : timing.rawReportHold}
                       </pre>
                     </div>
@@ -364,19 +349,19 @@ export function TimingChapterPage({
       {/* Section 2: Interactive Setup & Hold Sandbox */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
             Setup vs. Hold: The Core Signoff Tug-of-War
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Timing closure is a balancing act because every physical fix you apply to help a slow path can
-            accidentally hurt a fast path. <strong className="text-[#17191C]">Setup</strong> compares a slow signal
-            against the <em>next</em> clock edge (<span className="font-mono text-[14px]">T_clk</span>).{' '}
-            <strong className="text-[#17191C]">Hold</strong> compares a fast signal against the <em>same</em> clock
+            accidentally hurt a fast path. <strong className="text-ds-ink">Setup</strong> compares a slow signal
+            against the <em>next</em> clock edge (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">T_clk</code>).{' '}
+            <strong className="text-ds-ink">Hold</strong> compares a fast signal against the <em>same</em> clock
             edge - ensuring new data does not overwrite the capturing flip-flop before its hold window closes.
           </p>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             Experiment with the four real timing levers below, initialized from{' '}
-            <strong className="text-[#17191C]">{activeSpecimen.name}</strong>'s actual SKY130 delays.
+            <strong className="text-ds-ink">{activeSpecimen.name}</strong>&apos;s actual SKY130 delays.
           </p>
         </div>
 
@@ -389,7 +374,7 @@ export function TimingChapterPage({
           {timing ? (
             <SetupHoldSandbox timing={timing} />
           ) : (
-            <div className="p-8 text-center font-mono text-xs text-[#757C8A]">Loading sandbox...</div>
+            <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">Loading sandbox...</div>
           )}
         </LabFrame>
       </section>
@@ -397,16 +382,16 @@ export function TimingChapterPage({
       {/* Section 3: SDC Constraints & Liberty NLDM Tables */}
       <section className="mt-16 scroll-mt-20">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            Where Do STA Numbers Come From? SDC & Liberty (.lib)
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
+            Where Do STA Numbers Come From? SDC &amp; Liberty (.lib)
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             OpenSTA cannot invent your target speed or your transistor physics. You supply the rules in a{' '}
-            <strong className="text-[#17191C]">Synopsys Design Constraints (SDC)</strong> file, and the foundry supplies
+            <strong className="text-ds-ink">Synopsys Design Constraints (SDC)</strong> file, and the foundry supplies
             pre-characterized delay lookup tables for every standard cell in a{' '}
-            <strong className="text-[#17191C]">Liberty (.lib)</strong> file. For any gate, OpenSTA looks up two inputs -
-            how sharp the incoming edge is (<strong className="text-[#17191C]">input slew</strong>) and how much
-            wire-plus-pin capacitance sits on its output (<strong className="text-[#17191C]">output load</strong>) -
+            <strong className="text-ds-ink">Liberty (.lib)</strong> file. For any gate, OpenSTA looks up two inputs -
+            how sharp the incoming edge is (<strong className="text-ds-ink">input slew</strong>) and how much
+            wire-plus-pin capacitance sits on its output (<strong className="text-ds-ink">output load</strong>) -
             and bilinearly interpolates the exact gate delay.
           </p>
         </div>
@@ -418,25 +403,24 @@ export function TimingChapterPage({
           provenanceDetail={`SDC lines read directly from ${activeSpecimen.designName}'s 6_final.sdc; 2D delay table extracted from SkyWater sky130_fd_sc_hd__tt_025C_1v80.lib.`}
         >
           {timing && (
-            <div className="grid grid-cols-1 divide-y divide-[#EAE7DF] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-              {/* Left: Annotated real SDC */}
+            <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-2 lg:divide-x-[1.5px] lg:divide-y-0">
               <div className="p-5">
-                <div className="mb-3 flex items-baseline justify-between">
-                  <h4 className="font-serif text-[17px] font-semibold text-[#17191C]">
+                <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="font-ds-display text-[18px] font-bold text-ds-ink">
                     Annotated SDC ({activeSpecimen.designName}/6_final.sdc)
-                  </h4>
-                  <span className="font-mono text-[11px] text-[#757C8A]">
+                  </h3>
+                  <span className="font-ds-mono text-xs font-semibold text-ds-muted">
                     {timing.clockName} @ {timing.clockPeriodNs} ns
                   </span>
                 </div>
 
-                <div className="max-h-[380px] divide-y divide-[#EFECE6] overflow-y-auto rounded-md border border-[#E5E2DC] bg-[#FAF9F6]">
+                <div className="max-h-[380px] divide-y divide-ds-line overflow-y-auto rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft">
                   {timing.sdcLines.map((item, idx) => (
-                    <div key={idx} className="px-3.5 py-2.5">
-                      <code className="block break-all font-mono text-[11.5px] font-medium text-[#1D5BFF]">
+                    <div key={idx} className="px-4 py-3">
+                      <code className="block break-all font-ds-mono text-xs font-bold text-ds-sky-ink">
                         {item.line}
                       </code>
-                      <p className="mt-1 text-[12.5px] leading-snug text-[#525866]">
+                      <p className="mt-1 text-[13px] leading-snug text-ds-muted">
                         {item.explanation}
                       </p>
                     </div>
@@ -444,32 +428,31 @@ export function TimingChapterPage({
                 </div>
               </div>
 
-              {/* Right: Interactive Liberty NLDM 2D Table */}
               <div className="p-5">
                 <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="font-serif text-[17px] font-semibold text-[#17191C]">
+                  <h3 className="font-ds-display text-[18px] font-bold text-ds-ink">
                     Liberty Delay Table: {timing.libertySample.cellName.replace('sky130_fd_sc_hd__', '')}
-                  </h4>
-                  <span className="font-mono text-[11px] text-[#757C8A]">
+                  </h3>
+                  <span className="font-ds-mono text-xs font-semibold text-ds-muted">
                     pin {timing.libertySample.relatedPin} -&gt; {timing.libertySample.pinName} (cell_rise, ns)
                   </span>
                 </div>
 
-                <p className="mb-3 text-[13px] text-[#525866]">
-                  Hover any cell in this real SKY130 table: rows are <strong>input slew (ns)</strong>, columns are{' '}
-                  <strong>output load capacitance (pF)</strong>, and values are gate propagation delay in nanoseconds.
+                <p className="mb-3 text-[13.5px] text-ds-muted">
+                  Hover any cell in this real SKY130 table: rows are <strong className="text-ds-ink">input slew (ns)</strong>, columns are{' '}
+                  <strong className="text-ds-ink">output load capacitance (pF)</strong>, and values are gate propagation delay in nanoseconds.
                 </p>
 
-                <div className="overflow-x-auto rounded-md border border-[#E5E2DC]">
-                  <table className="w-full border-collapse text-right font-mono text-[11.5px] tabular-nums">
+                <div className="overflow-x-auto rounded-[12px] border-[1.5px] border-ds-line">
+                  <table className="w-full border-collapse text-right font-ds-mono text-xs tabular-nums">
                     <thead>
-                      <tr className="border-b border-[#E5E2DC] bg-[#FAF9F6] text-[#525866]">
-                        <th className="px-2.5 py-2 text-left font-medium">Slew \ Cap</th>
+                      <tr className="border-b-[1.5px] border-ds-line bg-ds-draft text-ds-muted">
+                        <th className="px-3 py-2.5 text-left font-bold">Slew \ Cap</th>
                         {timing.libertySample.outputCapsPf.map((cap, ci) => (
                           <th
                             key={ci}
-                            className={`px-2.5 py-2 font-medium ${
-                              hoveredLibCell?.c === ci ? 'bg-[#EDF2FF] text-[#1D5BFF]' : ''
+                            className={`px-3 py-2.5 font-bold ${
+                              hoveredLibCell?.c === ci ? 'bg-ds-mint text-ds-ink' : ''
                             }`}
                           >
                             {cap.toFixed(3)} pF
@@ -477,7 +460,7 @@ export function TimingChapterPage({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#EFECE6]">
+                    <tbody className="divide-y divide-ds-line">
                       {timing.libertySample.delaysNs.map((row, ri) => {
                         const maxD =
                           timing.libertySample.delaysNs[timing.libertySample.delaysNs.length - 1]?.[
@@ -486,8 +469,8 @@ export function TimingChapterPage({
                         return (
                           <tr key={ri}>
                             <td
-                              className={`border-r border-[#E5E2DC] bg-[#FAF9F6] px-2.5 py-2 text-left font-medium text-[#525866] ${
-                                hoveredLibCell?.r === ri ? 'bg-[#EDF2FF] text-[#1D5BFF]' : ''
+                              className={`border-r border-ds-line bg-ds-draft px-3 py-2.5 text-left font-bold text-ds-muted ${
+                                hoveredLibCell?.r === ri ? 'bg-ds-mint text-ds-ink' : ''
                               }`}
                             >
                               {timing.libertySample.inputSlewsNs[ri]?.toFixed(2)} ns
@@ -502,11 +485,11 @@ export function TimingChapterPage({
                                   onMouseLeave={() => setHoveredLibCell(null)}
                                   style={{
                                     backgroundColor: active
-                                      ? '#1D5BFF'
-                                      : `rgba(29, 91, 255, ${(0.04 + intensity * 0.22).toFixed(2)})`,
+                                      ? '#18211C'
+                                      : `rgba(198, 230, 171, ${(0.12 + intensity * 0.72).toFixed(2)})`,
                                   }}
-                                  className={`cursor-default px-2.5 py-2 transition-colors ${
-                                    active ? 'font-semibold text-white' : 'text-[#17191C]'
+                                  className={`cursor-default px-3 py-2.5 transition-colors ${
+                                    active ? 'font-bold text-white' : 'text-ds-ink'
                                   }`}
                                 >
                                   {val.toFixed(4)}
@@ -520,19 +503,19 @@ export function TimingChapterPage({
                   </table>
                 </div>
 
-                <div className="mt-3 min-h-[38px] rounded border border-[#EAE7DF] bg-[#FAF9F6] px-3 py-2 text-xs text-[#525866]">
+                <div className="ds-note mt-3 min-h-[46px] text-xs">
                   {hoveredLibCell ? (
                     <span>
                       At input slew{' '}
-                      <strong className="font-mono text-[#17191C]">
+                      <strong className="font-ds-mono">
                         {timing.libertySample.inputSlewsNs[hoveredLibCell.r]?.toFixed(2)} ns
                       </strong>{' '}
                       and output load{' '}
-                      <strong className="font-mono text-[#17191C]">
+                      <strong className="font-ds-mono">
                         {(timing.libertySample.outputCapsPf[hoveredLibCell.c] * 1000).toFixed(1)} fF
                       </strong>
                       , a rising transition takes{' '}
-                      <strong className="font-mono text-[#1D5BFF]">
+                      <strong className="font-ds-mono text-ds-mint-deep">
                         {timing.libertySample.delaysNs[hoveredLibCell.r]?.[hoveredLibCell.c]?.toFixed(4)} ns
                       </strong>{' '}
                       through this NAND2 gate.
@@ -549,17 +532,17 @@ export function TimingChapterPage({
         </LabFrame>
       </section>
 
-      {/* Section 4: Full-Chip Slack Health (WNS, TNS, Histogram) */}
+      {/* Section 4: Full-Chip Slack Health */}
       <section className="mt-16">
         <div className="prose-measure">
-          <h2 className="font-serif text-[28px] font-semibold text-[#17191C]">
-            Reading Chip-Wide Health: WNS, TNS & Slack Distribution
+          <h2 className="font-ds-display text-[28px] font-extrabold text-ds-ink">
+            Reading Chip-Wide Health: WNS, TNS &amp; Slack Distribution
           </h2>
-          <p className="mt-3 text-[16px] text-[#525866]">
+          <p className="mt-3 text-[16px] text-ds-ink-body">
             A real chip can contain millions of endpoints. Signoff engineers summarize timing health using two
-            headline numbers: <strong className="text-[#17191C]">Worst Negative Slack (WNS)</strong> - the single
-            most failing endpoint on the chip - and <strong className="text-[#17191C]">Total Negative Slack (TNS)</strong>{' '}
-            - the sum of all failing endpoints' negative slacks. A high WNS with tiny TNS means one isolated bug
+            headline numbers: <strong className="text-ds-ink">Worst Negative Slack (WNS)</strong> - the single
+            most failing endpoint on the chip - and <strong className="text-ds-ink">Total Negative Slack (TNS)</strong>{' '}
+            - the sum of all failing endpoints&apos; negative slacks. A high WNS with tiny TNS means one isolated bug
             to fix; a massive TNS means the entire block is overloaded or over-constrained.
           </p>
         </div>
@@ -572,67 +555,67 @@ export function TimingChapterPage({
             provenanceDetail={`Binned directly from OpenSTA report_checks -path_delay max -format summary across endpoints of ${activeSpecimen.name}.`}
           >
             <div className="p-6">
-              <div className="mb-6 grid grid-cols-2 gap-4 border-b border-[#EAE7DF] pb-4 sm:grid-cols-4">
-                <div>
-                  <div className="text-xs text-[#757C8A]">Worst Setup Slack</div>
+              <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className={`ds-meter ${timing.wnsSetupNs >= 0 ? 'ds-meter-highlight' : 'border-ds-ink-line bg-ds-rose'}`}>
+                  <div className="text-xs font-semibold text-ds-muted">Worst Setup Slack</div>
                   <div
-                    className={`mt-0.5 font-mono text-lg font-semibold tabular-nums ${
-                      timing.wnsSetupNs >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    className={`mt-1 text-lg font-bold ${
+                      timing.wnsSetupNs >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {timing.wnsSetupNs >= 0 ? '+' : ''}
                     {timing.wnsSetupNs.toFixed(4)} ns
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-[#757C8A]">Setup TNS</div>
-                  <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[#17191C]">
+                <div className="ds-meter">
+                  <div className="text-xs font-semibold text-ds-muted">Setup TNS</div>
+                  <div className="mt-1 text-lg font-bold text-ds-ink">
                     {timing.tnsSetupNs.toFixed(4)} ns
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-[#757C8A]">Worst Hold Slack</div>
+                <div className={`ds-meter ${timing.wnsHoldNs >= 0 ? 'ds-meter-highlight' : 'border-ds-ink-line bg-ds-rose'}`}>
+                  <div className="text-xs font-semibold text-ds-muted">Worst Hold Slack</div>
                   <div
-                    className={`mt-0.5 font-mono text-lg font-semibold tabular-nums ${
-                      timing.wnsHoldNs >= 0 ? 'text-[#15803D]' : 'text-[#DC2626]'
+                    className={`mt-1 text-lg font-bold ${
+                      timing.wnsHoldNs >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
                     }`}
                   >
                     {timing.wnsHoldNs >= 0 ? '+' : ''}
                     {timing.wnsHoldNs.toFixed(4)} ns
                   </div>
                 </div>
-                <div>
-                  <div className="text-xs text-[#757C8A]">PVT Signoff Corner</div>
-                  <div className="mt-0.5 font-mono text-xs font-medium text-[#525866]">
+                <div className="ds-meter">
+                  <div className="text-xs font-semibold text-ds-muted">PVT Signoff Corner</div>
+                  <div className="mt-1 text-xs font-bold text-ds-ink">
                     {timing.corner}
                   </div>
                 </div>
               </div>
 
-              <div className="flex h-44 items-end gap-2">
+              <div className="flex h-48 items-end gap-2 rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft px-4 pb-3 pt-6">
                 {timing.slackHistogram.map((bin, idx) => {
                   const pct = Math.max(4, Math.round((bin.count / maxHistCount) * 100));
                   const failing = bin.maxNs <= 0;
                   return (
                     <div key={idx} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
-                      <span className="font-mono text-[10.5px] tabular-nums text-[#525866]">
+                      <span className="font-ds-mono text-xs font-semibold tabular-nums text-ds-muted">
                         {bin.count > 0 ? bin.count : ''}
                       </span>
                       <div
-                        className={`w-full rounded-t transition-all ${
-                          failing ? 'bg-[#DC2626]' : 'bg-[#1D5BFF]/85'
+                        className={`w-full rounded-t-[5px] border-[1.5px] border-ds-ink-line transition-all ${
+                          failing ? 'bg-ds-rose' : 'bg-ds-mint'
                         }`}
-                        style={{ height: bin.count > 0 ? `${pct}%` : '2px', opacity: bin.count > 0 ? 1 : 0.2 }}
+                        style={{ height: bin.count > 0 ? `${pct}%` : '4px', opacity: bin.count > 0 ? 1 : 0.3 }}
                         title={`${bin.label} ns: ${bin.count} endpoints`}
                       />
-                      <span className="font-mono text-[9.5px] tabular-nums text-[#757C8A]">
+                      <span className="font-ds-mono text-xs tabular-nums text-ds-muted">
                         {bin.minNs.toFixed(1)}
                       </span>
                     </div>
                   );
                 })}
               </div>
-              <div className="mt-2 text-center font-mono text-[11px] text-[#757C8A]">
+              <div className="mt-2.5 text-center font-ds-mono text-xs font-semibold text-ds-muted">
                 Setup Slack Bin Lower Bound (ns) - further right means more timing margin
               </div>
             </div>
@@ -640,25 +623,20 @@ export function TimingChapterPage({
         )}
       </section>
 
-      {/* Check Yourself Micro-Challenges */}
       <CheckYourself
         chapterId="timing"
         questions={TIMING_QUESTIONS}
         onChapterCompleted={onChapterCompleted}
       />
 
-      {/* Footer Next Chapter Link */}
-      <div className="mt-10 flex items-center justify-between border-t border-[#E5E2DC] pt-6">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-[#525866] hover:text-[#17191C]">
-          <ArrowLeft className="h-4 w-4" strokeWidth={1.7} />
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
+        <Link to="/" className="ds-btn ds-btn-compact no-underline">
+          <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           <span>Lifecycle Map</span>
         </Link>
-        <Link
-          to="/chapter/extraction"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D5BFF] hover:underline"
-        >
+        <Link to="/chapter/extraction" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
           <span>Next: Parasitic Extraction</span>
-          <ArrowRight className="h-4 w-4" strokeWidth={1.7} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </div>
     </article>

@@ -51,14 +51,15 @@ export function SiliconViewport3D({
   const layerNodesRef = useRef<Map<string, THREE.Object3D>>(new Map());
   const clipPlaneRef = useRef<THREE.Plane>(new THREE.Plane(new THREE.Vector3(-1, 0, 0), 15));
   const highlightGroupRef = useRef<THREE.Group | null>(null);
+  const requestRenderRef = useRef<() => void>(() => {});
 
   const setCameraPreset = (preset: 'iso' | 'top' | 'side') => {
     const cam = cameraRef.current;
     const ctrl = controlsRef.current;
     if (!cam || !ctrl) return;
     if (preset === 'iso') {
-      cam.position.set(17, 16, 19);
-      ctrl.target.set(0, 2.2, 0);
+      cam.position.set(19, 17.5, 21.5);
+      ctrl.target.set(0, 2.5, 0);
     } else if (preset === 'top') {
       cam.position.set(0.01, 29, 0.01);
       ctrl.target.set(0, 1.5, 0);
@@ -67,6 +68,7 @@ export function SiliconViewport3D({
       ctrl.target.set(0, 3.0, 0);
     }
     ctrl.update();
+    requestRenderRef.current();
   };
 
   // Boot Three.js renderer + load glTF model
@@ -115,13 +117,13 @@ export function SiliconViewport3D({
       0.1,
       400
     );
-    camera.position.set(17, 16, 19);
+    camera.position.set(19, 17.5, 21.5);
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.target.set(0, 2.2, 0);
+    controls.target.set(0, 2.5, 0);
     controls.maxDistance = 85;
     controls.minDistance = 4;
     controls.update();
@@ -170,6 +172,7 @@ export function SiliconViewport3D({
         layerNodesRef.current = map;
         scene.add(gltf.scene);
         setStatus('ready');
+        scheduleRender();
       },
       undefined,
       (err) => {
@@ -179,6 +182,40 @@ export function SiliconViewport3D({
       }
     );
 
+    let rafId = 0;
+    let framePending = false;
+    let interacting = false;
+
+    const renderFrame = () => {
+      framePending = false;
+      if (disposed) return;
+      const moved = controls.update();
+      renderer.render(scene, camera);
+      if (interacting || moved) {
+        scheduleRender();
+      }
+    };
+
+    const scheduleRender = () => {
+      if (disposed || framePending) return;
+      framePending = true;
+      rafId = requestAnimationFrame(renderFrame);
+    };
+
+    requestRenderRef.current = scheduleRender;
+
+    const onStart = () => {
+      interacting = true;
+      scheduleRender();
+    };
+    const onEnd = () => {
+      interacting = false;
+      scheduleRender();
+    };
+    controls.addEventListener('start', onStart);
+    controls.addEventListener('end', onEnd);
+    controls.addEventListener('change', scheduleRender);
+
     const ro = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const w = Math.max(10, Math.floor(entry.contentRect.width));
@@ -186,21 +223,19 @@ export function SiliconViewport3D({
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        scheduleRender();
       }
     });
     ro.observe(container);
-
-    let rafId = 0;
-    const animate = () => {
-      rafId = requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    };
-    animate();
+    scheduleRender();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(rafId);
+      controls.removeEventListener('start', onStart);
+      controls.removeEventListener('end', onEnd);
+      controls.removeEventListener('change', scheduleRender);
+      requestRenderRef.current = () => {};
       ro.disconnect();
       controls.dispose();
       scene.traverse((obj) => {
@@ -212,6 +247,8 @@ export function SiliconViewport3D({
         }
       });
       renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
       layerNodesRef.current.clear();
     };
   }, [modelUrl]);
@@ -235,6 +272,7 @@ export function SiliconViewport3D({
 
     // Cutaway plane slides along world X from +13 (full chip visible) to -12
     clipPlaneRef.current.constant = -12.5 + cutawayFraction * 25.5;
+    requestRenderRef.current();
   }, [cutawayFraction, explodeAmount, status, visibleLayers]);
 
   // Update glowing 3D overlay when a specific net is selected
@@ -247,7 +285,10 @@ export function SiliconViewport3D({
       (child.material as THREE.Material)?.dispose();
       group.remove(child);
     }
-    if (selectedNetId === null) return;
+    if (selectedNetId === null) {
+      requestRenderRef.current();
+      return;
+    }
 
     const [x0, y0, x1, y1] = layout.dieBox;
     const cx = (x0 + x1) * 0.5;
@@ -287,6 +328,7 @@ export function SiliconViewport3D({
         group.add(mesh);
       }
     }
+    requestRenderRef.current();
   }, [explodeAmount, layout, selectedNetId, status, visibleLayers]);
 
   return (
@@ -315,42 +357,42 @@ export function SiliconViewport3D({
       )}
 
       {/* Floating dark HUD: camera presets */}
-      <div className="absolute right-3 top-3 flex items-center gap-1 rounded-md border border-[#263148] bg-[#0F1624]/90 p-1 backdrop-blur-xs">
+      <div className="absolute right-3 top-3 flex items-center gap-1 rounded-[10px] border border-ds-scope-border bg-ds-scope-panel/95 p-1 backdrop-blur-xs">
         <button
           type="button"
           onClick={() => setCameraPreset('iso')}
-          className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#CBD5E1] hover:bg-[#1E293B] hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-[7px] px-3 py-2 font-ds-mono text-xs font-semibold text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <Box className="h-3 w-3" strokeWidth={1.7} />
+          <Box className="h-3.5 w-3.5" strokeWidth={1.9} />
           Isometric
         </button>
         <button
           type="button"
           onClick={() => setCameraPreset('top')}
-          className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#CBD5E1] hover:bg-[#1E293B] hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-[7px] px-3 py-2 font-ds-mono text-xs font-semibold text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <ArrowDownToLine className="h-3 w-3" strokeWidth={1.7} />
+          <ArrowDownToLine className="h-3.5 w-3.5" strokeWidth={1.9} />
           Top
         </button>
         <button
           type="button"
           onClick={() => setCameraPreset('side')}
-          className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#CBD5E1] hover:bg-[#1E293B] hover:text-white"
+          className="inline-flex items-center gap-1.5 rounded-[7px] px-3 py-2 font-ds-mono text-xs font-semibold text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <Slice className="h-3 w-3" strokeWidth={1.7} />
+          <Slice className="h-3.5 w-3.5" strokeWidth={1.9} />
           Stack
         </button>
         <button
           type="button"
           title="Reset camera"
           onClick={() => setCameraPreset('iso')}
-          className="rounded p-1 text-[#94A3B8] hover:bg-[#1E293B] hover:text-white"
+          className="rounded-[7px] p-2 text-[#E2E8F0] hover:bg-[#1E293B] hover:text-white"
         >
-          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.7} />
+          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.9} />
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 rounded border border-[#263148] bg-[#0F1624]/88 px-2.5 py-1 font-mono text-[11px] text-[#94A3B8]">
+      <div className="pointer-events-none absolute bottom-3 left-3 rounded-[9px] border border-ds-scope-border bg-ds-scope-panel/92 px-3 py-2 font-ds-mono text-xs text-[#E2E8F0]">
         Drag to orbit, right-drag to pan, scroll to zoom
       </div>
     </div>
