@@ -6,7 +6,7 @@ import { outputCurveUa } from '../../lib/mosfet';
 type NfetData = MosfetSweepsData['nfet'];
 type InverterData = MosfetSweepsData['inverter'];
 
-interface Frame {
+export interface Frame {
   w: number;
   h: number;
   pl: number;
@@ -15,24 +15,24 @@ interface Frame {
   pb: number;
 }
 
-const FRAME: Frame = { w: 560, h: 320, pl: 58, pr: 20, pt: 18, pb: 46 };
+export const FRAME: Frame = { w: 560, h: 320, pl: 58, pr: 20, pt: 18, pb: 46 };
 
-function scale(domain: [number, number], range: [number, number]) {
+export function scale(domain: [number, number], range: [number, number]) {
   const span = domain[1] - domain[0] || 1;
   return (v: number) => range[0] + ((v - domain[0]) / span) * (range[1] - range[0]);
 }
 
-function linePath(xs: readonly number[], ys: readonly number[], sx: (v: number) => number, sy: (v: number) => number) {
+export function linePath(xs: readonly number[], ys: readonly number[], sx: (v: number) => number, sy: (v: number) => number) {
   return xs.map((x, i) => `${i === 0 ? 'M' : 'L'} ${sx(x).toFixed(1)} ${sy(ys[i]).toFixed(1)}`).join(' ');
 }
 
-const axisText = {
+export const axisText = {
   fontFamily: TYPOGRAPHY.mono,
   fontSize: 12,
   fill: INK.muted,
 } as const;
 
-function ChartShell({
+export function ChartShell({
   frame,
   label,
   xTicks,

@@ -874,6 +874,10 @@ function CmosLabs({ sweeps }: { sweeps: MosfetSweepsData }) {
           analysis. Sum the leakage and the switching current of every gate and you have the power budget.
         </p>
         <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/learn/gates/pairs" className="ds-btn ds-btn-compact no-underline">
+            <span>Build gates from pairs like this</span>
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
+          </Link>
           <Link to="/learn/timing/paths" className="ds-btn ds-btn-compact no-underline">
             <span>See delay become Timing (STA)</span>
             <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
@@ -884,8 +888,9 @@ function CmosLabs({ sweeps }: { sweeps: MosfetSweepsData }) {
           </Link>
         </div>
         <p className="prose-measure mt-5 text-[14.5px] leading-relaxed text-ds-muted">
-          Next in the course arc: Logic Gates and Standard Cells, where pairs like this one are combined into
-          NAND, NOR, and flip-flops. That topic is planned and not yet written.
+          Next in the course: Logic Gates and Standard Cells, where pairs like this one are combined into NAND
+          and NOR gates, then into the flip-flop that remembers a bit, then packaged as the cells a chip is
+          assembled from.
         </p>
       </section>
     </>

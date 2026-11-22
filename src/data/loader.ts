@@ -1,4 +1,6 @@
 import type {
+  CellLibraryData,
+  GateSweepsData,
   Layout2DData,
   ManifestData,
   MosfetSweepsData,
@@ -55,6 +57,14 @@ export function loadSpiceSweeps(): Promise<SpiceSweepsData> {
 
 export function loadMosfetSweeps(): Promise<MosfetSweepsData> {
   return fetchJson<MosfetSweepsData>('/data/physics/mosfet_sweeps.json');
+}
+
+export function loadGateSweeps(): Promise<GateSweepsData> {
+  return fetchJson<GateSweepsData>('/data/physics/gate_sweeps.json');
+}
+
+export function loadCellLibrary(): Promise<CellLibraryData> {
+  return fetchJson<CellLibraryData>('/data/cells/library.json');
 }
 
 export function loadYosysLec(): Promise<YosysLecData> {

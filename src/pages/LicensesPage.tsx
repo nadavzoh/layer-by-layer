@@ -57,6 +57,16 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
                 </td>
                 <td className="px-4 py-3.5 font-ds-mono text-xs font-semibold text-ds-ink">Apache-2.0</td>
               </tr>
+              <tr>
+                <td className="px-5 py-3.5 font-bold text-ds-ink">
+                  SKY130 high-density standard cell library (sky130_fd_sc_hd)
+                </td>
+                <td className="px-4 py-3.5 text-ds-muted">
+                  Google / SkyWater Technology Foundry. Liberty, LEF, GDS, and CDL views as shipped with
+                  OpenROAD-flow-scripts, excerpted and simulated offline for the Gates &amp; Standard Cells topic
+                </td>
+                <td className="px-4 py-3.5 font-ds-mono text-xs font-semibold text-ds-ink">Apache-2.0</td>
+              </tr>
               {manifest.specimens.map((sp) => (
                 <tr key={sp.id}>
                   <td className="px-5 py-3.5 font-bold text-ds-ink">
@@ -89,10 +99,10 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
                 <strong className="text-ds-ink">Yosys</strong> (synthesis &amp; formal LEC proofs) - ISC License
               </li>
               <li>
-                <strong className="text-ds-ink">ngspice-36</strong> (offline RC, crosstalk, and transistor SPICE sweeps) - Modified BSD License
+                <strong className="text-ds-ink">ngspice-36</strong> (offline RC, crosstalk, transistor, gate, and flip-flop SPICE sweeps) - Modified BSD License
               </li>
               <li>
-                <strong className="text-ds-ink">KLayout</strong> (offline GDS merge) - GPL-2.0+ (not
+                <strong className="text-ds-ink">KLayout</strong> (offline GDS merge and cell layout extraction) - GPL-2.0+ (not
                 linked into web bundle)
               </li>
               <li>

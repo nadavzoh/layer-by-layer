@@ -191,7 +191,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
   },
   {
     term: 'Signoff Domain',
-    definition: 'A verification discipline that answers a specific correctness, electrical, or manufacturing safety question before tapeout (timing, noise, power, reliability, physical verification, and logical equivalence). Earlier flow stages often run fast approximations; formal signoff is the final gate.',
+    definition: 'A verification discipline that answers a specific correctness, electrical, or manufacturing safety question before tapeout (timing, noise, power, reliability, physical verification, and logical equivalence). Earlier flow stages often run fast approximations; signoff is the final check.',
     category: 'Project Vocabulary',
   },
   {
@@ -281,8 +281,50 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'NAND & NOR Gates',
+    definition: 'The two basic CMOS logic gates. A NAND output is 0 only when every input is 1 (NMOS transistors in series, PMOS in parallel). A NOR output is 0 when any input is 1 (NMOS in parallel, PMOS in series). Either one alone can build any logic function.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Flip-Flop',
+    shortForm: 'flop, register, FF',
+    definition: 'A cell that stores one bit. It copies its data input D to its output Q at the rising edge of the clock and holds that value until the next rising edge. Cells with memory are called sequential; cells without are combinational.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Clock-to-Q Delay',
+    definition: 'The time from the clock edge at a flip-flop to the new value appearing on its output Q. It is the first delay on every timing path.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Metastability',
+    definition: 'The hesitation of a flip-flop whose data changed inside its setup and hold window: the internal node balances between 0 and 1 for an unpredictable time before settling. Signals unrelated to the clock are passed through two flip-flops in a row, a synchronizer, to contain it.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Standard Cell',
     definition: 'A pre-designed, pre-characterized building block (like a 2-input NAND gate, full adder, or D flip-flop) with uniform height so cells snap cleanly into horizontal rows on the chip.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Drive Strength',
+    shortForm: 'X1, X2, X4',
+    definition: 'The size of a cell\'s output transistors, written as a suffix on the cell name (nand2_1, nand2_4). A stronger cell charges a heavy load sooner but takes more area, leaks more, and presents a larger load to the gate before it. Choosing it per gate is called sizing.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Timing Arc',
+    definition: 'One input-to-output relationship inside a cell, with its own delay and slew tables in the Liberty file. A two-input NAND has two arcs; a flip-flop has a clock-to-Q arc plus setup and hold checks.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'LEF (Library Exchange Format)',
+    definition: 'A text file describing each cell as place and route sees it: its outline, the shapes of its pins, and the areas wires must avoid. The technology LEF adds the placement site and the routing layers. The full transistor-level drawing stays in the GDS file.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Characterization',
+    definition: 'Producing a Liberty file by simulating every cell at the transistor level across a grid of input slews and output loads, once per process, voltage, and temperature corner.',
     category: 'Chip & Signoff Basics',
   },
   {

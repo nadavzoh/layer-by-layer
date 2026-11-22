@@ -431,3 +431,215 @@ export interface MosfetSweepsData {
     sampleNetlist: string;
   };
 }
+
+/* -------------------------------------------------------------------------- */
+/* Logic Gates & Standard Cells                                                */
+/* -------------------------------------------------------------------------- */
+
+export type LogicState = Record<string, number>;
+
+export interface GateTransition {
+  from: LogicState;
+  to: LogicState;
+  /** Input pin that changed */
+  pin: string;
+  outputSwitches: boolean;
+  delayPs: number | null;
+  /** Same arc read from the Liberty table at the same input slew and load */
+  libertyDelayPs: number | null;
+  tPs: number[];
+  vIn: number[];
+  vOut: number[];
+}
+
+export interface GateSimulation {
+  cell: string;
+  inputs: string[];
+  internalNodes: string[];
+  devices: {
+    name: string;
+    type: 'nmos' | 'pmos';
+    model: string;
+    gate: string;
+    drain: string;
+    source: string;
+    widthUm: number;
+    lengthUm: number;
+    fingers: number;
+  }[];
+  static: {
+    inputs: LogicState;
+    outV: number;
+    leakagePa: number;
+    libertyLeakagePa: number | null;
+    internalV: Record<string, number>;
+  }[];
+  transitions: GateTransition[];
+}
+
+export interface FlopCaptureRun {
+  /** Time of the data edge relative to the clock edge, 50% to 50% (negative is before) */
+  offsetPs: number;
+  captured: boolean;
+  clkToQPs: number | null;
+  /** Master latch node and Q in hundredths of a volt, on the window grid */
+  masterCv: number[];
+  qCv: number[];
+}
+
+export interface FlopWindowSweep {
+  dataEdge: 'rising' | 'falling';
+  nominalClkToQPs: number | null;
+  measuredSetupPs: number | null;
+  lastCapturedOffsetPs: number;
+  libertySetupPs: number | null;
+  libertyHoldPs: number | null;
+  libertyClkToQPs: number | null;
+  runs: FlopCaptureRun[];
+  hold: {
+    nominalClkToQPs: number | null;
+    measuredHoldPs: number | null;
+    runs: { offsetPs: number; capturedOld: boolean; clkToQPs: number | null }[];
+  };
+}
+
+export interface GateSweepsData {
+  simulator: string;
+  pdkReference: string;
+  netlistSource: string;
+  vddV: number;
+  inputSlewPs: number;
+  loadCapFf: number;
+  gates: { inv: GateSimulation; nand2: GateSimulation; nor2: GateSimulation };
+  flop: {
+    cell: string;
+    transistorCount: number;
+    loadCapFf: number;
+    edgeSlewPs: number;
+    story: {
+      periodNs: number;
+      stepNs: number;
+      stopNs: number;
+      risingEdgesNs: number[];
+      dataEdgesNs: { tNs: number; to: number }[];
+      signals: { clk: number[]; d: number[]; master: number[]; slave: number[]; q: number[] };
+    };
+    window: {
+      startPs: number;
+      stepPs: number;
+      clockEdgeRampPs: number;
+      dataEdgeRampPs: number;
+      clockFallPs: number;
+      testEdgeNs: number;
+      rising: FlopWindowSweep;
+      falling: FlopWindowSweep;
+    };
+  };
+}
+
+export interface LibertyArc {
+  from: string;
+  to: string;
+  sense: string;
+  type: string;
+  /** Input transition axis (20% to 80%), ns */
+  slewNs: number[];
+  /** Output load axis, pF */
+  loadPf: number[];
+  /** Tables indexed [slewIndex][loadIndex], ns */
+  cellRiseNs: number[][] | null;
+  cellFallNs: number[][] | null;
+  riseTransitionNs: number[][] | null;
+  fallTransitionNs: number[][] | null;
+}
+
+export interface LefShape {
+  layer: string;
+  /** x0, y0, x1, y1 in um */
+  rect: [number, number, number, number];
+}
+
+export interface LibraryCell {
+  name: string;
+  shortName: string;
+  areaUm2: number | null;
+  footprint: string | null;
+  leakageNw: number | null;
+  leakageStates: { when: string; nW: number }[];
+  sequential: { clockedOn: string; nextState: string } | null;
+  pins: {
+    name: string;
+    direction: string;
+    capacitancePf: number | null;
+    isClock: boolean;
+    maxCapacitancePf: number | null;
+    function: string | null;
+  }[];
+  arcs: LibertyArc[];
+  constraints: {
+    type: 'setup_rising' | 'hold_rising';
+    pin: string;
+    relatedPin: string;
+    clockSlewNs: number[];
+    dataSlewNs: number[];
+    riseNs: number[][] | null;
+    fallNs: number[][] | null;
+  }[];
+  lef: {
+    class: string;
+    site: string;
+    widthUm: number;
+    heightUm: number;
+    pins: { name: string; direction: string; use: string; shapes: LefShape[] }[];
+    obstructions: LefShape[];
+  };
+  siteCount: number;
+  devices: { name: string; type: 'nmos' | 'pmos'; widthUm: number; lengthUm: number; fingers: number }[];
+  layout: {
+    bbox: [number, number, number, number];
+    /** Per drawn layer, polygons as flat x, y lists in um */
+    layers: Record<string, number[][]>;
+    labels: { text: string; layer: string; x: number; y: number }[];
+  } | null;
+}
+
+export interface FileExcerptSegment {
+  /** Annotation key, or 'omitted' for a gap that is not shown */
+  id: string;
+  startLine?: number;
+  text?: string;
+  omittedLines?: number;
+  note?: string;
+}
+
+export interface CellLibraryData {
+  library: {
+    name: string;
+    cellCount: number;
+    familyCount: number;
+    families: Record<string, number[]>;
+    corner: { process: string; voltageV: number; temperatureC: number };
+    units: { time: string; voltage: string; leakagePower: string; capacitance: string };
+    thresholds: { delayPct: number; slewLowerPct: number; slewUpperPct: number };
+    site: { name: string; widthUm: number; heightUm: number };
+    files: Record<string, { name: string; bytes: number; lines?: number }>;
+  };
+  cells: Record<string, LibraryCell>;
+  excerpts: {
+    cell: string;
+    liberty: FileExcerptSegment[];
+    techLef: FileExcerptSegment[];
+    lef: FileExcerptSegment[];
+    cdl: FileExcerptSegment[];
+    netlistInstance: { file: string; startLine: number; text: string } | null;
+  };
+  usage: {
+    specimenId: string;
+    instanceCount: number;
+    logicInstanceCount: number;
+    distinctCells: number;
+    top: { cell: string; count: number }[];
+    counts: Record<string, number>;
+    flopCount: number;
+  }[];
+}

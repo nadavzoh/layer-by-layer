@@ -199,6 +199,11 @@ All shared tokens, primitives, and isometric geometry math live in `src/design-s
 - `src/design-system/isometric.ts`: Reusable 3/4 cutaway projection helpers (`projectIso`, `buildIsoBoxFaces`, `formatSvgPoints`, `frontWallTiltDeg`).
 - `src/design-system/index.ts`: Barrel export for TypeScript code.
 
+Shared course-page building blocks live in `src/components/course/`:
+- `prose.tsx`: `PROSE`, `SectionHeading`, `LoadingNote`, and `Meter` for page text and lab readouts.
+- `FileAnatomy.tsx`: "The files". A verbatim file excerpt with real line numbers, cut by a bake script, where each part is selectable and explained beside it with the tool that reads it. Omitted lines are always counted and shown.
+- `TopicElements.tsx`: `DependsOnThis` (a three-column table: downstream step, what it reads, when it must rerun), `WordsYoullHear` (term, how it is said, meaning), and `RunItYourself` (a collapsed, optional box of exact commands for the open-source tools, each tested before it ships).
+
 ## Elevation & Depth
 
 Depth is strictly **tactile and structural** using solid hard-offset shadows and crisp ink strokes rather than diffuse drop shadows or dark-mode glow halos. Surfaces sit cleanly stacked like layered cardstock and hardware keycaps on a drafting mat.

@@ -20,6 +20,11 @@ const PhysicalVerificationPage = lazy(() => import('./pages/PhysicalVerification
 const LecChapterPage = lazy(() => import('./pages/LecChapterPage').then((m) => ({ default: m.LecChapterPage })));
 const SiliconExplorerPage = lazy(() => import('./pages/SiliconExplorerPage').then((m) => ({ default: m.SiliconExplorerPage })));
 const LicensesPage = lazy(() => import('./pages/LicensesPage').then((m) => ({ default: m.LicensesPage })));
+const GatePairsPage = lazy(() => import('./pages/GatesTopicPages').then((m) => ({ default: m.GatePairsPage })));
+const GateFlipFlopPage = lazy(() => import('./pages/GatesTopicPages').then((m) => ({ default: m.GateFlipFlopPage })));
+const GateCaptureWindowPage = lazy(() => import('./pages/GatesTopicPages').then((m) => ({ default: m.GateCaptureWindowPage })));
+const GateCellPage = lazy(() => import('./pages/CellsTopicPages').then((m) => ({ default: m.GateCellPage })));
+const GateLibraryFilesPage = lazy(() => import('./pages/CellsTopicPages').then((m) => ({ default: m.GateLibraryFilesPage })));
 const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
 const TransistorBuildPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorBuildPage })));
 const TransistorOperatePage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorOperatePage })));
@@ -158,6 +163,22 @@ export function App() {
               }
             />
             <Route path="/learn/transistors" element={<Navigate to="/learn/transistors/switch" replace />} />
+
+            {topicRoutes('gates', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'pairs':
+                  return <GatePairsPage {...props} />;
+                case 'flip-flop':
+                  return <GateFlipFlopPage {...props} />;
+                case 'capture-window':
+                  return <GateCaptureWindowPage {...props} />;
+                case 'cell':
+                  return <GateCellPage {...props} />;
+                default:
+                  return <GateLibraryFilesPage {...props} />;
+              }
+            })}
 
             {topicRoutes('equivalence', (pageSlug) => (
               <LecChapterPage
