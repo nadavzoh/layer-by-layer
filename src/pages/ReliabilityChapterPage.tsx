@@ -34,7 +34,7 @@ const RELIABILITY_QUESTIONS: CheckQuestion[] = [
     ],
     correctId: 'c',
     explanation:
-      'Because MTTF scales inversely with J^n (typically n = 1.5 to 2 for aluminum/copper interconnect), cutting current density J in half gives a 4x lifetime multiplier at constant temperature - and lower resistance also trims self-heating temperature T inside the exponential term.',
+      'Because MTTF scales inversely with J^n (n is usually quoted between 1 and 2 for aluminum and copper interconnect, and is 2 here), cutting current density J in half gives a 4x lifetime multiplier at constant temperature - and lower resistance also trims self-heating temperature T inside the exponential term.',
   },
   {
     id: 'rel-q2',
@@ -183,8 +183,9 @@ export function ReliabilityChapterPage({
             Passing timing and DRC on Day 1 is not enough if a chip wears out after 18 months in a phone,
             server, or car. Reliability signoff verifies two long-term wear-out mechanisms: microscopic{' '}
             <strong className="text-ds-ink">electromigration (EM)</strong> that physically pushes metal atoms
-            until wires snap open, and <strong className="text-ds-ink">transistor aging (BTI / HCI)</strong>{' '}
-            that gradually slows logic gates down over a 5 to 10-year product lifetime.
+            until wires snap open, and <strong className="text-ds-ink">transistor aging</strong>, chiefly bias
+            temperature instability (BTI) and hot carrier injection (HCI), which gradually slows logic gates down
+            over a 5 to 10-year product lifetime.
           </p>
         ) : undefined
       }
@@ -209,7 +210,7 @@ export function ReliabilityChapterPage({
           tools={{
             category: 'Electromigration (EM) & Aging Reliability Analyzer',
             openSource: 'No full open-source EM/aging signoff engine (modeled analytically here on SKY130 geometry)',
-            commercialExamples: 'RedHawk-SC EM (Ansys), Voltus EM / RelXpert (Cadence), PrimeWave / StarRC EM (Synopsys)',
+            commercialExamples: 'RedHawk-SC (Ansys, now part of Synopsys), Voltus and RelXpert (Cadence)',
           }}
           realResults="Lists of metal segments and vias exceeding foundry DC/RMS/Peak current limits (which engineers fix by widening straps or adding multi-cut vias), plus aged setup slack tables."
         />
@@ -220,12 +221,19 @@ export function ReliabilityChapterPage({
         <section className="mt-8">
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
-              Think of electrical current inside a microscopic wire like a fast-moving river of electrons slamming
-              against metal atoms. When current density (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">J = I / Area</code>)
-              gets too high, momentum transfer gradually shoves metal atoms downstream, carving out an open{' '}
+              Current in a wire is a flow of electrons, and every electron that collides with a metal atom gives
+              it a small push. When current density (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">J = I / Area</code>)
+              gets too high, those pushes gradually move metal atoms downstream, carving out an open{' '}
               <strong className="text-ds-ink">void</strong> at one end and piling up a shorting{' '}
               <strong className="text-ds-ink">hillock</strong> at the other. Worse, temperature accelerates atom
-              diffusion exponentially. Explore Black&apos;s Equation below on real SKY130 metal thicknesses.
+              diffusion exponentially.
+            </p>
+            <p className="mt-3 text-[16px] text-ds-ink-body">
+              Black&apos;s equation estimates how long a wire lasts:{' '}
+              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">MTTF = A * J^(-n) * exp(Ea / (k * T))</code>.
+              MTTF is the mean time to failure, J the current density, n an exponent between 1 and 2, Ea the
+              activation energy of the metal, k Boltzmann&apos;s constant, T the temperature in kelvin, and A a
+              constant of the process. The lab applies it to real SKY130 metal thicknesses.
             </p>
           </div>
 
@@ -510,9 +518,20 @@ export function ReliabilityChapterPage({
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
               Every transistor degrades fastest during its first months of hot, high-voltage operation and then
-              follows a sublinear power-law slowdown over 10 years. See how aging shifts the real critical setup
-              path of <strong className="text-ds-ink">{activeSpecimen.name}</strong> from Day 1 to Year 10.
+              follows a sublinear power-law slowdown over 10 years. The lab takes the critical path, the slowest
+              flip-flop to flip-flop path, of <strong className="text-ds-ink">{activeSpecimen.name}</strong> and
+              shows how aging shifts it from Day 1 to Year 10. The extra slack demanded on Day 1 so that the path
+              still passes at the end of the product&apos;s life is called the aging guardband. The curve models BTI
+              only.
             </p>
+            {agingCurve.freshSlack < 0 && (
+              <p className="mt-3 text-[16px] text-ds-ink-body">
+                This specimen was built with a clock period it does not quite meet, so its critical path is
+                already {(-agingCurve.freshSlack * 1000).toFixed(0)} ps late on Day 1.
+                Here aging has no margin to consume and only deepens the violation. Switch to the Micro-Circuit
+                to see a path that starts with margin.
+              </p>
+            )}
           </div>
 
           <LabFrame

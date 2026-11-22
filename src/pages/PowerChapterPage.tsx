@@ -33,7 +33,7 @@ const POWER_QUESTIONS: CheckQuestion[] = [
     ],
     correctId: 'b',
     explanation:
-      'Dynamic power is proportional to V squared. That quadratic leverage is why mobile processors aggressively scale down voltage whenever workload permits (DVFS) - trading off slightly slower transistor switching for dramatic battery savings.',
+      'Dynamic power is proportional to V squared. That quadratic leverage is why mobile processors aggressively scale down voltage whenever workload permits (dynamic voltage and frequency scaling, DVFS) - trading off slightly slower transistor switching for dramatic battery savings.',
   },
   {
     id: 'pwr-q2',
@@ -163,7 +163,7 @@ export function PowerChapterPage({
       lead={
         isFirst ? (
           <p>
-            Every switching gate pulls bursts of current through the chip&apos;s copper Power Delivery Network (PDN).
+            Every switching gate pulls bursts of current through the chip&apos;s metal power delivery network (PDN).
             Power verification answers two tightly coupled questions: how much total thermal and battery power
             the chip dissipates, and whether Ohm&apos;s law (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">V = I * R</code>)
             across the metal power grid causes local supply voltage (<strong className="text-ds-ink">IR drop</strong>)
@@ -192,7 +192,7 @@ export function PowerChapterPage({
           tools={{
             category: 'Power & Rail Integrity (IR-Drop) Signoff Analyzer',
             openSource: 'OpenSTA (power) + PDNSim (embedded in OpenROAD)',
-            commercialExamples: 'RedHawk-SC (Ansys), Voltus (Cadence), PrimePower (Synopsys)',
+            commercialExamples: 'RedHawk-SC (Ansys, now part of Synopsys), Voltus (Cadence), PrimePower (Synopsys)',
           }}
           realResults="Watt/milliwatt totals split by Sequential, Combinational, and Clock groups, paired with a spatial voltage-drop map highlighting the worst-case millivolt drop on the die."
         />
@@ -349,7 +349,7 @@ export function PowerChapterPage({
                       <div className="flex justify-between py-2.5">
                         <dt className="text-[#B8C4D8]">% of 1.8 V Supply</dt>
                         <dd className="font-bold text-ds-mint">
-                          {((power.worstIrDropMv / (power.vddNominalV * 1000)) * 100).toFixed(3)}% (PASS)
+                          {((power.worstIrDropMv / (power.vddNominalV * 1000)) * 100).toFixed(3)}%
                         </dd>
                       </div>
                     </dl>
@@ -404,8 +404,15 @@ export function PowerChapterPage({
               (charging and discharging wire/pin capacitances plus brief short-circuit current inside switching
               gates) follows <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">P_dyn = alpha * C * V^2 * f</code>.{' '}
               <strong className="text-ds-ink">Leakage power</strong> is subthreshold current trickling through
-              &ldquo;off&rdquo; transistors even when idle - small at room temperature on 130 nm silicon, yet rising
-              exponentially as silicon heats up or shrinks to advanced FinFET/GAA nodes.
+              &ldquo;off&rdquo; transistors even when idle. It is small at room temperature on 130 nm silicon, but it
+              rises steeply as silicon heats up, and it grew with every smaller planar process until it rivalled
+              dynamic power. Curbing it is one reason the industry moved to FinFET transistors, whose gate wraps
+              the channel on three sides.
+            </p>
+            <p className="mt-3 text-[16px] text-ds-ink-body">
+              The report below splits dynamic power in two. <strong className="text-ds-ink">Switching power</strong>{' '}
+              charges the wires and input pins between cells. <strong className="text-ds-ink">Internal power</strong>{' '}
+              is what each cell spends inside itself while it switches.
             </p>
           </div>
 
@@ -476,7 +483,7 @@ export function PowerChapterPage({
                           </span>
                           <span className="inline-flex items-center gap-1.5">
                             <span className="h-3 w-3 rounded-[3px] border border-ds-ink-line bg-ds-amber" />
-                            Leakage ({(power.leakagePowerMw * 1e6).toFixed(1)} pW)
+                            Leakage ({power.leakagePowerMw > 0 ? `${(power.leakagePowerMw * 1e6).toFixed(0)} nW` : 'below 1 nW'})
                           </span>
                         </div>
                       </div>
@@ -615,6 +622,11 @@ export function PowerChapterPage({
                         onChange={(e) => setTempC(parseInt(e.target.value, 10))}
                         className="ds-slider ds-slider-amber mt-2.5 w-full"
                       />
+                      <p className="mt-2.5 font-ds-sans text-[13px] leading-snug text-ds-muted">
+                        Illustrative: this model sets leakage to 1.5% of dynamic power so that its temperature
+                        trend is visible. The real leakage of this 130 nm design, in the report on the left, is
+                        thousands of times smaller.
+                      </p>
                     </div>
                   </div>
                 </div>

@@ -23,14 +23,14 @@ const LEC_QUESTIONS: CheckQuestion[] = [
     options: [
       {
         id: 'a',
-        label: 'Simulation can only test a tiny fraction of all 2^N input states. Formal LEC uses a miter circuit and Boolean SAT/BDD solvers to mathematically prove 100% equivalence for EVERY possible input vector - or immediately print a counterexample.',
+        label: 'Simulation can only test a tiny fraction of all 2^N input states. Formal LEC uses a miter circuit and a Boolean solver to prove equivalence for every possible input, or to return a counterexample when one exists.',
       },
       { id: 'b', label: 'LEC measures metal wire resistance and setup timing slack.' },
       { id: 'c', label: 'Gate-level simulation cannot read Verilog files.' },
     ],
     correctId: 'a',
     explanation:
-      'A 64-bit datapath has more input combinations than atoms in the observable universe. Formal LEC breaks the chip at flip-flop boundaries ("key points") and mathematically proves every combinational logic cone identical across all 2^N combinations without writing a single test vector.',
+      'An adder with two 64-bit inputs has 2^128 input combinations, far more than any simulation could ever run. Formal LEC cuts the design at its flip-flops, which the tools call key points, leaving blocks of pure logic between them, and proves each block identical for every input without a single test vector. On very hard logic a solver can also run out of time and report no answer, which is treated as unproven.',
   },
   {
     id: 'lec-q2',
@@ -40,7 +40,7 @@ const LEC_QUESTIONS: CheckQuestion[] = [
       { id: 'a', label: 'The solver timed out and could not decide.' },
       {
         id: 'b',
-        label: 'No input assignment exists anywhere that makes G differ from R - the two circuits are 100% logically equivalent.',
+        label: 'No input assignment exists anywhere that makes G differ from R - the two circuits are logically equivalent.',
       },
       { id: 'c', label: 'A counterexample bug was found.' },
     ],
@@ -48,12 +48,29 @@ const LEC_QUESTIONS: CheckQuestion[] = [
     explanation:
       'The SAT solver tries its hardest to make the miter XOR output equal 1 (meaning Gold != Revised). When it proves that M == 1 is UNSATISFIABLE (UNSAT), no disagreement can ever occur for any input bit pattern.',
   },
+  {
+    id: 'lec-q3',
+    prompt:
+      'The clean run ends with "Of those cells 8 are proven and 0 are unproven." Suppose a later run of the same check ended with "7 are proven and 1 are unproven." What should the team conclude?',
+    options: [
+      { id: 'a', label: 'The designs are equivalent enough: 7 of 8 is a pass.' },
+      {
+        id: 'b',
+        label: 'Equivalence is not established. Either the two designs really differ at that point or the solver could not finish, and it has to be resolved before signoff.',
+      },
+      { id: 'c', label: 'One flip-flop was removed from the design, which is harmless.' },
+    ],
+    correctId: 'b',
+    explanation:
+      'A formal check passes only when every compared point is proven. One unproven point means the tool has no proof there. It may have found a real difference, in which case it can print the inputs that expose it, or it may have run out of effort on hard logic. Either way the netlist is not signed off until that point is explained.',
+  },
 ];
 
 /** Which page of the topic each self-check question belongs to */
 const QUESTION_PAGE: Record<string, string> = {
   'lec-q1': 'miter',
-  'lec-q2': 'proof',
+  'lec-q2': 'miter',
+  'lec-q3': 'proof',
 };
 
 type VariantId = 'valid_nand' | 'valid_eco' | 'bug_xnor' | 'bug_stuck_en';
@@ -69,10 +86,10 @@ interface VariantSpec {
 const VARIANTS: VariantSpec[] = [
   {
     id: 'valid_nand',
-    label: 'Valid Rewrite: De Morgan NAND/INV',
+    label: 'Valid Rewrite: De Morgan NOR',
     formula: '!( !(a ^ b) | !en )',
     description:
-      'Synthesis replaced AND2 with inverted-input NOR/NAND standard cells for better drive strength. Structure changed, truth table is identical.',
+      "Synthesis replaced the AND gate with a NOR gate fed by inverted inputs, which De Morgan's rule says is the same function. The structure changed; the truth table is identical.",
     evalFn: (a, b, en) => ((a ^ b) & en) & 1,
   },
   {
@@ -96,7 +113,7 @@ const VARIANTS: VariantSpec[] = [
     label: 'Injected Bug: Broken Enable Tie-Low',
     formula: '(a ^ b) & 0',
     description:
-      'A mis-wired tie cell tied the enable pin to VSS (0). Passes half of all random tests where en = 0 or a == b, yet fails silently otherwise!',
+      'A mis-wired tie cell tied the enable pin to VSS (0). The result still agrees with the golden circuit on 6 of the 8 input combinations, every one where en = 0 or a equals b, so most random tests pass.',
     evalFn: () => 0,
   },
 ];
@@ -157,11 +174,13 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
       lead={
         isFirst ? (
           <p>
-            Between RTL and final routed silicon, automated synthesis, clock-tree insertion, buffer cloning,
-            and manual timing ECOs rewrite your circuit thousands of times.{' '}
-            <strong className="text-ds-ink">Logical Equivalence Checking (LEC)</strong> uses mathematical
-            Boolean proof engines (SAT solvers) to guarantee that the final post-route gate netlist still
-            computes the exact same Boolean function as your golden RTL for every possible input state.
+            Between the RTL and the finished chip, the tools rewrite the circuit many times over. Synthesis
+            turns the RTL description into a netlist, a list of gates and the wires between them. Later steps
+            add clock buffers, resize gates, and apply late hand edits called engineering change orders (ECOs).{' '}
+            <strong className="text-ds-ink">Logical Equivalence Checking (LEC)</strong> proves that the final
+            netlist, taken after routing, still computes the same Boolean function as the golden RTL for every
+            possible input. It does so with a SAT solver, a program that either finds an input that makes a
+            logic expression true or proves that no such input exists.
           </p>
         ) : undefined
       }
@@ -169,7 +188,7 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
 
       {isFirst && (
         <DomainDossier
-          question="After synthesis, scan insertion, clock tree synthesis, and timing ECOs have reshaped the gates, is our final gate-level netlist 100% mathematically equivalent to the golden RTL?"
+          question="After synthesis, clock tree synthesis, and timing ECOs have reshaped the gates, does the final gate-level netlist still compute exactly what the golden RTL describes?"
           flowPosition="Runs twice: first right after Logic Synthesis (RTL vs. Synthesized Netlist), and again at Signoff after final Routing & ECOs (RTL vs. Post-Route Netlist)."
           inputsOutputs={{
             inputs: [
@@ -202,8 +221,8 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
               <strong className="text-ds-ink">Revised</strong> circuits, and feeds their outputs into a single{' '}
               <strong className="text-ds-ink">Miter XOR</strong> gate. If a SAT solver proves the XOR can never
               output <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code> (<strong className="text-ds-mint-deep">UNSAT</strong>),
-              the designs are 100% equivalent. If even one combination produces <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code>,
-              that exact vector is your bug&apos;s counterexample!
+              the designs are equivalent. If even one combination produces <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">1</code>,
+              that input is the counterexample that exposes the bug.
             </p>
           </div>
 
@@ -403,7 +422,7 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
                     fontWeight="800"
                     fontFamily="JetBrains Mono, monospace"
                   >
-                    M = {miterOut} {miterOut ? '(BUG!)' : '(OK)'}
+                    M = {miterOut} {miterOut ? '(BUG)' : '(OK)'}
                   </text>
                 </svg>
 
@@ -480,7 +499,15 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
               actual 56-cell post-route SKY130 netlist (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">6_final.v</code>),
               and then injecting a single gate bug (swapping one{' '}
               <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd__xor2_1</code> cell to{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">xnor2_1</code>) to watch the SAT solver catch it instantly.
+              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">xnor2_1</code>) to watch the SAT solver catch it.
+            </p>
+            <p className="mt-3 text-[16px] text-ds-ink-body">
+              Two things to look for in the log. In the clean run, Yosys marks each point where the two designs
+              must agree as an <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">$equiv</code> cell and reports how many are
+              proven. Because flip-flops carry values from one clock cycle to the next, the proof works by
+              induction over cycles, and here it needs two steps. In the bug run, the solver reports that the
+              miter can be satisfied, which means it found inputs for which the two designs differ, and it
+              prints them.
             </p>
           </div>
 

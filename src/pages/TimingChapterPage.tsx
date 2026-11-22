@@ -50,7 +50,7 @@ const TIMING_QUESTIONS: CheckQuestion[] = [
     ],
     correctId: 'a',
     explanation:
-      'A later capture clock gives launching data an extra +0.15 ns before the capture edge arrives (helping setup), but it also keeps the capture flip-flop open 0.15 ns longer after launch, making it easier for a fast path to overwrite the old value (hurting hold).',
+      'A later capture clock gives launching data an extra +0.15 ns before the capture edge arrives (helping setup), but the capture flip-flop also samples 0.15 ns later, which gives a fast path 0.15 ns more time to overwrite the value it was meant to capture (hurting hold).',
   },
 ];
 
@@ -127,7 +127,7 @@ export function TimingChapterPage({
       lead={
         isFirst ? (
           <p>
-            Transistors and copper wires do not switch instantaneously. Static Timing Analysis (STA) checks
+            Transistors and wires do not switch instantaneously. Static Timing Analysis (STA) checks
             every possible signal path between flip-flops mathematically - without running simulation test
             vectors - to prove that every bit arrives before the next clock edge (setup) and never races ahead
             so quickly that it corrupts the previous cycle (hold).
@@ -138,7 +138,7 @@ export function TimingChapterPage({
 
       {isFirst && (
         <DomainDossier
-          question="At our target clock frequency and across temperature and voltage extremes, does every signal arrive neither too late (setup) nor too early (hold)?"
+          question="At the target clock frequency, and at every process, voltage, and temperature (PVT) corner the chip must work in, does every signal arrive neither too late (setup) nor too early (hold)?"
           flowPosition="Runs in fast approximate mode inside synthesis, placement, and routing to guide optimization; runs as a formal golden Signoff Domain after Parasitic Extraction produces the final SPEF network."
           inputsOutputs={{
             inputs: [
@@ -167,18 +167,26 @@ export function TimingChapterPage({
         <section className="mt-8">
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
-              Think of a synchronous digital chip as a relay race coordinated by a shared metronome (the clock).
-              On a rising clock edge, a <strong className="text-ds-ink">launch flip-flop</strong> releases a new bit onto its
+              A synchronous chip works in steps, and the clock marks the steps. A flip-flop, also called a
+              register, is a one-bit memory that copies its data input to its output on each rising clock edge.
+              On that edge, a <strong className="text-ds-ink">launch flip-flop</strong> releases a new bit onto its
               output pin (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">Q</code>). That electrical transition propagates through a chain of combinational
               logic gates (adders, multiplexers, NAND/NOR gates) and resistive-capacitive metal wires before
               arriving at the data input (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">D</code>) of a <strong className="text-ds-ink">capture flip-flop</strong>.
+              The margin by which it arrives in time is the <strong className="text-ds-ink">slack</strong>: the
+              time the signal was required by, minus the time it actually arrived. Negative slack is a violation.
             </p>
             <p className="mt-3 text-[16px] text-ds-ink-body">
-              Inspect real OpenSTA paths below across all three SKY130 specimens. Notice how the{' '}
-              <strong className="text-ds-ink">Micro-Circuit</strong> clearly separates its slow 4-stage carry-chain
-              setup path from its zero-gate direct shift hold path, while the{' '}
-              <strong className="text-ds-ink">Reference Block</strong> and{' '}
-              <strong className="text-ds-ink">Core Block</strong> exhibit much deeper logic cones and larger clock trees.
+              Inspect real OpenSTA paths below across all three SKY130 specimens. In the{' '}
+              <strong className="text-ds-ink">Micro-Circuit</strong> the slowest path runs through a chain of
+              adder cells, while the fastest goes straight from one flip-flop to the next with no gate in
+              between. The <strong className="text-ds-ink">Reference Block</strong> and{' '}
+              <strong className="text-ds-ink">Core Block</strong> have many more gates between flip-flops, and
+              more clock buffers on the way to each one.
+            </p>
+            <p className="mt-3 text-[16px] text-ds-ink-body">
+              Everything here was analyzed at one typical corner: typical transistors, 25 C, 1.80 V. A production
+              signoff repeats the same analysis at slow and fast corners, each with its own Liberty file.
             </p>
           </div>
 
@@ -364,7 +372,7 @@ export function TimingChapterPage({
         <section className="mt-8">
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
-              Timing closure is a balancing act because every physical fix you apply to help a slow path can
+              Timing closure, the work of getting every path to pass, is a balancing act because every fix you apply to help a slow path can
               accidentally hurt a fast path. <strong className="text-ds-ink">Setup</strong> compares a slow signal
               against the <em>next</em> clock edge (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">T_clk</code>).{' '}
               <strong className="text-ds-ink">Hold</strong> compares a fast signal against the <em>same</em> clock
@@ -402,12 +410,12 @@ export function TimingChapterPage({
               <strong className="text-ds-ink">Liberty (.lib)</strong> file. For any gate, OpenSTA looks up two inputs -
               how sharp the incoming edge is (<strong className="text-ds-ink">input slew</strong>) and how much
               wire-plus-pin capacitance sits on its output (<strong className="text-ds-ink">output load</strong>) -
-              and bilinearly interpolates the exact gate delay.
+              and interpolates between the four nearest table entries to estimate the gate delay.
             </p>
           </div>
 
           <LabFrame
-            title="Real SKY130 SDC Constraints & Liberty NLDM Lookup Table"
+            title="Real SKY130 SDC Constraints & Liberty Delay Table"
             subtitle="Left: actual constraints governing this specimen. Right: actual 2D delay table from sky130_fd_sc_hd__tt_025C_1v80.lib."
             provenance="Flow Output"
             provenanceDetail={`SDC lines read directly from ${activeSpecimen.designName}'s 6_final.sdc; 2D delay table extracted from SkyWater sky130_fd_sc_hd__tt_025C_1v80.lib.`}
@@ -551,8 +559,14 @@ export function TimingChapterPage({
               A real chip can contain millions of endpoints. Signoff engineers summarize timing health using two
               headline numbers: <strong className="text-ds-ink">Worst Negative Slack (WNS)</strong> - the single
               most failing endpoint on the chip - and <strong className="text-ds-ink">Total Negative Slack (TNS)</strong>{' '}
-              - the sum of all failing endpoints&apos; negative slacks. A high WNS with tiny TNS means one isolated bug
-              to fix; a massive TNS means the entire block is overloaded or over-constrained.
+              - the sum of all failing endpoints&apos; negative slacks. A large negative WNS with a small TNS means a
+              few bad paths to fix; a large TNS means the entire block is overloaded or over-constrained.
+            </p>
+            <p className="mt-3 text-[16px] text-ds-ink-body">
+              These figures cover every endpoint, including paths that enter or leave through the block&apos;s input
+              and output pins, where the constraints reserve part of the clock period for the logic outside. The
+              path explorer on the first page lists only flip-flop to flip-flop paths, so the worst slack here can
+              be worse than the worst path listed there.
             </p>
           </div>
 
@@ -594,7 +608,7 @@ export function TimingChapterPage({
                     </div>
                   </div>
                   <div className="ds-meter">
-                    <div className="text-xs font-semibold text-ds-muted">PVT Signoff Corner</div>
+                    <div className="text-xs font-semibold text-ds-muted">Corner Analyzed</div>
                     <div className="mt-1 text-xs font-bold text-ds-ink">
                       {timing.corner}
                     </div>

@@ -18,12 +18,12 @@ const PHYSICAL_QUESTIONS: CheckQuestion[] = [
   {
     id: 'phys-q1',
     prompt:
-      'Your chip passes DRC with 0 violations (every metal width, spacing, and via overhang is 100% manufacturable). Can you safely tape out without running LVS?',
+      'Your chip passes DRC with 0 violations (every metal width, spacing, and via overhang is legal). Can you safely tape out without running LVS?',
     options: [
       { id: 'a', label: 'Yes - zero DRC errors guarantees the fabricated circuit matches the Verilog netlist.' },
       {
         id: 'b',
-        label: 'No! DRC only checks legal manufacturing geometry. A perfectly legal metal wire accidentally shorting two nets together passes DRC 100% cleanly - only LVS catches that the physical layout no longer matches the schematic.',
+        label: 'No. DRC only checks legal manufacturing geometry. A perfectly legal metal wire that accidentally shorts two nets together passes DRC cleanly; only LVS catches that the physical layout no longer matches the schematic.',
       },
       { id: 'c', label: 'Yes, as long as Static Timing Analysis passed.' },
     ],
@@ -104,7 +104,7 @@ export function PhysicalVerificationPage({
       },
       {
         code: 'Met1.6',
-        name: 'Minimum Enclosed Area',
+        name: 'Minimum Metal Area',
         value: `${islandArea.toFixed(3)} um^2`,
         limit: `>= ${SKY130_MET1_MIN_AREA.toFixed(3)} um^2`,
         pass: islandArea >= SKY130_MET1_MIN_AREA - 1e-6,
@@ -141,7 +141,7 @@ export function PhysicalVerificationPage({
             acts as the final manufacturing gatekeeper. It proves three orthogonal things: every drawn shape can
             actually be printed by lithography (<strong className="text-ds-ink">DRC</strong>), the merged silicon
             polygons wire up the exact intended transistors (<strong className="text-ds-ink">LVS</strong>), and
-            plasma etching will not fry delicate gate oxides (<strong className="text-ds-ink">Antenna</strong>).
+            plasma etching will not damage the thin gate oxides (<strong className="text-ds-ink">Antenna</strong>).
           </p>
         ) : undefined
       }
@@ -164,7 +164,7 @@ export function PhysicalVerificationPage({
             ],
           }}
           tools={{
-            category: 'Physical Verification Suite (DRC / LVS / ERC)',
+            category: 'Physical Verification Suite (DRC, LVS, and electrical rule checks)',
             openSource: 'Magic, KLayout DRC, Netgen (LVS), OpenROAD Antenna Checker',
             commercialExamples: 'Calibre (Siemens), Pegasus (Cadence), IC Validator (Synopsys)',
           }}
@@ -179,9 +179,10 @@ export function PhysicalVerificationPage({
             <p className="text-[16px] text-ds-ink-body">
               Foundries publish hundreds of geometric rules derived from optical lithography wavelengths and etch
               chemistry. Too narrow a wire pinches open; too tight a gap bridges into a short; too thin a via
-              overhang breaks when the mask shifts by 15 nanometers. Drag the sliders below against exact rules
-              pulled from SkyWater&apos;s <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd.tlef</code> technology
-              file and watch DRC clean up to zero markers.
+              overhang breaks when the mask shifts by 15 nanometers. Drag the sliders below against rule values
+              taken from the SKY130 technology LEF (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd.tlef</code>), the
+              router&apos;s short summary of the foundry rules, and watch DRC clean up to zero markers. The full rule
+              deck that signoff DRC runs is far longer.
             </p>
           </div>
 
@@ -564,14 +565,14 @@ export function PhysicalVerificationPage({
                   ) : (
                     <g>
                       <circle cx={277} cy={156} r={14} fill="none" stroke="#F87171" strokeWidth="2.2" strokeDasharray="3 2" />
-                      <text x={298} y={160} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Missing via!</text>
+                      <text x={298} y={160} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Missing contact</text>
                     </g>
                   )}
 
                   {lvsFault === 'short' && (
                     <g>
                       <rect x={272} y={166} width={10} height={28} fill="#EF4444" />
-                      <text x={290} y={184} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Short to VSS!</text>
+                      <text x={290} y={184} fill="#FCA5A5" fontSize="11.5" fontWeight="700" fontFamily="JetBrains Mono, monospace">Short to VSS</text>
                     </g>
                   )}
 
@@ -604,21 +605,21 @@ export function PhysicalVerificationPage({
                   <dl className="mt-4 divide-y divide-ds-line rounded-[12px] border-[1.5px] border-ds-line bg-ds-draft px-4 font-ds-mono text-xs">
                     <div className="flex justify-between gap-2 py-2.5">
                       <dt className="text-ds-muted">Golden Schematic</dt>
-                      <dd className="font-semibold text-ds-ink">5 nets / 4 MOSFETs</dd>
+                      <dd className="font-semibold text-ds-ink">6 nets / 4 MOSFETs</dd>
                     </div>
                     <div className="flex justify-between gap-2 py-2.5">
                       <dt className="text-ds-muted">Extracted Layout</dt>
                       <dd className={lvsFault === 'clean' ? 'font-bold text-ds-mint-deep' : 'font-bold text-[#991B1B]'}>
-                        {lvsFault === 'clean' && '5 nets / 4 MOSFETs'}
-                        {lvsFault === 'open' && '6 nets (floating drain!) / 4 MOSFETs'}
-                        {lvsFault === 'short' && '4 nets (OUT == VSS!) / 4 MOSFETs'}
-                        {lvsFault === 'swap' && '5 nets / pin labels A, B inverted'}
+                        {lvsFault === 'clean' && '6 nets / 4 MOSFETs'}
+                        {lvsFault === 'open' && '7 nets (floating drain) / 4 MOSFETs'}
+                        {lvsFault === 'short' && '5 nets (OUT == VSS) / 4 MOSFETs'}
+                        {lvsFault === 'swap' && '6 nets / pin labels A and B exchanged'}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-2 py-2.5">
                       <dt className="text-ds-muted">Would DRC catch it?</dt>
                       <dd className="font-bold text-ds-amber-deep">
-                        {lvsFault === 'clean' ? 'N/A (Clean)' : 'NO - all polygons obey DRC!'}
+                        {lvsFault === 'clean' ? 'N/A (Clean)' : 'No, all polygons obey DRC'}
                       </dd>
                     </div>
                   </dl>
@@ -630,9 +631,9 @@ export function PhysicalVerificationPage({
                   {lvsFault === 'open' &&
                     'Deleting one contact leaves the NMOS drain floating on an unnamed internal net. The gate can pull OUT high, never low. DRC sees nothing wrong with omitting a contact; LVS catches it immediately.'}
                   {lvsFault === 'short' &&
-                    'A perfectly legal DRC-clean metal stub bridging OUT to VSS merges two distinct nets into one, dropping net count from 5 to 4 and short-circuiting VDD to ground whenever PMOS turns on.'}
+                    'A perfectly legal DRC-clean metal stub bridging OUT to VSS merges two distinct nets into one, dropping net count from 6 to 5 and short-circuiting VDD to ground whenever PMOS turns on.'}
                   {lvsFault === 'swap' &&
-                    'Even with identical transistor count and topology, swapping asymmetric pins A and B breaks logical behavior and timing arc correspondence; LVS flags the pin mismatch.'}
+                    'A two-input gate computes the same function with A and B exchanged, but the layout no longer matches the schematic pin for pin. The delay tables for each pin, and every design that connects to this cell, assume the original order. LVS flags the pin mismatch.'}
                 </div>
               </div>
             </div>
@@ -736,7 +737,7 @@ export function PhysicalVerificationPage({
                     {antFix === 'none' &&
                       'Plasma charge collected along the entire met1 sidewall flows directly into one 0.098 um^2 transistor gate oxide.'}
                     {antFix === 'jumper' &&
-                      'A short met3 bridge near the gate isolates the long met1 segment while met1 is etched, slashing connected area to a safe 12 um stub!'}
+                      'A short met3 bridge near the gate isolates the long met1 segment while met1 is etched, so only a 12 um stub of metal is connected to the gate during that step.'}
                     {antFix === 'diode' &&
                       'An inserted reverse-biased diode next to the gate safely leaks high plasma voltage down into the silicon substrate before oxide breakdown occurs.'}
                   </p>
@@ -749,7 +750,7 @@ export function PhysicalVerificationPage({
                 </h3>
                 <p className="mt-1.5 text-xs text-ds-muted">
                   Actual post-detailed-route verification metrics produced by OpenROAD TritonRoute &amp;
-                  Antenna Checker across all three baked chips.
+                  Antenna Checker across all three specimen designs.
                 </p>
 
                 <div className="mt-4 overflow-x-auto rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet">
@@ -782,9 +783,9 @@ export function PhysicalVerificationPage({
                 </div>
 
                 <div className="ds-note mt-4 text-xs leading-relaxed">
-                  Notice that while OpenROAD&apos;s internal router guarantees clean routing DRC on standard-cell
-                  metal tracks, full tape-out signoff always runs an independent foundry deck (Magic / KLayout
-                  DRC + Netgen LVS on the merged GDSII) to verify every sub-cell polygon too.
+                  OpenROAD&apos;s detailed router checks and reports routing DRC on standard-cell metal tracks. Full
+                  tape-out signoff always runs an independent foundry deck as well (Magic / KLayout
+                  DRC + Netgen LVS on the merged GDSII), which also covers every polygon inside the cells.
                 </div>
               </div>
             </div>

@@ -65,9 +65,10 @@ export function FlowOverviewPage({
       completedChapters={completedChapters}
       lead={
         <p>
-          Every digital chip travels the same road: a hardware description is compiled into gates, the gates
-          are placed and wired on a die, the wires are measured, and the result is checked from every angle
-          before the polygons go to the foundry. Each stage reads the files the previous one wrote. Select a
+          Every digital chip travels the same road: a hardware description is compiled into gates, small
+          circuits that each compute one logic function, drawn once and reused as standard cells. The list of
+          gates and their connections is the netlist. The gates are placed and wired on a die, the wires are
+          measured, and the result is checked from every angle before the polygons go to the foundry. Each stage reads the files the previous one wrote. Select a
           stage to see what goes in, what comes out, which tools do the work, and an excerpt of the real file
           this stage produced for the selected SKY130 specimen.
         </p>
@@ -160,7 +161,7 @@ export function FlowOverviewPage({
             </div>
 
             <div className="mt-4 text-xs leading-relaxed text-ds-muted">
-              Note: fast timing, power, and design-rule estimates run continuously during Synthesis, Placement, and Routing; formal Signoff is the final golden gate using extracted parasitics (SPEF) and merged GDSII.
+              Note: fast timing, power, and design-rule estimates run continuously during Synthesis, Placement, and Routing; signoff is the final check, run on the extracted parasitics (SPEF) and the merged GDSII.
             </div>
           </div>
         </div>
@@ -267,7 +268,9 @@ export function FlowOverviewPage({
         <p className="prose-measure mt-3 text-[16px] text-ds-ink-body">
           The course starts one level below the flow, with the transistor, because every later number (a gate
           delay, a leakage current, a noise margin) is a property of that device. From there it climbs through
-          gates, RTL, synthesis, and physical implementation to extraction and the signoff domains.
+          gates and standard cells to RTL, synthesis, and physical implementation, and on to extraction and
+          the signoff domains. The topics on RTL, synthesis, and implementation are planned and not yet
+          written, so for now the course goes from standard cells straight to the signoff topics.
         </p>
       </section>
     </TopicShell>

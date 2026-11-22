@@ -34,7 +34,7 @@ const NOISE_QUESTIONS: CheckQuestion[] = [
     ],
     correctId: 'b',
     explanation:
-      'Because both wires rise together, the voltage difference across the coupling capacitor stays near zero, so the victim driver no longer has to charge that coupling capacitance. The net speeds up, which helps setup but eats into hold margin!',
+      'Because both wires rise together, the voltage difference across the coupling capacitor stays near zero, so the victim driver no longer has to charge that coupling capacitance. The net speeds up, which helps setup but eats into hold margin.',
   },
   {
     id: 'noise-q2',
@@ -132,12 +132,12 @@ export function NoiseChapterPage({
       {isFirst && (
         <DomainDossier
           question="Can fast-switching neighbor wires inject a false logic glitch onto a quiet net, or push/pull a switching net's arrival time enough to violate setup or hold?"
-          flowPosition="Runs alongside Static Timing Analysis at formal Signoff using coupled SPEF extraction, feeding crosstalk delta-delays directly back into signoff timing closure (STA-SI)."
+          flowPosition="Runs alongside Static Timing Analysis at formal Signoff using coupled SPEF extraction, feeding crosstalk delta-delays directly back into signoff timing analysis."
           inputsOutputs={{
             inputs: [
               'Coupled SPEF (.spef with neighbor C_c entries)',
-              'Composite Current Source / Noise Liberty (.lib)',
-              'Timing Windows & Constraints (.sdc + STA)',
+              'Liberty (.lib) with noise data for each cell',
+              'Constraints (.sdc) and the switching times of each net from timing analysis',
             ],
             outputs: [
               'Crosstalk Glitch Violation Report (peak mV, width)',
@@ -159,13 +159,18 @@ export function NoiseChapterPage({
         <section className="mt-8">
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
-              Use the real <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">ngspice-36</code> transient simulator below
+              The lab below replays precomputed <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">ngspice-36</code> waveforms
               (modeling a 450 um parallel SKY130 <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met2</code> bus at 1.8 V).
               First trigger a <strong className="text-ds-ink">Static Victim Glitch</strong> with a weak 1x driver
               at 75% coupling - watch the spike cross the 630 mV receiver noise budget, then repair it by upsizing
               the victim driver or widening spacing. Next switch to <strong className="text-ds-ink">Opposite</strong>{' '}
               and <strong className="text-ds-ink">Same-Direction</strong> switching to compare the shifted victim
               edge against the dashed quiet baseline.
+            </p>
+            <p className="mt-3 text-[16px] text-ds-ink-body">
+              When the neighbor swings the opposite way, the voltage across the coupling capacitor changes by
+              twice the supply, so the victim&apos;s driver has to move twice the charge: the coupling capacitance
+              counts double. When both wires swing together, it hardly counts at all.
             </p>
           </div>
 
@@ -192,7 +197,7 @@ export function NoiseChapterPage({
                         {
                           id: 'opposite',
                           title: 'Opposite Switching (Setup Pushout)',
-                          sub: 'Victim rises while aggressor falls (Miller 2x)',
+                          sub: 'Victim rises while aggressor falls (coupling counts double)',
                         },
                         {
                           id: 'same',

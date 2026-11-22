@@ -30,7 +30,7 @@ const EXTRACTION_QUESTIONS: CheckQuestion[] = [
   {
     id: 'ext-q1',
     prompt:
-      "You route a long unbuffered wire on SKY130 metal 1 and double its length from 100 um to 200 um. Roughly how does the wire's intrinsic distributed RC propagation delay change?",
+      'You double the length of a long, resistive wire from 100 um to 200 um. Leaving the driving gate out of it, roughly how does the delay contributed by the wire itself change?',
     options: [
       { id: 'a', label: 'It stays the same because signal speed in metal is constant.' },
       { id: 'b', label: 'It doubles (2x) because capacitance doubles.' },
@@ -41,7 +41,7 @@ const EXTRACTION_QUESTIONS: CheckQuestion[] = [
     ],
     correctId: 'c',
     explanation:
-      'Both wire resistance R and wire capacitance C grow linearly with length L, so their product RC grows proportionally to L squared. That quadratic growth is why routers promote long signals to wider upper metal layers (like met3-met5) and why timing optimization inserts repeater buffers along long nets.',
+      'Wire resistance and wire capacitance each grow in proportion to length, so their product grows with length squared. The lab shows how much of that reaches the total delay. On li1, where the wire dominates, going from 100 um to 200 um takes the delay from 70.7 ps to 213.5 ps (3.0x). On met1 the 240 ohm driver matters more than the wire, and the same doubling gives 6.6 ps to 14.3 ps (2.2x). The square law is why long signals are moved to thick upper metal layers, and why long nets are broken up with buffers, cells that repeat a signal with fresh drive strength.',
   },
   {
     id: 'ext-q2',
@@ -58,12 +58,12 @@ const EXTRACTION_QUESTIONS: CheckQuestion[] = [
       },
       {
         id: 'c',
-        label: 'Extraction replaces Liberty (.lib) standard-cell models completely.',
+        label: 'Extraction replaces the Liberty (.lib) cell delay tables completely.',
       },
     ],
     correctId: 'a',
     explanation:
-      'A routed wire does not have a single fixed delay by itself - it is a passive network of resistors and capacitors. Extraction (such as OpenRCX) computes those electrical values into a SPEF file so OpenSTA, signal-integrity analyzers, and power tools can evaluate real silicon behavior.',
+      'A routed wire does not have a single fixed delay by itself - it is a passive network of resistors and capacitors. Extraction (here OpenRCX) writes those electrical values into a SPEF file, so that timing analysis, noise analysis, and power analysis can all work from the wires as they were actually routed.',
   },
 ];
 
@@ -347,7 +347,7 @@ function SpefRcGraph({ net }: { net: ParasiticNetGraph }) {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-full border border-ds-ink-line bg-ds-sky" />
-            Steiner wire node
+            Branch point
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-full border border-ds-ink-line bg-ds-mint" />
@@ -445,7 +445,7 @@ export function ExtractionChapterPage({
       lead={
         isFirst ? (
           <p>
-            In a Verilog schematic, a wire is an ideal zero-delay connection. On real silicon, a wire is a
+            In a Verilog description, a wire is an ideal zero-delay connection. On real silicon, a wire is a
             microscopic strip of metal suspended in silicon dioxide only hundreds of nanometers from neighboring
             wires. Parasitic Extraction converts those drawn shapes into an electrical network of resistances
             and capacitances (SPEF) that feeds timing, noise, power, and reliability signoff.
@@ -470,7 +470,7 @@ export function ExtractionChapterPage({
             ],
           }}
           tools={{
-            category: 'Parasitic RC Extractor (2.5D / 3D Field Solver)',
+            category: 'Parasitic RC extractor (pattern matching, calibrated against a field solver)',
             openSource: 'OpenRCX (embedded in OpenROAD), Magic',
             commercialExamples: 'StarRC (Synopsys), Quantus (Cadence)',
           }}
@@ -485,10 +485,10 @@ export function ExtractionChapterPage({
             <p className="text-[16px] text-ds-ink-body">
               OpenRCX walks every routed net segment by segment. Long narrow runs on lower metal layers produce
               higher series resistance; proximity to the silicon substrate or planes above and below produces{' '}
-              <strong className="text-ds-ink">ground capacitance</strong>; and parallel neighboring wires on the
-              same metal layer produce <strong className="text-ds-ink">coupling capacitance</strong>. Select any
-              real net below to see its physical copper trace on the left alongside its extracted SPEF electrical
-              graph on the right.
+              <strong className="text-ds-ink">ground capacitance</strong>; and neighboring wires, beside it on the
+              same layer or crossing above and below, produce{' '}
+              <strong className="text-ds-ink">coupling capacitance</strong>. Select any real net below to see its
+              routed metal on the left alongside its extracted SPEF electrical graph on the right.
             </p>
           </div>
 
@@ -568,7 +568,7 @@ export function ExtractionChapterPage({
 
                   <div className="flex flex-col justify-between bg-ds-sheet">
                     <div className="border-b-[1.5px] border-ds-line bg-ds-draft px-4 py-2.5 font-ds-mono text-xs font-semibold text-ds-muted">
-                      Extracted RC Pi-Tree ({featuredNet?.nodes.length ?? 0} nodes,{' '}
+                      Extracted RC tree ({featuredNet?.nodes.length ?? 0} nodes,{' '}
                       {featuredNet?.resistors.length ?? 0} resistors, {featuredNet?.couplings.length ?? 0}{' '}
                       neighbor couplings)
                     </div>
@@ -603,7 +603,16 @@ export function ExtractionChapterPage({
               <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>, and even{' '}
               <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met1</code> is 65x more resistive than{' '}
               <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>. Because a wire&apos;s resistance and capacitance both
-              grow with length, its intrinsic delay grows with the <em>square</em> of its length.
+              grow with length, the delay of the wire itself grows with the <em>square</em> of its length.
+            </p>
+            <p className="mt-4 text-[16px] text-ds-ink-body">
+              The lab puts each wire behind a 240 ohm driver with a small load at the far end, as on a chip. It
+              reports the simulated delay, the time for the far end to reach half the supply, next to the Elmore
+              estimate, a hand formula that adds up each resistance times the capacitance beyond it and that
+              tools use as a fast first guess. Slew is how long the far-end edge takes to swing from 20% to 80%
+              of the supply. Watch which wires follow the square law: on low-resistance layers the driver
+              dominates and delay grows gently, while on{' '}
+              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">li1</code> the wire takes over.
             </p>
           </div>
 
@@ -611,7 +620,7 @@ export function ExtractionChapterPage({
             title="SKY130 Distributed RC Wire Transient Simulator"
             subtitle="Compare near-end vs far-end voltage waveforms across real SKY130 metal layers and wire lengths."
             provenance="Physics Simulation"
-            provenanceDetail={`Simulated offline using ${spice?.simulator ?? 'ngspice-36'} on a 10-segment distributed RC pi-ladder using exact SKY130 setRC.tcl metal resistance and capacitance per micron (VDD = 1.8 V).`}
+            provenanceDetail={`Simulated offline using ${spice?.simulator ?? 'ngspice-36'} on a wire modelled as 10 resistor segments with a capacitor at every joint, using the SKY130 setRC.tcl metal resistance and capacitance per micron (VDD = 1.8 V).`}
           >
             {!spice || !activeRcCase ? (
               <div className="p-8 text-center font-ds-mono text-xs text-ds-muted">
@@ -722,7 +731,7 @@ export function ExtractionChapterPage({
                   <div>
                     <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ds-muted">
                       <span>
-                        Real ngspice transient response (VDD = 1.8 V, 10-segment RC pi-ladder on{' '}
+                        Real ngspice transient response (VDD = 1.8 V, 10-segment RC ladder on{' '}
                         <strong className="font-ds-mono text-ds-ink">{rcLayer}</strong>)
                       </span>
                       <div className="flex items-center gap-3 font-ds-mono">
