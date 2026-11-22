@@ -1521,3 +1521,132 @@ export interface LateFixesData {
   };
   files: Record<'find' | 'changes' | 'apply' | 'log', RtlExcerpt>;
 }
+
+/* Building a Big Chip from Blocks topic (public/data/hierarchy/design.json) */
+
+export interface BlockPin {
+  name: string;
+  dir: 'in' | 'out';
+  layer: string;
+  /** Metal shape of the pin in um: left, bottom, right, top */
+  box: [number, number, number, number];
+  side: 'left' | 'right' | 'top' | 'bottom';
+}
+
+/** What a timing model says about a block, counted and sampled */
+export interface BlockTimingModel {
+  arcs: { setup: number; hold: number; clockToOut: number; through: number; clockTree: number; total: number };
+  /** From the clock pin to the flip-flops, slowest */
+  insertionNs: number;
+  /** Inputs that must arrive earliest before the clock edge at the clock pin */
+  inputs: { pin: string; setupNs: number }[];
+  smallestSetupNs: number;
+  /** Outputs that appear latest after the clock edge at the clock pin, at the lightest load */
+  outputs: { pin: string; delayNs: number }[];
+  /** Slowest paths from an input pin to an output pin with no flip-flop between */
+  through: { from: string; to: string; delayNs: number }[];
+  throughInputs: number;
+  throughOutputs: number;
+}
+
+export interface BlockView {
+  design: string;
+  name: string;
+  inside: { cells: number; flops: number; nets: number; endpoints: number };
+  bytes: { layout: number; netlist: number; parasitics: number; abstract: number; abstractDetailed: number; model: number };
+  sizeUm: [number, number];
+  rowHeightUm: number;
+  /** Every cell but the fillers: left, bottom and width, in hundredths of a um */
+  cells: number[];
+  pins: BlockPin[];
+  power: { name: string; layer: string; straps: [number, number, number, number][] }[];
+  blockedLayers: string[];
+  model: BlockTimingModel;
+}
+
+export interface FlowRuntime {
+  design: string;
+  name: string;
+  cells: number;
+  flowSeconds: number;
+  routeSeconds: number;
+  peakMemoryMb: number;
+}
+
+export interface MemoryMacro {
+  name: string;
+  words: number;
+  wordBits: number;
+  bits: number;
+  widthUm: number;
+  heightUm: number;
+  areaUm2: number;
+  um2PerBit: number;
+  pins: number;
+  blockedLayers: string[];
+  /** Rectangles in the abstract that mark where the macro has wires of its own */
+  blockedShapes: number;
+  bytes: Record<'lef' | 'gds' | 'v' | 'sp' | 'lib', number>;
+}
+
+export interface CellGroup {
+  cells: number;
+  areaUm2: number;
+}
+
+export interface MemoryData {
+  macros: MemoryMacro[];
+  compare: {
+    macro: string;
+    /** The same memory synthesized from flip-flops. Not placed. */
+    flops: CellGroup & { flops: CellGroup; muxes: CellGroup; other: CellGroup; flopCell: string; synthSeconds: number };
+    utilizationPct: number;
+    /** Cell area divided by that utilization */
+    flopFootprintUm2: number;
+  };
+  /** What the Liberty file of the compared macro states */
+  timing: { setupNs: number; holdNs: number; outputNs: [number, number]; outputEdge: string; minPulseNs: number; leakageMw: number };
+  reference: { name: string; sizeUm: [number, number] };
+}
+
+export type BoundaryKind = 'in2reg' | 'reg2out' | 'in2out';
+
+export interface BoundaryCheck {
+  worst: number;
+  failing: number;
+  endpoints: number;
+}
+
+/** The slowest path of one kind, with nothing kept for the outside */
+export interface BoundaryPath {
+  start: string;
+  end: string;
+  /** When the data sets off */
+  clockNs: number;
+  /** Time spent inside the block */
+  insideNs: number;
+  /** When it must have arrived */
+  deadlineNs: number;
+}
+
+export interface BudgetDesign {
+  id: string;
+  name: string;
+  periodNs: number;
+  inputs: number;
+  outputs: number;
+  /** Share the flow's constraints kept on both sides, or null when they did not */
+  builtWithPct: number | null;
+  asBuilt: Record<BoundaryKind, BoundaryCheck | null>;
+  shares: ({ pct: number } & Record<BoundaryKind, BoundaryCheck | null>)[];
+  paths: Record<BoundaryKind, BoundaryPath | null>;
+}
+
+export interface HierarchyData {
+  source: { tools: string; scripts: string[]; note: string };
+  block: BlockView;
+  runtime: FlowRuntime[];
+  memory: MemoryData;
+  budgets: { shares: number[]; designs: BudgetDesign[]; finalSdc: { inputDelays: number; outputDelays: number } };
+  files: Record<'sdc' | 'abstract' | 'model' | 'ram', RtlExcerpt>;
+}

@@ -47,6 +47,10 @@ const ClockTreeReportsPage = lazy(() => import('./pages/ClockTreeFilesTopicPages
 const LateFixesChangePage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesChangePage })));
 const LateFixesRepairPage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesRepairPage })));
 const LateFixesRerunsPage = lazy(() => import('./pages/LateFixesFilesTopicPages').then((m) => ({ default: m.LateFixesRerunsPage })));
+const HierarchyBlocksPage = lazy(() => import('./pages/HierarchyTopicPages').then((m) => ({ default: m.HierarchyBlocksPage })));
+const HierarchyMacrosPage = lazy(() => import('./pages/HierarchyTopicPages').then((m) => ({ default: m.HierarchyMacrosPage })));
+const HierarchyBudgetsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyBudgetsPage })));
+const HierarchyHandoffsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyHandoffsPage })));
 const RoutingGlobalPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingGlobalPage })));
 const RoutingDetailedPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingDetailedPage })));
 const RoutingFilesPage = lazy(() => import('./pages/RoutingFilesTopicPages').then((m) => ({ default: m.RoutingFilesPage })));
@@ -288,6 +292,20 @@ export function App() {
                   return <LateFixesRepairPage {...props} />;
                 default:
                   return <LateFixesRerunsPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('hierarchy', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'blocks':
+                  return <HierarchyBlocksPage {...props} />;
+                case 'macros':
+                  return <HierarchyMacrosPage {...props} />;
+                case 'budgets':
+                  return <HierarchyBudgetsPage {...props} />;
+                default:
+                  return <HierarchyHandoffsPage {...props} />;
               }
             })}
 

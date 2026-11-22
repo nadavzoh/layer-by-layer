@@ -12,6 +12,7 @@ import type {
   RoutingDesignData,
   CornersDesignData,
   LateFixesData,
+  HierarchyData,
   RtlDesignData,
   SynthesisDesignData,
   SpiceSweepsData,
@@ -97,6 +98,10 @@ export function loadCornersDesign(): Promise<CornersDesignData> {
 
 export function loadLateFixes(): Promise<LateFixesData> {
   return fetchJson<LateFixesData>('/data/late-fixes/design.json');
+}
+
+export function loadHierarchy(): Promise<HierarchyData> {
+  return fetchJson<HierarchyData>('/data/hierarchy/design.json');
 }
 
 export function loadFloorplanDesign(): Promise<FloorplanDesignData> {

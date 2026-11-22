@@ -66,6 +66,8 @@ export const PathTimeline = memo(function PathTimeline({
   const x = (t: number) => LEFT + (t / top) * (W - LEFT - RIGHT);
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   const hatch = `${idPrefix}-hatch`;
+  // As many decimals as the step itself has, so that 2.5 is not printed as 3.
+  const tickDigits = (String(step).split('.')[1] ?? '').length;
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[640px]" role="img" aria-label={summary}>
@@ -80,12 +82,12 @@ export const PathTimeline = memo(function PathTimeline({
         <g key={t}>
           <line x1={x(t)} x2={x(t)} y1={TOP - 4} y2={axisY} stroke={SURFACES.line} strokeWidth={1} />
           <text x={x(t)} y={axisY + 17} textAnchor="middle" {...TEXT}>
-            {step < 0.1 ? t.toFixed(2) : step < 1 ? t.toFixed(1) : t.toFixed(0)}
+            {t.toFixed(tickDigits)}
           </text>
         </g>
       ))}
       <line x1={LEFT} x2={W - RIGHT} y1={axisY} y2={axisY} stroke={INK.separator} strokeWidth={1.5} />
-      <text x={W - RIGHT + 12} y={axisY + 17} {...TEXT}>
+      <text x={W - RIGHT + 22} y={axisY + 17} {...TEXT}>
         ns
       </text>
 

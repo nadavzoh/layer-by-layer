@@ -550,6 +550,30 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Block Abstract',
+    shortForm: 'abstract',
+    definition: 'The outline of a finished block or macro, the position and layer of each pin, and the areas where nothing may be routed. The level above places and routes against it in place of the full layout.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Block Timing Model',
+    shortForm: 'ETM',
+    definition: 'A table of what a finished block needs and delivers at its pins, measured against its clock pin: when each input must arrive, when each output is ready, and how long any path straight through takes. Paths that stay inside the block are not in it.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Timing Budget',
+    shortForm: 'I/O budget',
+    definition: 'The division of one clock period between the blocks a path crosses. Each block receives its share as input delays and output delays in its constraints, and the shares on a path must add up to no more than the period.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Memory Macro',
+    shortForm: 'hard macro',
+    definition: 'A memory that arrives already laid out, written by a generator for a requested size, and placed as one very large cell. It comes as a set of views: an abstract, a timing file, a simulation model, a transistor netlist and the full layout.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Slew (Transition Time)',
     definition: 'How long a voltage waveform takes to swing from logic low to logic high (or vice versa), typically measured between 20% and 80% of VDD. Slower input slew increases the next gate\'s propagation delay.',
     category: 'Chip & Signoff Basics',

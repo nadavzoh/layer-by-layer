@@ -618,10 +618,35 @@ const PART_SEEDS: PartSeed[] = [
         title: 'Building a Big Chip from Blocks',
         shortTitle: 'Big Chips from Blocks',
         question: 'How do many teams build one chip in parallel, and what do they hand each other?',
-        plannedPages: [
-          'Why big chips are split into blocks',
-          'Memories and other pre-built blocks',
-          'Budgets and handoffs between teams',
+        pages: [
+          [
+            'blocks',
+            'Blocks',
+            'Why big chips are split into blocks',
+            'See one finished block from inside and from outside: its cells, then the outline, pins and timing model that the level above works with.',
+            6,
+          ],
+          [
+            'macros',
+            'Memories & Macros',
+            'Memories and other pre-built blocks',
+            'Compare a generated memory with the same memory built from flip-flops, and see what a macro asks of the layout around it.',
+            6,
+          ],
+          [
+            'budgets',
+            'Budgets',
+            'Sharing a clock period across a boundary',
+            'Time the paths that cross the pins of a block for several ways of sharing the clock period between the two sides.',
+            6,
+          ],
+          [
+            'handoffs',
+            'Handoff Files',
+            'What teams hand each other',
+            'Read the constraints of a block, its abstract, its timing model and the timing file of a memory.',
+            6,
+          ],
         ],
       },
       {

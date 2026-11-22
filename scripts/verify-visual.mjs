@@ -53,6 +53,10 @@ const ROUTES = [
   '/learn/late-fixes/change-orders',
   '/learn/late-fixes/repair',
   '/learn/late-fixes/reruns',
+  '/learn/hierarchy/blocks',
+  '/learn/hierarchy/macros',
+  '/learn/hierarchy/budgets',
+  '/learn/hierarchy/handoffs',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -814,6 +818,80 @@ async function main() {
     await checkNoOverflow(page, '/learn/late-fixes/reruns (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '119-reruns-full.png'), fullPage: true });
     console.log('Captured 110 to 119 late fix screenshots');
+
+    // 8k. Big Chips from Blocks topic (4 pages: a block from outside, memory macros, budgets at the pins, handoff files)
+    await page.goto(`${BASE_URL}/learn/hierarchy/blocks`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'Nothing may be routed here' }).count()) !== 1) {
+      errors.push('Block lab: the outline step should mark the inside of the block as blocked');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '120-block-abstract.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'paths straight through' }).count()) !== 1) {
+      errors.push('Block lab: the timing step should count the paths that lead straight through the block');
+    }
+    await checkNoOverflow(page, '/learn/hierarchy/blocks timing (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '121-block-timing.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '122-block-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/hierarchy/macros`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'cells alone' }).count()) !== 1) {
+      errors.push('Memory lab: the flip-flop step should draw the cell area of the flip-flop version');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '123-memory-flops.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'Macro, ' }).count()) !== 4) {
+      errors.push('Memory lab: the last step should chart the four memory macros');
+    }
+    await checkNoOverflow(page, '/learn/hierarchy/macros per bit (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '124-memory-per-bit.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '125-memory-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/hierarchy/budgets`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="radiogroup"][aria-label="Design"]');
+    if ((await page.locator('svg[role="img"] text', { hasText: 'not checked' }).count()) !== 2) {
+      errors.push('Budget lab: as built, the two kinds of path that start at an input should be shown as not checked');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '126-budget-built.png') });
+    await page.getByRole('radio', { name: '20%', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'slack -5.74 ns' }).count()) !== 1) {
+      errors.push('Budget lab: at 20% the straight-through path should show its slack');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '127-budget-20.png') });
+    await page.getByRole('radio', { name: 'micro_pipe', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'no such path' }).count()) !== 1) {
+      errors.push('Budget lab: micro_pipe should show that it has no straight-through path');
+    }
+    await checkNoOverflow(page, '/learn/hierarchy/budgets micro_pipe (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '128-budget-registered.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '129-budget-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/hierarchy/handoffs`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('tab', { name: 'The abstract', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('SIZE 376.625 BY 376.625 ;').count()) < 1) {
+      errors.push('Handoff files: the abstract tab should show the outline of the block');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '130-handoff-abstract.png') });
+    await page.getByRole('tab', { name: 'The timing model', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/hierarchy/handoffs The timing model (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '131-handoff-model.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/hierarchy/handoffs (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '132-handoff-full.png'), fullPage: true });
+    console.log('Captured 120 to 132 hierarchy screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
