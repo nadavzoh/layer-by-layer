@@ -61,6 +61,10 @@ const ROUTES = [
   '/learn/modern-processes/scaling',
   '/learn/modern-processes/rules',
   '/learn/modern-processes/tech-file',
+  '/learn/low-power/clock-gating',
+  '/learn/low-power/power-domains',
+  '/learn/low-power/cell-choice',
+  '/learn/low-power/power-files',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -965,6 +969,94 @@ async function main() {
     await checkNoOverflow(page, '/learn/modern-processes/tech-file (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '144-tech-full.png'), fullPage: true });
     console.log('Captured 133 to 144 process screenshots');
+
+    // 8m. Low-Power Techniques topic (4 pages: clock gating, power domains and supplies, cell flavours, power files)
+    await page.goto(`${BASE_URL}/learn/low-power/clock-gating`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.getByText('19.6 mW', { exact: true }).count()) !== 1) {
+      errors.push('Clock gating lab: the first step should give the power of the core as built');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '145-gating-plain.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('Clock gating cell', { exact: true }).count()) !== 1) {
+      errors.push('Clock gating lab: the gated layout should mark its clock gating cells');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '146-gating-gated.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('with clock gating', { exact: true }).count()) !== 3) {
+      errors.push('Clock gating lab: the last step should compare all three power groups before and after');
+    }
+    await checkNoOverflow(page, '/learn/low-power/clock-gating saving (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '147-gating-saving.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '148-gating-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/low-power/power-domains`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: /^(sleep|iso_n)$/ }).count()) !== 2) {
+      errors.push('Domain lab: the isolation step should label the two pins added by the power intent');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '149-domains-isolation.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'switched off' }).count()) !== 1) {
+      errors.push('Domain lab: the last step should show the block switched off');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '150-domains-off.png') });
+    const supply = page.getByRole('radiogroup', { name: 'Supply voltage' });
+    await supply.scrollIntoViewIfNeeded();
+    await supply.getByRole('radio', { name: '1.8 V', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('The supply the library was built for').count()) !== 1) {
+      errors.push('Supply lab: the nominal supply should be described as the one the library was built for');
+    }
+    await supply.getByRole('radio', { name: '1.0 V', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('Less energy, bought with speed').count()) !== 1) {
+      errors.push('Supply lab: a supply below nominal should be described as less energy for less speed');
+    }
+    await checkNoOverflow(page, '/learn/low-power/power-domains supply (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '151-supply-low.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '152-domains-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/low-power/cell-choice`, { waitUntil: 'networkidle' });
+    const offered = page.getByRole('radiogroup', { name: 'Cells offered to the tools' });
+    await offered.waitFor();
+    await page.screenshot({ path: path.join(OUT_DIR, '153-flavours-regular.png') });
+    await offered.getByRole('radio', { name: 'All three offered', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('Fast cells only where they are needed').count()) !== 1) {
+      errors.push('Flavour lab: the mixed build should be described as fast cells only where needed');
+    }
+    await checkNoOverflow(page, '/learn/low-power/cell-choice mixed (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '154-flavours-mixed.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '155-flavours-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/low-power/power-files`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    if ((await page.getByText('create_power_domain PD_GCD').count()) < 1) {
+      errors.push('Power files: the first tab should show the power intent');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '156-files-intent.png') });
+    await page.getByRole('tab', { name: 'Power report', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('finish report_power').count()) < 1) {
+      errors.push('Power files: the report tab should show the power section of the final report');
+    }
+    await page.getByRole('tab', { name: 'Clock gate in the library', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('clock_gating_integrated_cell').count()) < 1) {
+      errors.push('Power files: the library tab should show the attribute that marks a clock gate');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '157-files-library.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/low-power/power-files (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '158-files-full.png'), fullPage: true });
+    console.log('Captured 145 to 158 low-power screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

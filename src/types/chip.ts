@@ -1749,3 +1749,173 @@ export interface ProcessesData {
   gcd: ProcessGcd[];
   files: Record<ProcessId, RtlExcerpt>;
 }
+
+/* Low-Power Techniques topic (public/data/lowpower/design.json) */
+
+export interface PowerGroup {
+  name: 'Sequential' | 'Combinational' | 'Clock';
+  /** Spent inside cells when they or their clock pins switch */
+  internalMw: number;
+  /** Spent charging the wires and pins the cells drive */
+  switchingMw: number;
+  totalMw: number;
+}
+
+export interface PowerTable {
+  totalMw: number;
+  leakageNw: number;
+  groups: PowerGroup[];
+}
+
+/** One clock gate as synthesis made it, with the copies the clock tree builder split it into. */
+export interface ClockGateGroup {
+  name: string;
+  /** Copies of the gate in the finished layout */
+  gates: number;
+  /** Flip-flops the gated clock reaches */
+  flops: number;
+  /** Share of clock edges the timer expects the gate to let through */
+  share: number;
+  /** The enable is tied to 0 or 1 and never changes */
+  constant: boolean;
+}
+
+export interface GatingVariant {
+  id: 'plain' | 'gated';
+  label: string;
+  clockNs: number;
+  slackNs: number;
+  minPeriodNs: number;
+  cells: number;
+  cellAreaUm2: number;
+  utilization: number;
+  wireUm: number;
+  flops: number;
+  /** Library cell of the flip-flops, most used first */
+  flopCells: [string, number][];
+  gatedFlops: number;
+  /** Clock gating cells in the finished layout */
+  gateCells: number;
+  gatesAtSynthesis: number;
+  /** What the clock tree builder reported doing to the gates */
+  split: { from: number; into: number } | null;
+  gateGroups: ClockGateGroup[];
+  /** Clock buffers and inverters */
+  clockCells: number;
+  /** With the timer's own estimate of how often each enable is high */
+  power: PowerTable;
+  /** The same layout with every enable set high for a stated share of cycles */
+  whatIf: { share: number; power: PowerTable } | null;
+  /** Internal and switching power of the flip-flops, the clock gates, and the clock buffers */
+  flopPowerMw: number;
+  gatePowerMw: number;
+  clockCellPowerMw: number;
+  dieNm: [number, number];
+  /** Left, bottom, width, height in nm, then the index of the gate group in front of the flip-flop or -1 */
+  flopBoxes: number[];
+  /** Left, bottom, width, height in nm, then the index of the gate group */
+  gateBoxes: number[];
+}
+
+export interface GatingData {
+  design: string;
+  variants: [GatingVariant, GatingVariant];
+  cellAreasUm2: Record<'edfxtp_1' | 'dfxtp_1' | 'dlclkp_1', number>;
+}
+
+export interface PowerDomainsData {
+  design: string;
+  block: string;
+  clockNs: number;
+  dieNm: [number, number];
+  coreNm: [number, number, number, number];
+  /** The area given to the block that can be switched off */
+  regionNm: [number, number, number, number];
+  domains: { name: string; elements: string }[];
+  /** Left, bottom, width, height in nm, then 0 for the wrapper, 1 for the block, 2 for an isolation cell */
+  cellBoxes: number[];
+  pins: { name: string; dir: 'in' | 'out'; x: number; y: number; added: boolean }[];
+  counts: {
+    cellsBefore: number;
+    cellsAfter: number;
+    portsBefore: number;
+    portsAfter: number;
+    block: number;
+    wrapper: number;
+    isolation: number;
+    isolationInsideRegion: number;
+  };
+  /** Outputs of the block that received an isolation cell */
+  isolated: string[];
+  isolationCell: { name: string; areaUm2: number; function: string };
+  leakageNw: { block: number; isolation: number; wrapper: number };
+  power: PowerTable;
+  /** What the SKY130 library offers for switched and mixed supplies */
+  library: {
+    cells: number;
+    isolationCells: number;
+    levelShifters: number;
+    keepAliveCells: number;
+    clockGates: number;
+    switchCells: number;
+    levelShifter: { name: string; areaUm2: number; supplyPins: string[]; inputRangeV: [number, number] };
+    inverterAreaUm2: number;
+  };
+}
+
+export interface SupplyPoint {
+  supplyV: number;
+  delayPs: number;
+  energyFj: number;
+  leakagePw: number;
+  /** Each against the value at the nominal supply */
+  delayRatio: number;
+  energyRatio: number;
+  leakageRatio: number;
+}
+
+export interface SupplyData {
+  cell: string;
+  temperatureC: number;
+  nominalV: number;
+  fanout: number;
+  points: SupplyPoint[];
+}
+
+export type VtId = 'RVT' | 'LVT' | 'SLVT';
+
+export interface VtRun {
+  id: 'rvt' | 'lvt' | 'slvt' | 'mixed';
+  label: string;
+  offered: VtId[];
+  /** Logic cells: fillers and well taps left out */
+  cells: number;
+  byFlavour: Record<VtId, number>;
+  clockPs: number;
+  minPeriodPs: number;
+  fmaxMhz: number;
+  powerMw: number;
+  leakageNw: number;
+  /** Worst setup slack in the flow's own final report, at the corner the flow works in */
+  flowWorstSlackPs: number;
+  dieNm: [number, number];
+  /** Left, bottom, width, height in nm, then the index of the flavour */
+  cellBoxes: number[];
+}
+
+export interface VtData {
+  design: string;
+  process: string;
+  corner: { voltageV: number; temperatureC: number };
+  flavours: { id: VtId; name: string; inverter: { cell: string; areaUm2: number; leakagePw: number; delayPs: number; slewPs: number; loadFf: number } }[];
+  runs: VtRun[];
+}
+
+export interface LowPowerData {
+  source: { tools: string; scripts: string[]; note: string };
+  gating: GatingData;
+  domains: PowerDomainsData;
+  supply: SupplyData;
+  vt: VtData;
+  files: Record<'upf' | 'report' | 'netlist' | 'liberty', RtlExcerpt>;
+}

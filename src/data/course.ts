@@ -690,7 +690,36 @@ const PART_SEEDS: PartSeed[] = [
         title: 'Low-Power Techniques',
         shortTitle: 'Low Power',
         question: 'How do designers cut power without giving up speed where it matters?',
-        plannedPages: ['Clock gating', 'Power gating and multiple supplies', 'Choosing fast or low-leakage cells'],
+        pages: [
+          [
+            'clock-gating',
+            'Clock Gating',
+            'Clock gating',
+            'See where a processor core spends its power, and what stopping the clock of idle registers saves.',
+            6,
+          ],
+          [
+            'power-domains',
+            'Power Domains',
+            'Power gating and multiple supplies',
+            'Switch a block off, hold its outputs steady, and see what a lower supply voltage buys and costs.',
+            7,
+          ],
+          [
+            'cell-choice',
+            'Cell Choice',
+            'Choosing fast or low-leakage cells',
+            'Build one design from fast leaky cells, from slow tight ones, and from a mix chosen path by path.',
+            5,
+          ],
+          [
+            'power-files',
+            'Power Files',
+            'Reading power intent and a power report',
+            'Read a power intent file, a power report and a clock gating cell, part by part.',
+            5,
+          ],
+        ],
       },
       {
         id: 'test',

@@ -1,0 +1,130 @@
+{
+ "source": {
+  "tool": "ngspice-36 : Circuit level simulation program",
+  "script": "eda/scripts/run_supply_sweeps.py",
+  "models": "SKY130 open PDK device models, typical corner",
+  "note": "Transistor netlist from the library's CDL file, without wiring parasitics."
+ },
+ "cell": "sky130_fd_sc_hd__inv_1",
+ "temperatureC": 25,
+ "nominalV": 1.8,
+ "fanout": 4,
+ "devices": [
+  {
+   "model": "nfet_01v8",
+   "widthUm": 0.65,
+   "lengthUm": 0.15
+  },
+  {
+   "model": "pfet_01v8_hvt",
+   "widthUm": 1.0,
+   "lengthUm": 0.15
+  }
+ ],
+ "points": [
+  {
+   "supplyV": 1.0,
+   "delayPs": 806.0,
+   "delayEdgesPs": [
+    774.1,
+    838.0
+   ],
+   "energyFj": 8.579,
+   "leakagePw": 0.02923,
+   "delayRatio": 10.09,
+   "energyRatio": 0.2619,
+   "leakageRatio": 0.03494
+  },
+  {
+   "supplyV": 1.1,
+   "delayPs": 415.2,
+   "delayEdgesPs": [
+    383.8,
+    446.7
+   ],
+   "energyFj": 10.74,
+   "leakagePw": 0.03667,
+   "delayRatio": 5.198,
+   "energyRatio": 0.3278,
+   "leakageRatio": 0.04383
+  },
+  {
+   "supplyV": 1.2,
+   "delayPs": 263.7,
+   "delayEdgesPs": [
+    236.7,
+    290.7
+   ],
+   "energyFj": 13.16,
+   "leakagePw": 0.04627,
+   "delayRatio": 3.302,
+   "energyRatio": 0.4017,
+   "leakageRatio": 0.05531
+  },
+  {
+   "supplyV": 1.35,
+   "delayPs": 165.7,
+   "delayEdgesPs": [
+    144.1,
+    187.4
+   ],
+   "energyFj": 17.24,
+   "leakagePw": 0.07115,
+   "delayRatio": 2.075,
+   "energyRatio": 0.5263,
+   "leakageRatio": 0.08505
+  },
+  {
+   "supplyV": 1.5,
+   "delayPs": 120.6,
+   "delayEdgesPs": [
+    102.1,
+    139.0
+   ],
+   "energyFj": 21.88,
+   "leakagePw": 0.1357,
+   "delayRatio": 1.51,
+   "energyRatio": 0.6679,
+   "leakageRatio": 0.1622
+  },
+  {
+   "supplyV": 1.65,
+   "delayPs": 95.47,
+   "delayEdgesPs": [
+    78.69,
+    112.2
+   ],
+   "energyFj": 27.04,
+   "leakagePw": 0.3236,
+   "delayRatio": 1.195,
+   "energyRatio": 0.8254,
+   "leakageRatio": 0.3868
+  },
+  {
+   "supplyV": 1.8,
+   "delayPs": 79.87,
+   "delayEdgesPs": [
+    64.14,
+    95.6
+   ],
+   "energyFj": 32.76,
+   "leakagePw": 0.8366,
+   "delayRatio": 1.0,
+   "energyRatio": 1.0,
+   "leakageRatio": 1.0
+  },
+  {
+   "supplyV": 1.95,
+   "delayPs": 69.38,
+   "delayEdgesPs": [
+    54.59,
+    84.17
+   ],
+   "energyFj": 39.05,
+   "leakagePw": 2.095,
+   "delayRatio": 0.8687,
+   "energyRatio": 1.192,
+   "leakageRatio": 2.504
+  }
+ ]
+}

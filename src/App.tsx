@@ -51,6 +51,10 @@ const HierarchyBlocksPage = lazy(() => import('./pages/HierarchyTopicPages').the
 const HierarchyMacrosPage = lazy(() => import('./pages/HierarchyTopicPages').then((m) => ({ default: m.HierarchyMacrosPage })));
 const HierarchyBudgetsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyBudgetsPage })));
 const HierarchyHandoffsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyHandoffsPage })));
+const PowerGatingClockPage = lazy(() => import('./pages/LowPowerClockTopicPages').then((m) => ({ default: m.PowerGatingClockPage })));
+const PowerDomainsPage = lazy(() => import('./pages/LowPowerTopicPages').then((m) => ({ default: m.PowerDomainsPage })));
+const PowerCellChoicePage = lazy(() => import('./pages/LowPowerTopicPages').then((m) => ({ default: m.PowerCellChoicePage })));
+const PowerFilesPage = lazy(() => import('./pages/LowPowerFilesTopicPages').then((m) => ({ default: m.PowerFilesPage })));
 const ProcessFinsPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessFinsPage })));
 const ProcessScalingPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessScalingPage })));
 const ProcessRulesPage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessRulesPage })));
@@ -324,6 +328,20 @@ export function App() {
                   return <ProcessRulesPage {...props} />;
                 default:
                   return <ProcessTechFilePage {...props} />;
+              }
+            })}
+
+            {topicRoutes('low-power', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'clock-gating':
+                  return <PowerGatingClockPage {...props} />;
+                case 'power-domains':
+                  return <PowerDomainsPage {...props} />;
+                case 'cell-choice':
+                  return <PowerCellChoicePage {...props} />;
+                default:
+                  return <PowerFilesPage {...props} />;
               }
             })}
 

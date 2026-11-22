@@ -1,0 +1,31 @@
+# Power intent for sleepy_top, written for this course.
+# Two domains: the wrapper is always on, the gcd block can be switched off.
+
+create_power_domain PD_TOP -elements {.}
+create_power_domain PD_GCD -elements {u_gcd}
+
+# Two control signals that the RTL does not have. They become pins of the chip.
+create_logic_port sleep -direction in
+create_logic_port iso_n -direction in
+
+# A switch between the always-on supply and the supply of the block.
+create_power_switch sw_gcd \
+  -domain PD_GCD \
+  -output_supply_port {vout VDD_GCD} \
+  -input_supply_port {vin VDD} \
+  -control_port {sleep sleep} \
+  -on_state {ON vin {!sleep}}
+
+# Every output of the block is held at 0 while iso_n is low.
+set_isolation iso_gcd \
+  -domain PD_GCD \
+  -applies_to outputs \
+  -clamp_value 0 \
+  -isolation_signal iso_n \
+  -isolation_sense low \
+  -location parent
+
+use_interface_cell iso_gcd_cell \
+  -domain PD_GCD \
+  -strategy iso_gcd \
+  -lib_cells {sky130_fd_sc_hd__lpflow_inputiso0n_1}

@@ -592,6 +592,46 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Clock Gate',
+    shortForm: 'ICG',
+    definition: 'A cell that passes the clock on to a group of flip-flops only while its enable is high, so that flip-flops with nothing new to capture are not clocked. It holds a latch and an AND gate, and the enable has setup and hold checks against the clock like the data of a flip-flop.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Switching Activity',
+    shortForm: 'toggle rate',
+    definition: 'How often each signal in a design changes. Dynamic power scales with it, so a power figure depends on whether the activity was recorded from a simulation of real software or assumed by a default.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Power Intent',
+    shortForm: 'UPF',
+    definition: 'A file kept beside the code that says which logic belongs to which supply, which blocks can be switched off and how the signals at their borders are protected. Every tool reads it with the design, and tools add the cells that carry it out.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Power Gating',
+    shortForm: 'power shut-off',
+    definition: 'Removing the supply of an idle block through switch transistors to stop its leakage. It needs isolation cells on the outputs of the block, retention flip-flops or a reset for its state, and a controller that stays on.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Isolation Cell',
+    definition: 'A cell on a signal that leaves a block that can be switched off. While the block sleeps it holds the signal at a known value, so that the undriven wire cannot disturb logic that is still on.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Level Shifter',
+    definition: 'A cell with two supply pins that carries a signal between blocks running at different supply voltages.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Threshold Flavour',
+    shortForm: 'multi-Vt',
+    definition: 'One of several versions of a library cell that differ only in the threshold voltage of their transistors. A lower threshold is somewhat faster and leaks many times more. Tools use the fast flavours on paths that need them and the tight ones everywhere else.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Preferred Direction',
     shortForm: 'wrong-way routing',
     definition: 'The direction in which wires run on a wiring layer, alternating from one layer to the next. On older processes a router may make short steps against it. On the fine layers of leading processes the rules forbid it, and every turn goes through a via.',
