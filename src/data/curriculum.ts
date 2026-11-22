@@ -574,6 +574,30 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Fin Transistor',
+    shortForm: 'FinFET',
+    definition: 'A transistor whose channel is a thin upright wall of silicon, a fin, with the gate over its top and both faces. The gate controls a very short channel far better than it can from one side. A wider transistor is made of more fins, so width comes in whole steps.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Gate-All-Around Transistor',
+    shortForm: 'GAA, nanosheet',
+    definition: 'The successor to the fin transistor. The channel is a stack of thin sheets of silicon, each surrounded by the gate on every side.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Technology File',
+    shortForm: 'tech LEF',
+    definition: 'The file from which a place and route tool reads the wiring layers of a process and the rules a router must obey: direction, track pitch, widths, spacings, and on leading processes the rules for line ends, corners and vias. It holds a subset of the complete rule list that physical verification checks.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Preferred Direction',
+    shortForm: 'wrong-way routing',
+    definition: 'The direction in which wires run on a wiring layer, alternating from one layer to the next. On older processes a router may make short steps against it. On the fine layers of leading processes the rules forbid it, and every turn goes through a via.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Slew (Transition Time)',
     definition: 'How long a voltage waveform takes to swing from logic low to logic high (or vice versa), typically measured between 20% and 80% of VDD. Slower input slew increases the next gate\'s propagation delay.',
     category: 'Chip & Signoff Basics',

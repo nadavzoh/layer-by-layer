@@ -51,6 +51,10 @@ const HierarchyBlocksPage = lazy(() => import('./pages/HierarchyTopicPages').the
 const HierarchyMacrosPage = lazy(() => import('./pages/HierarchyTopicPages').then((m) => ({ default: m.HierarchyMacrosPage })));
 const HierarchyBudgetsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyBudgetsPage })));
 const HierarchyHandoffsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyHandoffsPage })));
+const ProcessFinsPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessFinsPage })));
+const ProcessScalingPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessScalingPage })));
+const ProcessRulesPage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessRulesPage })));
+const ProcessTechFilePage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessTechFilePage })));
 const RoutingGlobalPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingGlobalPage })));
 const RoutingDetailedPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingDetailedPage })));
 const RoutingFilesPage = lazy(() => import('./pages/RoutingFilesTopicPages').then((m) => ({ default: m.RoutingFilesPage })));
@@ -306,6 +310,20 @@ export function App() {
                   return <HierarchyBudgetsPage {...props} />;
                 default:
                   return <HierarchyHandoffsPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('modern-processes', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'fins':
+                  return <ProcessFinsPage {...props} />;
+                case 'scaling':
+                  return <ProcessScalingPage {...props} />;
+                case 'rules':
+                  return <ProcessRulesPage {...props} />;
+                default:
+                  return <ProcessTechFilePage {...props} />;
               }
             })}
 

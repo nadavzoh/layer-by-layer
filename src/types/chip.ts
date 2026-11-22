@@ -1650,3 +1650,102 @@ export interface HierarchyData {
   budgets: { shares: number[]; designs: BudgetDesign[]; finalSdc: { inputDelays: number; outputDelays: number } };
   files: Record<'sdc' | 'abstract' | 'model' | 'ram', RtlExcerpt>;
 }
+
+/* Modern Transistors & Manufacturing Rules topic (public/data/processes/design.json) */
+
+export type ProcessId = 'sky130' | 'asap7';
+
+export interface ProcessLayer {
+  name: string;
+  direction: 'horizontal' | 'vertical';
+  /** Distance between neighbouring tracks */
+  pitchNm: number;
+  widthNm: number;
+  spacingNm: number;
+  /** As the flow estimates a wire on this layer before it is routed */
+  ohmPerUm: number;
+  fFPerUm: number;
+}
+
+export interface ProcessTech {
+  file: string;
+  lines: number;
+  layers: ProcessLayer[];
+  /** Every statement inside the routing and via layers of the file, by keyword */
+  rules: [string, number][];
+}
+
+export interface ProcessInfo {
+  id: ProcessId;
+  name: string;
+  library: string;
+  tech: ProcessTech;
+}
+
+/** A NAND gate of the SKY130 library: drawn polygons as flat x, y lists in um */
+export interface PlanarCell {
+  name: string;
+  widthUm: number;
+  heightUm: number;
+  bbox: [number, number, number, number];
+  layers: Record<'nwell' | 'diff' | 'poly', number[][]>;
+  devices: { type: 'nmos' | 'pmos'; widthUm: number; lengthUm: number }[];
+  siteWidthUm: number;
+  library: { cells: number; transistors: number; widthsUm: [number, number][] };
+}
+
+type UmBox = [number, number, number, number];
+
+/** A NAND gate of the ASAP7 library: drawn rectangles in um */
+export interface FinCell {
+  name: string;
+  widthUm: number;
+  heightUm: number;
+  layers: Record<'nwell' | 'fin' | 'active' | 'gate', UmBox[]>;
+  /** Strips of active silicon, bottom first, with the fins inside each */
+  strips: { box: UmBox; fins: number }[];
+  devices: { type: 'nmos' | 'pmos'; fins: number; gates: number }[];
+  /** Left edge of each gate that crosses active silicon */
+  realGates: number[];
+  finPitchNm: number;
+  finWidthNm: number;
+  gatePitchNm: number;
+  gateLengthNm: number;
+  siteWidthUm: number;
+  library: { cells: number; strips: number; finsPerStrip: [number, number][] };
+}
+
+export interface ProcessGcd {
+  process: ProcessId;
+  cells: number;
+  flops: number;
+  nets: number;
+  dieUm: [number, number];
+  dieAreaUm2: number;
+  cellAreaUm2: number;
+  /** Conditions of the typical library the layout was timed with */
+  corner: { voltageV: number; temperatureC: number };
+  /** The clock the flow was asked for */
+  clockNs: number;
+  /** The shortest clock the finished layout meets */
+  minPeriodNs: number;
+  fmaxMhz: number;
+  /** At the clock the flow was asked for */
+  powerMw: number;
+  leakageNw: number;
+  wireUm: number;
+  vias: number;
+  layers: { name: string; direction: 'horizontal' | 'vertical'; wireUm: number; wrongWayUm: number; segments: number; wrongWaySegments: number }[];
+  /** Left, bottom, width, height of every cell but the fillers, in nm */
+  cellBoxes: number[];
+  /** Both ends of every wire segment in nm: with and against the preferred direction of its layer */
+  wires: { right: number[]; wrong: number[] };
+}
+
+export interface ProcessesData {
+  source: { tools: string; scripts: string[]; note: string };
+  processes: ProcessInfo[];
+  cells: { sky130: PlanarCell; asap7: FinCell };
+  gcd: ProcessGcd[];
+  files: Record<ProcessId, RtlExcerpt>;
+}

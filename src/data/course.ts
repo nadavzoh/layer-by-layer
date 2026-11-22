@@ -654,7 +654,36 @@ const PART_SEEDS: PartSeed[] = [
         title: 'Modern Transistors & Manufacturing Rules',
         shortTitle: 'Modern Processes',
         question: 'What changed when transistors became three-dimensional, and why did the rule books grow so large?',
-        plannedPages: ['From planar transistors to fins and beyond', 'Why manufacturing rules multiplied'],
+        pages: [
+          [
+            'fins',
+            'Fins',
+            'From planar transistors to fins and beyond',
+            'See why the transistor was stood on its edge, and what that did to the widths a cell designer can choose.',
+            6,
+          ],
+          [
+            'scaling',
+            'Scaling',
+            'The same design at 130 nm and at 7 nm',
+            'Put one design through the flow on two processes and compare what shrank, what sped up and what got worse.',
+            6,
+          ],
+          [
+            'rules',
+            'Rules',
+            'Why manufacturing rules multiplied',
+            'Compare the wires one router drew under two rule books, and meet the rules the older process never needed.',
+            6,
+          ],
+          [
+            'tech-file',
+            'Technology File',
+            'Reading a technology file',
+            'Read one wiring layer in the technology file of each process, rule by rule.',
+            5,
+          ],
+        ],
       },
       {
         id: 'low-power',

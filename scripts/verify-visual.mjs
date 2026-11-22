@@ -57,6 +57,10 @@ const ROUTES = [
   '/learn/hierarchy/macros',
   '/learn/hierarchy/budgets',
   '/learn/hierarchy/handoffs',
+  '/learn/modern-processes/fins',
+  '/learn/modern-processes/scaling',
+  '/learn/modern-processes/rules',
+  '/learn/modern-processes/tech-file',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -892,6 +896,75 @@ async function main() {
     await checkNoOverflow(page, '/learn/hierarchy/handoffs (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '132-handoff-full.png'), fullPage: true });
     console.log('Captured 120 to 132 hierarchy screenshots');
+
+    // 8l. Modern Transistors & Manufacturing Rules topic (4 pages: fins, one design on two processes, rules, technology files)
+    await page.goto(`${BASE_URL}/learn/modern-processes/fins`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.getByRole('radio', { name: 'Fin', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('3 sides', { exact: true }).count()) !== 1) {
+      errors.push('Gate lab: the fin shape should report a gate on three sides of the channel');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '133-gate-fin.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: /^\d fins$/ }).count()) !== 2) {
+      errors.push('NAND lab: the widths step should mark the fins of both strips of the ASAP7 cell');
+    }
+    await page.locator('ol[aria-label="Jump to a step"]').scrollIntoViewIfNeeded();
+    await checkNoOverflow(page, '/learn/modern-processes/fins widths (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '134-nand-widths.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '135-fins-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/modern-processes/scaling`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.locator('svg[role="img"] text', { hasText: 'ASAP7, same scale' }).count()) !== 1) {
+      errors.push('Die lab: the first step should draw both layouts to one scale');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '136-die-same-scale.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'times enlarged' }).count()) !== 1) {
+      errors.push('Die lab: the second step should enlarge the ASAP7 layout');
+    }
+    await checkNoOverflow(page, '/learn/modern-processes/scaling enlarged (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '137-die-enlarged.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '138-scaling-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/modern-processes/rules`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('523 segments', { exact: true }).count()) !== 1) {
+      errors.push('Wire lab: the SKY130 layout should count its wire segments against the preferred direction');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '139-wires-sky130.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('0 segments', { exact: true }).count()) !== 1) {
+      errors.push('Wire lab: the ASAP7 layout should have no wire against the preferred direction');
+    }
+    await checkNoOverflow(page, '/learn/modern-processes/rules ASAP7 (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '140-wires-asap7.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '141-rules-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/modern-processes/tech-file`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    if ((await page.getByText('LAYER met1').count()) < 1) {
+      errors.push('Technology files: the first tab should show met1 of SKY130');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '142-tech-sky130.png') });
+    await page.getByRole('tab', { name: 'ASAP7, M2', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('RECTONLY ;').count()) < 1) {
+      errors.push('Technology files: the ASAP7 tab should show the rectangles-only rule of M2');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '143-tech-asap7.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/modern-processes/tech-file (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '144-tech-full.png'), fullPage: true });
+    console.log('Captured 133 to 144 process screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
