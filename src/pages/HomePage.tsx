@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Layers } from 'lucide-react';
 import { LayerStackIllustration } from '../components/LayerStackIllustration';
+import { TopicIcon } from '../components/course/TopicIcon';
 import {
   COURSE_PAGES,
   COURSE_PARTS,
@@ -39,8 +40,17 @@ function TopicRow({ topic, completedChapters }: { topic: CourseTopic; completedC
 
   return (
     <li className="grid grid-cols-1 gap-x-8 gap-y-3 px-5 py-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.25fr)]">
-      <div className="grid min-w-0 grid-cols-[30px_minmax(0,1fr)] gap-x-1">
-        <span className="pt-[3px] font-ds-mono text-[13px] font-bold tabular-nums text-ds-muted">{topic.number}</span>
+      <div className="grid min-w-0 grid-cols-[22px_44px_minmax(0,1fr)] gap-x-3">
+        <span className="pt-[12px] font-ds-mono text-[13px] font-bold tabular-nums text-ds-muted">{topic.number}</span>
+        <span
+          className={`flex h-11 w-11 items-center justify-center rounded-[12px] border-[1.5px] ${
+            ready
+              ? 'border-ds-ink-line bg-ds-mint-tint text-ds-ink'
+              : 'border-dashed border-ds-line bg-ds-draft text-ds-muted'
+          }`}
+        >
+          <TopicIcon topicId={topic.id} size={24} />
+        </span>
         <div className="min-w-0">
           <h4 className="font-ds-display text-[18px] font-bold leading-snug text-ds-ink">
             {ready ? (

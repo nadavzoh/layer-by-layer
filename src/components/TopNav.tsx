@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, Check, ChevronDown, Layers, Scale } from 'lucide-react';
 import { COURSE_PAGES, COURSE_PARTS, findPageByPath, topicPageCheckId } from '../data/course';
+import { TopicIcon } from './course/TopicIcon';
 
 interface TopNavProps {
   completedChapters: Set<string>;
@@ -160,10 +161,15 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
                     <ul className="mt-3.5 columns-2 gap-x-5">
                       {browsedPart.topics.map((topic) => (
                         <li key={topic.id} className="break-inside-avoid pb-4">
-                          <div className="flex items-baseline gap-2">
+                          <div className="flex items-center gap-2">
                             <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-muted">
                               {topic.number}
                             </span>
+                            <TopicIcon
+                              topicId={topic.id}
+                              size={20}
+                              className={`shrink-0 ${topic.status === 'ready' ? 'text-ds-ink' : 'text-ds-muted'}`}
+                            />
                             <span className="min-w-0 flex-1 font-ds-display text-[15.5px] font-bold leading-snug text-ds-ink">
                               {topic.shortTitle}
                             </span>

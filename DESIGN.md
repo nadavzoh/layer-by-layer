@@ -189,7 +189,7 @@ Three layout archetypes cover the entire application, bounded to `max-width: 142
 
 - **Two-Column Interactive Lesson Grid:** Top header bar (`max-width: 1420px`) carrying the wafer brand mark, centered IC Stack Progression Rail, and provenance pill. Below it, a 2-column grid (`400px minmax(0, 1fr)`, collapsing to `1fr` below `1060px`) pairing the left narrative + live bias/mask probe sheet with the dominant right drafting stage, 4-slot instrument meter strip (`3` meters + `1` live characteristic sparkline), and horizontal step quick-jump bar.
 - **Single-Column Topic Page:** Every course page uses one shell (`TopicShell`, `max-width: 1420px`): a page rail, the page title, an optional lead, then one question answered by one full-width interactive `LabFrame` sheet (light `#F7FAF8` drafting interior or dark `#0B0F17` silicon microscope interior), an optional self-check sheet, and previous / next links that continue across topic boundaries. The first page of a signoff topic also carries the structured specification table (`DomainDossier`).
-- **Home:** Hero, a start or continue link, and the course index (parts, their topics, and page links). The home page carries no lab content; orientation and reference material live on their own pages.
+- **Home:** Hero, a start or continue link, and the course index (parts, their topics with an icon tile each, and page links). The home page carries no lab content; orientation and reference material live on their own pages.
 
 ### Project File Conventions
 All shared tokens, primitives, and isometric geometry math live in `src/design-system/`:
@@ -202,6 +202,7 @@ All shared tokens, primitives, and isometric geometry math live in `src/design-s
 Shared course-page building blocks live in `src/components/course/`:
 - `prose.tsx`: `PROSE`, `SectionHeading`, `LoadingNote`, and `Meter` for page text and lab readouts.
 - `FileAnatomy.tsx`: "The files". A verbatim file excerpt with real line numbers, cut by a bake script, where each part is selectable and explained beside it with the tool that reads it. Omitted lines are always counted and shown.
+- `TopicIcon.tsx`: the topic id to icon map and the `TopicIcon` component. Every new topic adds one entry.
 - `TopicElements.tsx`: `DependsOnThis` (a three-column table: downstream step, what it reads, when it must rerun), `WordsYoullHear` (term, how it is said, meaning), and `RunItYourself` (a collapsed, optional box of exact commands for the open-source tools, each tested before it ships).
 
 ## Elevation & Depth
@@ -253,7 +254,8 @@ Every component is defined in `src/design-system/primitives.css` and documented 
 ### Navigation
 - **IC Stack Progression Rail:** Horizontal pill strip inside `#FFFFFF` container (`1.5px solid #CBD7CE`, `12px` radius, `8px 10px` padding) stepping through chip abstraction layers (`01 Transistor / 02 CMOS Gate / 03 Standard Cell / 04 Metal Stack / 05 Timing Signoff`). Active node uses Channel Mint (`#C6E6AB`), `1.5px solid #1C2620`, and `0 2px 0 #1C2620` elevation.
 - **Page Rail:** The same pill strip at the top of every course page, labelled `Part / Topic` and listing that topic's pages. It is the only in-page navigation; there is no sidebar.
-- **Topics Menu:** Two-level panel opened from the top bar. A left rail lists the parts and switches on click only, never on hover. The right side lists every topic of the selected part with its pages as direct links (or what a planned topic will cover), so any page is two clicks away.
+- **Topics Menu:** Two-level panel opened from the top bar. A left rail lists the parts and switches on click only, never on hover. The right side lists every topic of the selected part with its icon and its pages as direct links (or what a planned topic will cover), so any page is two clicks away.
+- **Topic Icons:** Each topic has one Tabler outline icon (MIT), mapped by topic id in `src/components/course/TopicIcon.tsx` and drawn at stroke `1.9` in `currentColor`. It appears in two places only: at `20px` before the topic title in the Topics menu, and at `24px` inside a `44px` tile (`12px` radius) in the home page index. Ready topics use an ink-bordered Mint Tint tile; planned topics use a dashed `#CBD7CE` border on the draft fill with muted ink. Icons are decorative (`aria-hidden`), never the only label, and never tinted by part.
 
 ## Do's and Don'ts
 

@@ -126,6 +126,9 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
                 <strong className="text-ds-ink">Lucide Icons</strong> - ISC
               </li>
               <li>
+                <strong className="text-ds-ink">Tabler Icons</strong> (topic icons) - MIT
+              </li>
+              <li>
                 <strong className="text-ds-ink">
                   Bricolage Grotesque, DM Sans, JetBrains Mono
                 </strong>{' '}
