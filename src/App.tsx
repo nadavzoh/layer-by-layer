@@ -44,6 +44,9 @@ const PlacementLogsPage = lazy(() => import('./pages/PlacementFilesTopicPages').
 const ClockTreeTreePage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeTreePage })));
 const ClockTreeSkewPage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeSkewPage })));
 const ClockTreeReportsPage = lazy(() => import('./pages/ClockTreeFilesTopicPages').then((m) => ({ default: m.ClockTreeReportsPage })));
+const LateFixesChangePage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesChangePage })));
+const LateFixesRepairPage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesRepairPage })));
+const LateFixesRerunsPage = lazy(() => import('./pages/LateFixesFilesTopicPages').then((m) => ({ default: m.LateFixesRerunsPage })));
 const RoutingGlobalPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingGlobalPage })));
 const RoutingDetailedPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingDetailedPage })));
 const RoutingFilesPage = lazy(() => import('./pages/RoutingFilesTopicPages').then((m) => ({ default: m.RoutingFilesPage })));
@@ -273,6 +276,18 @@ export function App() {
                   return <RoutingDetailedPage {...props} />;
                 default:
                   return <RoutingFilesPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('late-fixes', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'change-orders':
+                  return <LateFixesChangePage {...props} />;
+                case 'repair':
+                  return <LateFixesRepairPage {...props} />;
+                default:
+                  return <LateFixesRerunsPage {...props} />;
               }
             })}
 

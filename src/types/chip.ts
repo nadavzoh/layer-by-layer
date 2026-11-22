@@ -1382,3 +1382,142 @@ export interface CornersDesignData {
   };
   files: Record<'scenes' | 'margins' | 'liberty' | 'report', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Late fixes: one change order carried through a finished layout              */
+/* -------------------------------------------------------------------------- */
+
+/** Worst slack, total negative slack and failing endpoints of one check in one scene */
+export interface LateFixSlack {
+  worst: number;
+  total: number;
+  failing: number;
+  endpoints: number;
+}
+
+export type LateFixScenes = Record<CornerId, Record<TimingCheckId, LateFixSlack>>;
+
+/** What the timer expects, without touching the layout */
+export interface LateFixReading {
+  worstNs: number;
+  /** Slack of each endpoint the change is made for, in the order of `targets` */
+  endpointsNs: number[];
+  failing: number;
+}
+
+/** One cell on the failing path swapped for one stronger version of itself, in the timer only */
+export interface LateFixCandidate extends LateFixReading {
+  instance: string;
+  from: string;
+  to: string;
+  /** True when this swap is on the change list */
+  chosen: boolean;
+}
+
+export type LateFixCellKind = 'tap' | 'flop' | 'clock' | 'logic';
+
+export interface LateFixCell {
+  name: string;
+  kind: LateFixCellKind;
+  /** Library cell before the change, without the library prefix */
+  cell: string;
+  /** Outline in um: left, bottom, right, top */
+  box: [number, number, number, number];
+  /** Library cell after the change, when it was swapped */
+  to?: string;
+  /** Outline after the change, when it differs */
+  after?: [number, number, number, number];
+  /** How far the lower left corner moved, in um */
+  shiftUm?: [number, number];
+}
+
+export interface LateFixNet {
+  name: string;
+  /** Wires after the change: layer index, then both ends in um */
+  wires: number[][];
+  /** Wires before the change, when they differ */
+  before?: number[][];
+  /** True when the extracted capacitance of the net changed */
+  recapped?: boolean;
+}
+
+export interface LateFixCounts {
+  cells: number;
+  swapped: number;
+  moved: number;
+  maxShiftUm: number;
+  nets: number;
+  /** Nets whose wires or vias differ after the change */
+  rewired: number;
+  extractedNets: number;
+  /** Nets whose extracted capacitance differs after the change */
+  recapped: number;
+  largestCapChangePct: number;
+  fillersBefore: number;
+  fillersAfter: number;
+  wireUmBefore: number;
+  wireUmAfter: number;
+  viasBefore: number;
+  viasAfter: number;
+}
+
+/** What the logs of the two scripts say about one change */
+export interface LateFixRun {
+  /** Worst slack the timer expected once the change is in the layout */
+  predictedWorstNs: number;
+  predictedTotalNs: number;
+  /** Endpoints the timer expected to still fail */
+  predictedFailing: number;
+  /** Nets the global router gave a new corridor */
+  reroutedNets: number;
+  routerViolations: number;
+  routerRounds: number;
+  antennaViolations: number;
+  fillers: number;
+}
+
+export interface LateFixTiming {
+  scenes: LateFixScenes;
+  /** Slowest path between flip-flops in the slow scene */
+  path: TimingReportPath;
+  /** Slack of each target endpoint in the slow scene */
+  targets: number[];
+}
+
+export interface LateFixesData {
+  source: { tools: string; scripts: string[]; note: string };
+  request: { design: string; clock: string; periodBeforeNs: number; periodAfterNs: number };
+  corners: { id: CornerId; scene: string; label: string }[];
+  /** Worst slack in each scene with the clock period the layout was built for */
+  original: Record<CornerId, Record<TimingCheckId, number>>;
+  before: LateFixTiming;
+  after: LateFixTiming;
+  /** Endpoints that fail under the new requirement, worst first */
+  targets: string[];
+  whatIf: { endpoints: string[]; base: LateFixReading; chosen: LateFixReading; candidates: LateFixCandidate[] };
+  change: LateFixRun & { list: { instance: string; from: string; to: string }[] };
+  layout: {
+    counts: LateFixCounts;
+    moved: { name: string; cell: string; shiftUm: [number, number] }[];
+    die: [number, number, number, number];
+    core: [number, number, number, number];
+    rows: [number, number][];
+    layers: string[];
+    cells: LateFixCell[];
+    nets: LateFixNet[];
+  };
+  checks: { identical: boolean; outputsCompared: number };
+  /** The same scripts on a design the flow left with violations far beyond a cell swap */
+  counter: {
+    design: string;
+    designName: string;
+    periodNs: number;
+    before: LateFixSlack;
+    after: LateFixSlack;
+    change: LateFixRun & { list: { instance: string; to: string }[] };
+    counts: LateFixCounts;
+    moved: { name: string; cell: string; shiftUm: [number, number] }[];
+    identical: boolean;
+  };
+  files: Record<'find' | 'changes' | 'apply' | 'log', RtlExcerpt>;
+}

@@ -50,6 +50,9 @@ const ROUTES = [
   '/learn/timing/corners',
   '/learn/timing/variation',
   '/learn/timing/files',
+  '/learn/late-fixes/change-orders',
+  '/learn/late-fixes/repair',
+  '/learn/late-fixes/reruns',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -752,6 +755,65 @@ async function main() {
     await checkNoOverflow(page, '/learn/timing/files (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '109-scenes-files-full.png'), fullPage: true });
     console.log('Captured 100 to 109 corner and variation screenshots');
+
+    // 8j. Late Fixes topic (3 pages: one change through the layout, the repair in the timer, the files and reruns)
+    await page.goto(`${BASE_URL}/learn/late-fixes/change-orders`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '110-change-requirement.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] rect[stroke-dasharray]').count()) !== 3) {
+      errors.push('Change lab: the change step should outline the old position of the three cells that grew or moved');
+    }
+    if ((await page.locator('svg[role="img"] text', { hasText: 'fa_2' }).count()) !== 2) {
+      errors.push('Change lab: the change step should label the two swapped cells with their new library cell');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '111-change-cells.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(4).click();
+    await page.waitForTimeout(150);
+    await checkNoOverflow(page, '/learn/late-fixes/change-orders disturbed (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '112-change-disturbed.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '113-change-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/late-fixes/repair`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.locator('svg[role="img"] text', { hasText: 'slack -0.333 ns' }).count()) !== 1) {
+      errors.push('Repair lab: the first step should show the slack of the slowest path before the repair');
+    }
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: ' to ' }).count()) !== 10) {
+      errors.push('Repair lab: the change list step should list the ten swaps the timer tried');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '114-repair-candidates.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(3).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'slack +0.047 ns' }).count()) !== 1) {
+      errors.push('Repair lab: the last step should show the slack measured on the repaired layout');
+    }
+    await checkNoOverflow(page, '/learn/late-fixes/repair measured (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '115-repair-measured.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '116-repair-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/late-fixes/reruns`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('tab', { name: 'The change list', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('replace_cell _28_ sky130_fd_sc_hd__fa_2').count()) < 1) {
+      errors.push('Late fix files: the change list tab should show the first line of the change list');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '117-reruns-change-list.png') });
+    await page.getByRole('tab', { name: 'The log', exact: true }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/late-fixes/reruns The log (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '118-reruns-log.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/late-fixes/reruns (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '119-reruns-full.png'), fullPage: true });
+    console.log('Captured 110 to 119 late fix screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

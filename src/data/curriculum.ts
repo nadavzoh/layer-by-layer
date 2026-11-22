@@ -538,6 +538,18 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Engineering Change Order',
+    shortForm: 'ECO',
+    definition: 'A change made in place to a finished netlist and layout, by the smallest edit that solves the problem. It is written as a short list of commands, applied by the place and route tool, and followed by rerouting, extraction, timing in every scenario and an equivalence check.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Spare Cells & Metal-Only Changes',
+    shortForm: 'metal ECO',
+    definition: 'Unconnected cells placed across a block and kept in reserve. A late change that uses them needs new wires only, so only the masks of the metal layers have to be made again.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Slew (Transition Time)',
     definition: 'How long a voltage waveform takes to swing from logic low to logic high (or vice versa), typically measured between 20% and 80% of VDD. Slower input slew increases the next gate\'s propagation delay.',
     category: 'Chip & Signoff Basics',

@@ -11,6 +11,7 @@ import type {
   ClockTreeDesignData,
   RoutingDesignData,
   CornersDesignData,
+  LateFixesData,
   RtlDesignData,
   SynthesisDesignData,
   SpiceSweepsData,
@@ -92,6 +93,10 @@ export function loadRoutingDesign(): Promise<RoutingDesignData> {
 
 export function loadCornersDesign(): Promise<CornersDesignData> {
   return fetchJson<CornersDesignData>('/data/corners/design.json');
+}
+
+export function loadLateFixes(): Promise<LateFixesData> {
+  return fetchJson<LateFixesData>('/data/late-fixes/design.json');
 }
 
 export function loadFloorplanDesign(): Promise<FloorplanDesignData> {
