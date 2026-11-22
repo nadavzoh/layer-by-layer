@@ -67,7 +67,7 @@ async function main() {
       if (res.status() >= 400) errors.push(`HTTP ${res.status()}: ${res.url()}`);
     });
 
-    // 1. Lifecycle Map (all 7 chapters now active!)
+    // 1. Course Map home (course arc + lifecycle flow)
     await page.goto(`${BASE_URL}/`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(300);
@@ -225,6 +225,44 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '19-lec-yosys-proof.png') });
     console.log('Captured 18-lec-miter-lab.png & 19-lec-yosys-proof.png');
 
+    // 8b. Transistors topic (4 short pages, real SKY130 device curves)
+    await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1');
+    await page.getByRole('tab', { name: /logic 1/i }).click();
+    await page.waitForTimeout(300);
+    await checkNoOverflow(page, '/learn/transistors/switch (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '20-transistor-switch.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/transistors/build`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label*="NMOS transistor"]');
+    await page.getByRole('tab', { name: /05 Contacts/i }).click();
+    await page.waitForTimeout(500);
+    await checkNoOverflow(page, '/learn/transistors/build (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '21-transistor-build-iso.png'), animations: 'disabled' });
+    await page.getByRole('tab', { name: /Front Cross-Section/i }).click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT_DIR, '22-transistor-build-section.png'), animations: 'disabled' });
+
+    await page.goto(`${BASE_URL}/learn/transistors/operate`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label*="NMOS transistor"]');
+    await page.getByRole('tab', { name: /04 Saturation/i }).click();
+    await page.waitForTimeout(400);
+    await checkNoOverflow(page, '/learn/transistors/operate (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '23-transistor-operate-saturation.png'), animations: 'disabled' });
+    await page.getByRole('tab', { name: /03 Linear/i }).click();
+    await page.getByRole('tab', { name: /Front Cross-Section/i }).click();
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: path.join(OUT_DIR, '24-transistor-operate-linear-section.png'), animations: 'disabled' });
+    await page.screenshot({ path: path.join(OUT_DIR, '25-transistor-operate-full.png'), fullPage: true, animations: 'disabled' });
+
+    await page.goto(`${BASE_URL}/learn/transistors/cmos-pair`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('svg[aria-label*="CMOS inverter"]');
+    await page.locator('#inv-vin').fill('0.8');
+    await page.waitForTimeout(300);
+    await checkNoOverflow(page, '/learn/transistors/cmos-pair (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '26-transistor-cmos-pair.png'), fullPage: true });
+    console.log('Captured 20 to 26 transistor topic screenshots');
+
     // 9. Licenses + Explorer + Narrow Laptop Overflow Sweep across all routes
     await page.goto(`${BASE_URL}/licenses`, { waitUntil: 'networkidle' });
     await checkNoOverflow(page, '/licenses (1440px)', errors);
@@ -260,12 +298,16 @@ async function main() {
       '/chapter/physical',
       '/chapter/lec',
       '/explorer',
+      '/learn/transistors/switch',
+      '/learn/transistors/build',
+      '/learn/transistors/operate',
+      '/learn/transistors/cmos-pair',
     ]) {
       await page.goto(`${BASE_URL}${route}`, { waitUntil: 'networkidle' });
       await page.waitForTimeout(250);
       await checkNoOverflow(page, `${route} (1024px)`, errors);
     }
-    console.log('PASS: Narrow 1024px overflow sweep completed across all 9 routes.');
+    console.log('PASS: Narrow 1024px overflow sweep completed across all 13 routes.');
 
     await browser.close();
 

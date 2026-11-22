@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, ChevronDown, Layers, Scale, Check } from 'lucide-react';
 import { CHAPTERS } from '../data/curriculum';
+import { TRANSISTOR_PAGES } from '../data/course';
+import { topicPageCheckId } from './TopicShell';
 
 interface TopNavProps {
   completedChapters: Set<string>;
@@ -28,6 +30,8 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
   }, []);
 
   const currentChapter = CHAPTERS.find((c) => pathname === c.path);
+  const currentLesson = TRANSISTOR_PAGES.find((p) => pathname === p.path);
+  const inCourse = Boolean(currentChapter || currentLesson);
 
   return (
     <header className="sticky top-0 z-40 border-b-[1.5px] border-ds-line bg-ds-canvas/95 backdrop-blur-xs">
@@ -37,9 +41,7 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
             to="/"
             className="flex items-center gap-2.5 text-ds-ink no-underline transition-opacity hover:opacity-85"
           >
-            <span className="inline-flex items-center justify-center rounded-[9px] bg-ds-ink px-3 py-2 font-ds-mono text-xs font-bold leading-none text-ds-mint">
-              Si
-            </span>
+            <img src="/favicon.svg" alt="" width={46} height={46} className="h-[46px] w-[46px] shrink-0" />
             <span className="font-ds-display text-[19px] font-extrabold tracking-tight text-ds-ink">
               Layer by Layer
             </span>
@@ -57,7 +59,7 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
                   : 'border-transparent text-ds-muted hover:bg-ds-draft hover:text-ds-ink'
               }`}
             >
-              Lifecycle Map
+              Course Map
             </Link>
 
             <span className="px-0.5 font-ds-mono text-xs text-ds-sep" aria-hidden="true">/</span>
@@ -68,19 +70,57 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((v) => !v)}
                 className={`inline-flex items-center gap-1.5 rounded-[8px] border-[1.5px] px-3 py-2 font-ds-mono text-xs font-semibold transition-colors ${
-                  currentChapter
+                  inCourse
                     ? 'border-ds-ink-line bg-ds-mint text-ds-ink shadow-ds-chip'
                     : 'border-transparent text-ds-muted hover:bg-ds-draft hover:text-ds-ink'
                 }`}
               >
-                <span>{currentChapter ? currentChapter.shortTitle : 'Signoff Chapters'}</span>
+                <span>
+                  {currentChapter
+                    ? currentChapter.shortTitle
+                    : currentLesson
+                      ? `Transistors: ${currentLesson.label}`
+                      : 'Topics'}
+                </span>
                 <ChevronDown className="h-3.5 w-3.5" strokeWidth={2} />
               </button>
 
               {menuOpen && (
-                <div className="absolute left-0 top-full mt-2.5 w-80 rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-sheet p-2.5 shadow-ds-sheet">
+                <div className="absolute left-0 top-full mt-2.5 max-h-[calc(100dvh-90px)] w-80 overflow-y-auto rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-sheet p-2.5 shadow-ds-sheet">
                   <div className="px-3 py-2 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
-                    Signoff &amp; Extraction Chapters
+                    01 Transistors
+                  </div>
+                  <div className="mt-1 space-y-1">
+                    {TRANSISTOR_PAGES.map((pg) => {
+                      const active = pathname === pg.path;
+                      const solved = completedChapters.has(topicPageCheckId('transistors', pg.slug));
+                      return (
+                        <Link
+                          key={pg.slug}
+                          to={pg.path}
+                          className={`flex items-center justify-between gap-2 rounded-[9px] border-[1.5px] px-3 py-2 text-[13.5px] transition-colors ${
+                            active
+                              ? 'border-ds-ink-line bg-ds-mint font-semibold text-ds-ink'
+                              : 'border-transparent text-ds-ink hover:bg-ds-draft'
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-[1.5px] ${
+                                solved ? 'border-ds-ink-line bg-ds-mint-deep text-white' : 'border-ds-ink-line bg-ds-mint-tint'
+                              }`}
+                            >
+                              {solved && <Check className="h-2.5 w-2.5" strokeWidth={2.5} />}
+                            </span>
+                            <span className="truncate">{pg.label}</span>
+                          </div>
+                          <span className="shrink-0 font-ds-mono text-xs text-ds-muted">{pg.minutes} min</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2 border-t-[1.5px] border-ds-line px-3 pb-2 pt-3 font-ds-mono text-xs font-bold uppercase tracking-wider text-ds-muted">
+                    06 Extraction &amp; Signoff
                   </div>
                   <div className="mt-1 space-y-1">
                     {CHAPTERS.map((ch) => {
@@ -139,10 +179,10 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
 
         <div className="flex items-center gap-2">
           <Link
-            to="/chapter/timing"
+            to="/learn/transistors/switch"
             className="rounded-[9px] border-[1.5px] border-ds-ink-line bg-ds-mint px-3 py-2 font-ds-mono text-xs font-bold text-ds-ink md:hidden"
           >
-            Timing
+            Start
           </Link>
           <Link
             to="/explorer"

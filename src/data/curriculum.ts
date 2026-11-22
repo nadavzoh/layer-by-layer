@@ -342,6 +342,37 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Project Vocabulary',
   },
   {
+    term: 'Transistor (MOSFET)',
+    definition: 'A voltage-controlled switch built into silicon. A voltage on its gate terminal decides whether current can flow between its source and drain. Digital chips use two kinds: NMOS, which conducts when the gate is high, and PMOS, which conducts when the gate is low.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Threshold Voltage',
+    shortForm: 'Vth',
+    definition: 'The gate voltage at which enough charge gathers under the gate oxide to form a conducting channel. Below it the transistor is off apart from leakage; above it the transistor conducts.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Channel',
+    definition: 'The thin sheet of mobile charge that forms at the silicon surface under the gate when the gate voltage exceeds the threshold, bridging source and drain.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Leakage Current',
+    definition: 'The small current that still flows through a transistor that is switched off. It falls exponentially as the gate voltage drops below threshold but never reaches zero, and it sets the standby power of a chip.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'CMOS',
+    definition: 'Complementary metal-oxide-semiconductor: the circuit style that pairs NMOS and PMOS transistors so that, with steady inputs, one of them always blocks the path from supply to ground. A CMOS gate draws significant current only while it switches.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Inverter',
+    definition: 'The simplest logic gate: one PMOS and one NMOS sharing an input. Its output is the logical opposite of its input.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Standard Cell',
     definition: 'A pre-designed, pre-characterized building block (like a 2-input NAND gate, full adder, or D flip-flop) with uniform height so cells snap cleanly into horizontal rows on the chip.',
     category: 'Chip & Signoff Basics',

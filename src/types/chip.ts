@@ -364,3 +364,70 @@ export interface YosysLecData {
   failLog: string;
 }
 
+
+export interface MosfetSweepsData {
+  simulator: string;
+  pdkReference: string;
+  vddV: number;
+  nfet: {
+    device: string;
+    widthUm: number;
+    lengthUm: number;
+    gridStepV: number;
+    vgsAxisV: number[];
+    vdsAxisV: number[];
+    /** Drain current in uA, indexed [vgsIndex][vdsIndex] */
+    idGridUa: number[][];
+    transfer: {
+      vgsV: number[];
+      idSatA: number[];
+      idLinA: number[];
+      vdsSatV: number;
+      vdsLinV: number;
+    };
+    metrics: {
+      vthV: number | null;
+      vthMethod: string;
+      ionUa: number;
+      ioffPa: number;
+      onOffRatio: number;
+      subthresholdSwingMvPerDecade: number | null;
+    };
+    sampleNetlist: string;
+  };
+  pfet: {
+    device: string;
+    widthUm: number;
+    lengthUm: number;
+    vsdV: number[];
+    idAtFullGateUa: number[];
+    metrics: { ionUa: number; ioffPa: number };
+  };
+  inverter: {
+    cell: string;
+    nfetWidthUm: number;
+    pfetWidthUm: number;
+    lengthUm: number;
+    vddV: number;
+    vtc: { vinV: number[]; voutV: number[]; supplyUa: number[] };
+    metrics: {
+      switchingThresholdV: number | null;
+      peakGain: number;
+      vilV: number | null;
+      vihV: number | null;
+      peakCrowbarUa: number;
+      peakCrowbarAtVinV: number;
+      staticLowPa: number;
+      staticHighPa: number;
+    };
+    transient: {
+      loadCapFf: number;
+      tNs: number[];
+      vIn: number[];
+      vOut: number[];
+      tphlPs: number | null;
+      tplhPs: number | null;
+    };
+    sampleNetlist: string;
+  };
+}

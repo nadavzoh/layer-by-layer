@@ -11,7 +11,7 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
     <main className="mx-auto max-w-5xl px-5 pb-24 pt-10">
       <Link to="/" className="ds-btn ds-btn-compact no-underline">
         <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-        <span>Back to Lifecycle Map</span>
+        <span>Back to Course Map</span>
       </Link>
 
       <h1 className="mt-6 font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink">
@@ -48,6 +48,15 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
                 <td className="px-4 py-3.5 text-ds-muted">Google / SkyWater Technology Foundry</td>
                 <td className="px-4 py-3.5 font-ds-mono text-xs font-semibold text-ds-ink">Apache-2.0</td>
               </tr>
+              <tr>
+                <td className="px-5 py-3.5 font-bold text-ds-ink">
+                  SKY130 transistor device models (sky130_fd_pr)
+                </td>
+                <td className="px-4 py-3.5 text-ds-muted">
+                  Google / SkyWater Technology Foundry, simulated offline for the Transistors topic
+                </td>
+                <td className="px-4 py-3.5 font-ds-mono text-xs font-semibold text-ds-ink">Apache-2.0</td>
+              </tr>
               {manifest.specimens.map((sp) => (
                 <tr key={sp.id}>
                   <td className="px-5 py-3.5 font-bold text-ds-ink">
@@ -80,7 +89,7 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
                 <strong className="text-ds-ink">Yosys</strong> (synthesis &amp; formal LEC proofs) - ISC License
               </li>
               <li>
-                <strong className="text-ds-ink">ngspice-36</strong> (offline RC &amp; crosstalk SPICE sweeps) - Modified BSD License
+                <strong className="text-ds-ink">ngspice-36</strong> (offline RC, crosstalk, and transistor SPICE sweeps) - Modified BSD License
               </li>
               <li>
                 <strong className="text-ds-ink">KLayout</strong> (offline GDS merge) - GPL-2.0+ (not

@@ -100,7 +100,7 @@ export function NoiseChapterPage({
       <div className="mb-6">
         <Link to="/" className="ds-btn ds-btn-compact no-underline">
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-          <span>Back to Lifecycle Map</span>
+          <span>Back to Course Map</span>
         </Link>
       </div>
 

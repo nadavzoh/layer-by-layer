@@ -6,6 +6,9 @@ import { CHAPTERS, FLOW_STAGES, OVERVIEW_ONLY_DISCIPLINES } from '../data/curric
 import { loadStages } from '../data/loader';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
+import { LayerStackIllustration } from '../components/LayerStackIllustration';
+import { topicPageCheckId } from '../components/TopicShell';
+import { COURSE_TOPICS } from '../data/course';
 
 interface LifecycleMapPageProps {
   manifest: ManifestData;
@@ -58,27 +61,129 @@ export function LifecycleMapPage({
   return (
     <main className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
       {/* Editorial Hero */}
-      <div className="max-w-3xl">
-        <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[46px] sm:leading-[1.08]">
-          From Verilog to Fabricated Silicon
-        </h1>
-        <p className="prose-measure mt-4 text-[17px] leading-[1.65] text-ds-ink-body">
-          A visual, interactive field guide to the digital chip design lifecycle and signoff verification.
-          Every netlist, constraint, parasitic network, timing report, and 3D metal layer in this guide is
-          generated from real open-source SkyWater SKY130 runs, one topic at a time.
-        </p>
+      <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]">
+        <div className="max-w-3xl">
+          <h1 className="font-ds-display text-4xl font-extrabold tracking-tight text-ds-ink sm:text-[46px] sm:leading-[1.08]">
+            From One Transistor to Fabricated Silicon
+          </h1>
+          <p className="prose-measure mt-4 text-[17px] leading-[1.65] text-ds-ink-body">
+            A visual, interactive guide to how digital chips are designed, from the first switch up through
+            logic, layout, and signoff. Every curve, netlist, parasitic network, timing report, and 3D metal
+            layer here comes from real open-source SkyWater SKY130 runs, one topic at a time.
+          </p>
 
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link to="/chapter/timing" className="ds-btn ds-btn-primary no-underline">
-            <span>Start First Deep Dive: Timing (STA)</span>
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-          <Link to="/explorer" className="ds-btn no-underline">
-            <Layers className="h-4 w-4 text-ds-mint-deep" strokeWidth={2} />
-            <span>Open 2D / 3D Silicon Explorer</span>
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link to="/learn/transistors/switch" className="ds-btn ds-btn-primary no-underline">
+              <span>Start at the beginning: Transistors</span>
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
+            </Link>
+            <Link to="/explorer" className="ds-btn no-underline">
+              <Layers className="h-4 w-4 text-ds-mint-deep" strokeWidth={2} />
+              <span>Open 2D / 3D Silicon Explorer</span>
+            </Link>
+          </div>
         </div>
+
+        <figure className="ds-sheet m-0 hidden overflow-hidden p-3 lg:block">
+          <LayerStackIllustration />
+          <figcaption className="border-t-[1.5px] border-ds-line px-2 pb-1 pt-2.5 text-[13px] leading-snug text-ds-muted">
+            A chip is built layer by layer: transistors in the silicon, then five levels of metal wiring that
+            grow wider toward the top. Simplified and not to scale.
+          </figcaption>
+        </figure>
       </div>
+
+      {/* Course arc: topics in bottom-up order */}
+      <section className="mt-14" aria-labelledby="course-arc-heading">
+        <div className="max-w-3xl">
+          <h2 id="course-arc-heading" className="font-ds-display text-[30px] font-extrabold text-ds-ink">
+            The Course, Bottom Up
+          </h2>
+          <p className="prose-measure mt-2 text-[15.5px] text-ds-ink-body">
+            Seven topics, each split into short pages. Start with a single transistor and climb until a
+            finished design is ready for the foundry. Topics marked Planned are on the roadmap and not yet
+            written.
+          </p>
+        </div>
+
+        <ol className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {COURSE_TOPICS.map((topic) => {
+            const ready = topic.status === 'ready';
+            const pages =
+              topic.id === 'signoff'
+                ? CHAPTERS.map((ch) => ({ key: ch.id, label: ch.shortTitle, path: ch.path, done: completedChapters.has(ch.id) }))
+                : topic.pages.map((pg) => ({
+                    key: pg.slug,
+                    label: pg.label,
+                    path: pg.path,
+                    done: completedChapters.has(topicPageCheckId(topic.id, pg.slug)),
+                  }));
+            return (
+              <li
+                key={topic.id}
+                className={`flex flex-col rounded-[18px] border-[1.5px] p-5 ${
+                  ready ? 'border-ds-ink-line bg-ds-sheet shadow-ds-sheet' : 'border-ds-line bg-ds-draft'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-ds-mono text-[13px] font-bold tabular-nums text-ds-muted">{topic.number}</span>
+                  <span className={`ds-badge ${ready ? 'bg-ds-mint' : 'bg-ds-sheet !border-ds-line text-ds-muted'}`}>
+                    {ready ? 'Interactive' : 'Planned'}
+                  </span>
+                </div>
+                <h3 className="mt-3 font-ds-display text-[21px] font-extrabold leading-tight text-ds-ink">{topic.title}</h3>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-ds-ink-body">{topic.question}</p>
+
+                {pages.length > 0 ? (
+                  <ul className="mt-4 space-y-1.5">
+                    {pages.map((pg, i) => (
+                      <li key={pg.key}>
+                        <Link
+                          to={pg.path}
+                          className="group flex items-center gap-2.5 rounded-[9px] border-[1.5px] border-ds-line bg-ds-sheet px-3 py-2 text-[14px] font-semibold text-ds-ink no-underline transition-colors hover:border-ds-ink-line hover:bg-ds-mint-tint"
+                        >
+                          <span className="font-ds-mono text-xs font-bold tabular-nums text-ds-muted">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate">{pg.label}</span>
+                          {pg.done ? (
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-ds-mint-deep" strokeWidth={2} />
+                          ) : (
+                            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-ds-muted transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className="mt-4 space-y-1.5 text-[14px] text-ds-muted">
+                    {(topic.plannedPages ?? []).map((name) => (
+                      <li key={name} className="flex items-center gap-2.5 px-1">
+                        <span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-ds-sep" />
+                        <span>{name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                {topic.related && (
+                  <p className="mt-auto pt-4 text-[13.5px] text-ds-muted">
+                    Available now:{' '}
+                    {topic.related.map((rel, i) => (
+                      <span key={rel.path}>
+                        {i > 0 && ', '}
+                        <Link to={rel.path} className="font-semibold text-ds-mint-deep underline">
+                          {rel.label}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
       {/* Flagship Interactive Lifecycle Flow Map */}
       <LabFrame

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import type { ManifestData } from './types/chip';
 import { loadManifest } from './data/loader';
@@ -6,15 +6,29 @@ import { TopNav } from './components/TopNav';
 import { GlossaryDrawer } from './components/GlossaryDrawer';
 import { getCompletedChapters } from './components/CheckYourself';
 import { LifecycleMapPage } from './pages/LifecycleMapPage';
-import { TimingChapterPage } from './pages/TimingChapterPage';
-import { ExtractionChapterPage } from './pages/ExtractionChapterPage';
-import { NoiseChapterPage } from './pages/NoiseChapterPage';
-import { PowerChapterPage } from './pages/PowerChapterPage';
-import { ReliabilityChapterPage } from './pages/ReliabilityChapterPage';
-import { PhysicalVerificationPage } from './pages/PhysicalVerificationPage';
-import { LecChapterPage } from './pages/LecChapterPage';
-import { SiliconExplorerPage } from './pages/SiliconExplorerPage';
-import { LicensesPage } from './pages/LicensesPage';
+
+/* Route-level code splitting: three.js, elkjs, and each chapter load only when visited */
+const TimingChapterPage = lazy(() => import('./pages/TimingChapterPage').then((m) => ({ default: m.TimingChapterPage })));
+const ExtractionChapterPage = lazy(() => import('./pages/ExtractionChapterPage').then((m) => ({ default: m.ExtractionChapterPage })));
+const NoiseChapterPage = lazy(() => import('./pages/NoiseChapterPage').then((m) => ({ default: m.NoiseChapterPage })));
+const PowerChapterPage = lazy(() => import('./pages/PowerChapterPage').then((m) => ({ default: m.PowerChapterPage })));
+const ReliabilityChapterPage = lazy(() => import('./pages/ReliabilityChapterPage').then((m) => ({ default: m.ReliabilityChapterPage })));
+const PhysicalVerificationPage = lazy(() => import('./pages/PhysicalVerificationPage').then((m) => ({ default: m.PhysicalVerificationPage })));
+const LecChapterPage = lazy(() => import('./pages/LecChapterPage').then((m) => ({ default: m.LecChapterPage })));
+const SiliconExplorerPage = lazy(() => import('./pages/SiliconExplorerPage').then((m) => ({ default: m.SiliconExplorerPage })));
+const LicensesPage = lazy(() => import('./pages/LicensesPage').then((m) => ({ default: m.LicensesPage })));
+const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
+const TransistorBuildPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorBuildPage })));
+const TransistorOperatePage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorOperatePage })));
+const TransistorCmosPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorCmosPage })));
+
+function RouteFallback() {
+  return (
+    <div className="mx-auto max-w-[1420px] px-5 py-20 font-ds-mono text-xs font-semibold text-ds-muted">
+      Loading page...
+    </div>
+  );
+}
 
 export function App() {
   const [manifest, setManifest] = useState<ManifestData | null>(null);
@@ -68,6 +82,7 @@ export function App() {
           Loading SkyWater SKY130 manifest...
         </div>
       ) : (
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route
             path="/"
@@ -159,8 +174,50 @@ export function App() {
             }
           />
           <Route path="/licenses" element={<LicensesPage manifest={manifest} />} />
+          <Route
+            path="/learn/transistors/switch"
+            element={
+              <TransistorSwitchPage
+                manifest={manifest}
+                completedChapters={completedChapters}
+                onChapterCompleted={handleChapterCompleted}
+              />
+            }
+          />
+          <Route
+            path="/learn/transistors/build"
+            element={
+              <TransistorBuildPage
+                manifest={manifest}
+                completedChapters={completedChapters}
+                onChapterCompleted={handleChapterCompleted}
+              />
+            }
+          />
+          <Route
+            path="/learn/transistors/operate"
+            element={
+              <TransistorOperatePage
+                manifest={manifest}
+                completedChapters={completedChapters}
+                onChapterCompleted={handleChapterCompleted}
+              />
+            }
+          />
+          <Route
+            path="/learn/transistors/cmos-pair"
+            element={
+              <TransistorCmosPage
+                manifest={manifest}
+                completedChapters={completedChapters}
+                onChapterCompleted={handleChapterCompleted}
+              />
+            }
+          />
+          <Route path="/learn/transistors" element={<Navigate to="/learn/transistors/switch" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
       )}
 
       <GlossaryDrawer open={glossaryOpen} onClose={() => setGlossaryOpen(false)} />

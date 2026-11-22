@@ -108,7 +108,7 @@ export function TimingChapterPage({
       <div className="mb-6">
         <Link to="/" className="ds-btn ds-btn-compact no-underline">
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2} />
-          <span>Back to Lifecycle Map</span>
+          <span>Back to Course Map</span>
         </Link>
       </div>
 
@@ -632,7 +632,7 @@ export function TimingChapterPage({
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-ds-line pt-6">
         <Link to="/" className="ds-btn ds-btn-compact no-underline">
           <ArrowLeft className="h-4 w-4" strokeWidth={2} />
-          <span>Lifecycle Map</span>
+          <span>Course Map</span>
         </Link>
         <Link to="/chapter/extraction" className="ds-btn ds-btn-compact ds-btn-primary no-underline">
           <span>Next: Parasitic Extraction</span>

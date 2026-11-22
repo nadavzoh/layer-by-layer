@@ -1,6 +1,7 @@
 import type {
   Layout2DData,
   ManifestData,
+  MosfetSweepsData,
   ParasiticsData,
   PowerData,
   SpiceSweepsData,
@@ -50,6 +51,10 @@ export function loadPower(specimenId: string): Promise<PowerData> {
 
 export function loadSpiceSweeps(): Promise<SpiceSweepsData> {
   return fetchJson<SpiceSweepsData>('/data/physics/spice_sweeps.json');
+}
+
+export function loadMosfetSweeps(): Promise<MosfetSweepsData> {
+  return fetchJson<MosfetSweepsData>('/data/physics/mosfet_sweeps.json');
 }
 
 export function loadYosysLec(): Promise<YosysLecData> {
