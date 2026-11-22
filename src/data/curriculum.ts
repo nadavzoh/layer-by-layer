@@ -371,6 +371,35 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Logic Synthesis',
+    shortForm: 'synth',
+    definition: 'The step that turns RTL into a netlist of cells from one library. It reads the RTL as registers and operators, simplifies them, reduces them to generic gates, and maps those gates to library cells. Moving a design to another process means synthesizing it again.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Netlist',
+    shortForm: 'the gates, gate-level',
+    definition: 'A design written as instances of library cells and the wires between them, in structural Verilog. Synthesis writes the first one, and each step of implementation writes a changed copy, so a netlist is always the netlist of some step. Register and port names survive from the RTL; the names of logic cells and internal wires do not.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Technology Mapping',
+    shortForm: 'mapping',
+    definition: 'The part of synthesis that covers a network of generic gates, which have no size or delay, with real cells from the library. The same logic can be mapped small and slow or large and fast, and the result depends on which cells the mapper is allowed to use.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'dont_use List',
+    definition: 'The library cells that synthesis and the later optimization steps are forbidden to pick, for example cells reserved for the clock network. It is one of the inputs of a design: changing it changes the netlist.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Quality of Results (QoR)',
+    shortForm: 'Q-O-R',
+    definition: 'The numbers by which two runs of a tool are compared: area, timing, power, and sometimes run time. The trade between them is the subject of most tool settings.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Setup Time & Setup Slack',
     definition: 'Setup time is the minimum window before a capturing clock edge during which a flip-flop\'s data input (D) must stay stable. Setup slack equals Required Arrival Time minus Actual Arrival Time; positive means pass, negative means the signal arrived too late.',
     category: 'Chip & Signoff Basics',

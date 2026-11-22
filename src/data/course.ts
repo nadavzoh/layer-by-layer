@@ -220,7 +220,29 @@ const PART_SEEDS: PartSeed[] = [
         id: 'synthesis',
         title: 'Logic Synthesis',
         question: 'How does a compiler turn Verilog into a netlist of real foundry cells?',
-        plannedPages: ['From code to gates', 'Mapping to library cells', 'The files: reading a gate netlist'],
+        pages: [
+          [
+            'stages',
+            'From Code to Gates',
+            'From code to gates, in five steps',
+            'Pause the synthesis of a small design five times and watch 62 lines of Verilog become 35 library cells.',
+            6,
+          ],
+          [
+            'mapping',
+            'Mapping to Cells',
+            'Mapping to library cells',
+            'Compare four circuits that compute the same subtraction, and see what speed costs in area.',
+            6,
+          ],
+          [
+            'netlist',
+            'Reading a Netlist',
+            'The files: reading a gate netlist',
+            'Read a real netlist and its report, then find what place and route added to it.',
+            6,
+          ],
+        ],
       },
       {
         id: 'equivalence',

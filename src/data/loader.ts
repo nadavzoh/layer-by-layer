@@ -7,6 +7,7 @@ import type {
   ParasiticsData,
   PowerData,
   RtlDesignData,
+  SynthesisDesignData,
   SpiceSweepsData,
   StagesData,
   TimingData,
@@ -70,6 +71,10 @@ export function loadCellLibrary(): Promise<CellLibraryData> {
 
 export function loadRtlDesign(): Promise<RtlDesignData> {
   return fetchJson<RtlDesignData>('/data/rtl/design.json');
+}
+
+export function loadSynthesisDesign(): Promise<SynthesisDesignData> {
+  return fetchJson<SynthesisDesignData>('/data/synthesis/design.json');
 }
 
 export function loadYosysLec(): Promise<YosysLecData> {

@@ -26,6 +26,9 @@ const ROUTES = [
   '/learn/rtl/processor-core',
   '/learn/rtl/reading-verilog',
   '/learn/rtl/constraints',
+  '/learn/synthesis/stages',
+  '/learn/synthesis/mapping',
+  '/learn/synthesis/netlist',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -397,6 +400,62 @@ async function main() {
     await checkNoOverflow(page, '/learn/rtl/constraints (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '53-rtl-constraints-full.png'), fullPage: true });
     console.log('Captured 45 to 53 specification and RTL screenshots');
+
+    // 8d. Logic Synthesis topic (3 pages, the flow's own synthesis recipe paused, real netlists and reports)
+    await page.goto(`${BASE_URL}/learn/synthesis/stages`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.getByText('13 word-level operators').count()) !== 1) {
+      errors.push('Synthesis stage lab: the first step should show the 13 word-level parts of micro_pipe');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '54-synthesis-read.png') });
+    await page.getByRole('button', { name: 'Next step' }).click();
+    await page.getByRole('button', { name: 'Next step' }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Every operator becomes one-bit gates' }).count()) !== 1) {
+      errors.push('Synthesis stage lab: the third step should be the generic gates');
+    }
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(4).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('35 library cells').count()) !== 1) {
+      errors.push('Synthesis stage lab: the last step should end at the 35 library cells of the flow report');
+    }
+    if ((await page.locator('[data-marked="true"]').count()) < 12) {
+      errors.push('Synthesis stage lab: the mapped cells should be marked in the last step');
+    }
+    await checkNoOverflow(page, '/learn/synthesis/stages (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '55-synthesis-mapped.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/synthesis/mapping`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('text=One subtraction, four circuits');
+    await page.getByRole('button', { name: 'Kogge-Stone', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Kogge-Stone', exact: true }).count()) !== 1) {
+      errors.push('Adder lab did not show the selected circuit');
+    }
+    await checkNoOverflow(page, '/learn/synthesis/mapping (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '56-synthesis-adders.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '57-synthesis-mapping-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/synthesis/netlist`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    await page.getByRole('button', { name: /sky130_fd_sc_hd__dfrtp_1/ }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByRole('heading', { name: 'A flip-flop that kept its name' }).count()) !== 1) {
+      errors.push('Netlist file viewer did not explain the selected flip-flop');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '58-synthesis-netlist.png') });
+    await page.getByRole('tab', { name: 'After layout', exact: true }).click();
+    await page.getByRole('button', { name: /clkbuf_0_clk/ }).click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/synthesis/netlist After layout (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '59-synthesis-final-netlist.png') });
+    await page.getByRole('tab', { name: 'A later swap', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/synthesis/netlist (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '60-synthesis-netlist-full.png'), fullPage: true });
+    console.log('Captured 54 to 60 logic synthesis screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

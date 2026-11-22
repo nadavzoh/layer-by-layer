@@ -773,3 +773,93 @@ export interface RtlDesignData {
   >;
   constraints: ConstraintSummary[];
 }
+
+/* -------------------------------------------------------------------------- */
+/* Logic Synthesis topic (public/data/synthesis/design.json)                   */
+/* -------------------------------------------------------------------------- */
+
+export type SynthesisStageId = 'elaborated' | 'word' | 'gates' | 'adders' | 'mapped';
+
+/** micro_pipe at one pause in the flow's synthesis recipe */
+export interface SynthesisStage {
+  id: SynthesisStageId;
+  /** Yosys cell types: "$add" is a word-level operator, "$_AND_" a generic gate, "sky130_..." a library cell */
+  cells: { type: string; count: number }[];
+  total: number;
+  /** The design written back out as Verilog at this pause, attributes left out */
+  verilog: string;
+}
+
+/** The slowest path through a block on its own, from OpenSTA with no wires */
+export interface SynthesisPath {
+  delayNs: number;
+  /** Cells on that path */
+  depth: number;
+  startpoint: string;
+  endpoint: string;
+  pathCells: string[];
+}
+
+export interface CellFamilyCount {
+  /** Library cell name without prefix and drive strength: "a21oi" */
+  family: string;
+  count: number;
+}
+
+export interface AdderVariant extends SynthesisPath {
+  id: string;
+  label: string;
+  cells: number;
+  areaUm2: number;
+  mix: CellFamilyCount[];
+}
+
+export interface MappingRun extends SynthesisPath {
+  id: string;
+  cellSet: 'nand' | 'simple' | 'full';
+  goal: 'speed' | 'area';
+  cells: number;
+  areaUm2: number;
+  /** Distinct cell families used */
+  families: number;
+  mix: CellFamilyCount[];
+}
+
+export interface SynthesisDesignSummary {
+  id: string;
+  name: string;
+  designName: string;
+  synthCells: number;
+  synthAreaUm2: number;
+  sequentialSharePct: number;
+  flops: number;
+  synthBuffers: number;
+  finalCells: number;
+  finalBuffers: number;
+  synthFamilies: number;
+}
+
+export interface SynthesisDesignData {
+  tool: string;
+  stages: SynthesisStage[];
+  /** The flow's own synthesis report for micro_pipe, which the last stage is checked against */
+  flowCheck: { cells: number; areaUm2: number; sequentialAreaUm2: number; sequentialSharePct: number };
+  adders: {
+    design: string;
+    operatorWidth: number;
+    variants: AdderVariant[];
+    synthesisPick: string;
+    finalPick: string;
+  };
+  mapping: {
+    design: string;
+    source: string;
+    cellSets: { id: MappingRun['cellSet']; label: string; families: string[] | null }[];
+    libraryCellCount: number;
+    libraryFamilyCount: number;
+    dontUse: string[];
+    runs: MappingRun[];
+  };
+  designs: SynthesisDesignSummary[];
+  files: Record<'netlist' | 'stat' | 'final' | 'swapLog', RtlExcerpt>;
+}
