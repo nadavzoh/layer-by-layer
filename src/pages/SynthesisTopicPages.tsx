@@ -6,9 +6,9 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import {
   MAPPING_PAGE,
-  NETLIST_PAGE,
   STAGES_PAGE,
   SYNTHESIS_TOPIC,
   cellKind,
@@ -608,196 +608,110 @@ function AdderLab({ design }: { design: SynthesisDesignData }) {
   );
 }
 
-function MappingTable({ design }: { design: SynthesisDesignData }) {
-  const { runs, cellSets } = design.mapping;
-  const maxCells = Math.max(...runs.map((r) => r.cells));
-  return (
-    <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-      <table className="w-full min-w-[760px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          The ALU of the processor core, mapped six ways
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" className="px-5 py-2.5 font-bold">Cells the mapper may use</th>
-            <th scope="col" className="px-3 py-2.5 font-bold">Told to favour</th>
-            <th scope="col" className="px-3 py-2.5 font-bold">Cells</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-bold">Area</th>
-            <th scope="col" className="px-3 py-2.5 text-right font-bold">Slowest path</th>
-            <th scope="col" className="px-5 py-2.5 text-right font-bold">Cells on it</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {runs.map((r) => {
-            const set = cellSets.find((s) => s.id === r.cellSet);
-            const num = 'px-3 py-2.5 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
-            return (
-              <tr key={r.id} className="align-middle">
-                {r.goal === 'speed' && (
-                  <th scope="rowgroup" rowSpan={2} className="px-5 py-2.5 align-top text-[14.5px] font-bold leading-snug text-ds-ink">
-                    {set?.label}
-                    <span className="mt-0.5 block text-[13px] font-normal text-ds-muted">
-                      {set?.families ? `${set.families.length} kinds of cell` : `${design.mapping.libraryFamilyCount} kinds of cell`}
-                    </span>
-                  </th>
-                )}
-                <td className="px-3 py-2.5 text-[14px] text-ds-ink-body">{r.goal === 'speed' ? 'Speed' : 'Area'}</td>
-                <td className="px-3 py-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <Bar value={r.cells} max={maxCells} className="bg-ds-mint-deep" />
-                    <span className="font-ds-mono text-[13px] font-bold tabular-nums text-ds-ink">{r.cells.toLocaleString('en-US')}</span>
-                  </div>
-                </td>
-                <td className={num}>{um2(r.areaUm2)} um2</td>
-                <td className={num}>{r.delayNs.toFixed(2)} ns</td>
-                <td className={`${num} !px-5`}>{r.depth}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function GrowthTable({ design }: { design: SynthesisDesignData }) {
-  const num = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
-  return (
-    <div className="ds-sheet mt-6 max-w-4xl overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          This course's three designs: the netlist from synthesis, and the netlist of the finished layout
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" className="px-5 py-2.5 font-bold">Design</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Cells after synthesis</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Of which buffers</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Cells in the layout</th>
-            <th scope="col" className="px-5 py-2.5 text-right font-bold">Of which buffers</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {design.designs.map((d) => (
-            <tr key={d.id} className="align-middle">
-              <th scope="row" className="px-5 py-3">
-                <span className="block font-ds-mono text-[13.5px] font-bold text-ds-ink">{d.designName}</span>
-                <span className="mt-0.5 block text-[13px] font-normal text-ds-muted">{d.name}</span>
-              </th>
-              <td className={num}>{d.synthCells.toLocaleString('en-US')}</td>
-              <td className={num}>{d.synthBuffers.toLocaleString('en-US')}</td>
-              <td className={`${num} font-bold`}>{d.finalCells.toLocaleString('en-US')}</td>
-              <td className={`${num} !px-5`}>{d.finalBuffers.toLocaleString('en-US')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function MappingFindings({ design }: { design: SynthesisDesignData }) {
   const { variants, synthesisPick, finalPick } = design.adders;
   const start = variants.find((v) => v.id === synthesisPick) ?? variants[0];
   const final = variants.find((v) => v.id === finalPick) ?? variants[0];
-  const m = design.mapping;
-  const run = (id: string) => m.runs.find((r) => r.id === id) ?? m.runs[0];
-  const nandArea = run('nand-area');
-  const fullArea = run('full-area');
-  const fullSpeed = run('full-speed');
-  const lowPower = m.dontUse.filter((c) => c.includes('lpflow')).length;
-  const small = design.designs.find((d) => d.id === 'micro_pipe');
   return (
     <>
       <section className="mt-12">
         <SectionHeading>Speed is bought with area</SectionHeading>
         <p className={PROSE}>
-          The flow starts gcd with the {start.label} circuit: {start.cells} cells and {um2(start.areaUm2)} um2. It
-          keeps the other three in the netlist as alternatives. Early in the next stage, a first timing estimate
-          finds that paths through the subtractor miss the clock period, and the flow swaps in {final.label}: {Math.round((final.areaUm2 / start.areaUm2 - 1) * 100)} percent more area for a
-          slowest path {Math.round((1 - final.delayNs / start.delayNs) * 100)} percent shorter.
-        </p>
-        <p className={PROSE}>
-          The same trade is made at every scale. The Standard Cells topic showed it inside one cell: a larger drive
-          strength switches a load faster and takes more area. Here it is made across a hundred cells. A good tool
-          spends area only where a path needs it, and leaves everything else small, because area is cost and,
-          through the capacitance that has to be switched, power.
+          Comparing {start.label} against {final.label} shows the core trade-off of logic synthesis: swapping in a
+          parallel prefix structure spends roughly {Math.round((final.areaUm2 / start.areaUm2 - 1) * 100)}% more area
+          to cut critical path delay by {Math.round((1 - final.delayNs / start.delayNs) * 100)}%. A good synthesis
+          tool spends that area only on paths that need speed to meet the clock constraint, leaving non-critical
+          logic compact to save die cost and power.
         </p>
       </section>
 
       <section className="mt-12">
-        <SectionHeading>Why a library has hundreds of cells</SectionHeading>
+        <SectionHeading>Rich cell libraries and physical synthesis</SectionHeading>
         <p className={PROSE}>
-          Mapping is a covering problem. The mapper holds a network of generic gates and a catalogue of cells, each
-          of which computes some small function, and it has to cover the whole network with cells from the
-          catalogue. Any logic can be built from two-input NAND gates and inverters alone. A richer catalogue
-          lets one cell cover several gates at once. To see what that is worth, the ALU of the processor core was
-          mapped with three catalogues, and with the mapper told to favour speed or area.
-        </p>
-        <MappingTable design={design} />
-        <p className={`${PROSE} !mt-5`}>
-          With the whole library, the area-first result needs {fullArea.cells} cells where NAND gates and inverters
-          need {nandArea.cells}, and {Math.round((1 - fullArea.areaUm2 / nandArea.areaUm2) * 100)} percent less
-          area. Asking for speed costs area in every pair of rows:{' '}
-          {Math.round((fullSpeed.areaUm2 / fullArea.areaUm2 - 1) * 100)} percent more with the whole library, in
-          exchange for a slowest path of {fullSpeed.depth} cells in place of {fullArea.depth}.
+          Any Boolean function could be built from two-input NAND gates alone, yet real standard-cell libraries
+          contain hundreds of complex multi-input gates (like AND-OR-Inverts and multiplexers) at multiple drive
+          strengths so synthesis can cover logic in fewer stages and less area. Teams also supply a{' '}
+          <strong className="text-ds-ink">don&apos;t-use list</strong> keeping special-purpose, overly weak, or
+          hard-to-route cells out of synthesis.
         </p>
         <p className={PROSE}>
-          The delays are less tidy than the areas, and that is worth knowing too. A mapper cannot try every
-          covering, so it works by rules of thumb, and two runs that differ in one setting can land in different
-          places. Engineers compare runs by their numbers and do not assume that a setting did what its name says.
-          These delays also leave out wires, which a block of {run('nand-speed').cells.toLocaleString('en-US')} cells
-          has far more of than a block of {fullSpeed.cells}.
+          Because exact wire lengths are still unknown before placement, modern commercial flows run{' '}
+          <strong className="text-ds-ink">physical synthesis</strong>: estimating cell locations inside synthesis so
+          gate choices account for approximate wire delay. Even then, the synthesized netlist is only a first draft.
+          Placement, clock tree synthesis, and timing repair continue adding buffers and resizing cells all the way
+          to tapeout.
         </p>
       </section>
 
-      <section className="mt-12">
-        <SectionHeading>Cells the mapper may not use</SectionHeading>
-        <p className={PROSE}>
-          This library holds {m.libraryCellCount} cells, and the flow forbids {m.dontUse.length} of them to the
-          mapper: {m.dontUse.length - lowPower} probe cells, and {lowPower} cells meant for designs with more than
-          one supply voltage or with parts that can be switched off. The list is passed to the tool one cell at a time, with a setting named dont_use.
-        </p>
-        <p className={PROSE}>
-          Every project keeps such a list, and it is usually much longer. Cells are kept out of synthesis because
-          they are reserved for the clock network, because they are too weak to be relied on, because they are
-          hard to route to, or because they have caused trouble before. The list is part of the design's inputs:
-          change it, and the netlist changes everywhere.
-        </p>
-      </section>
+      <IndustryStandards
+        intro="Synthesis turns behavioral RTL into a structural gate netlist by combining three universal standards."
+        standards={[
+          {
+            name: 'Gate-Level Verilog',
+            format: '.v',
+            role: 'Synthesized netlist output',
+            contains: (
+              <p>
+                A structural list of exact standard-cell instances (such as flip-flops, NAND gates, and buffers) and
+                the wires connecting their pins. Holds no behavioral expressions and no physical X/Y coordinates; later
+                place-and-route stages update this netlist as they add buffers and clock trees.
+              </p>
+            ),
+            writtenBy: 'Logic synthesis (then updated by DFT and place and route)',
+            readBy: 'Design for test, formal equivalence checking, floorplanning, placement',
+          },
+          {
+            name: 'Liberty & SDC',
+            format: '.lib, .sdc',
+            role: 'Reused standard inputs',
+            contains: (
+              <p>
+                Liberty provides the catalog of legal library cells with their Boolean functions, areas, delays, and
+                power; SDC provides the clock period and I/O timing targets that tell synthesis where to spend area
+                for speed.
+              </p>
+            ),
+            writtenBy: 'Library team (Liberty) and RTL / integration teams (SDC)',
+            readBy: 'Logic synthesis and every downstream timing-aware stage',
+          },
+        ]}
+        notStandardized="Synthesis recipes, don't-use cell lists, area/gate-count reports, and optimization logs are tool-specific. Teams compare Quality of Results (QoR) metrics across runs rather than standardizing log formats."
+      />
 
-      <section className="mt-12">
-        <SectionHeading>What synthesis cannot know yet</SectionHeading>
-        <p className={PROSE}>
-          A netlist says which cells exist and how they connect. It does not say where they are, so the length of
-          every wire is unknown, and on a real chip wires account for a large part of the delay. Synthesis has to
-          work from estimates. Older flows used tables that guess the load of a wire from the number of pins on
-          it, called wire load models. Current tools make a quick trial placement inside synthesis, an approach
-          known as physical synthesis.
-        </p>
-        <p className={PROSE}>
-          This course's flow is simpler. The previous topic said that synthesis reads the constraints, and in
-          commercial flows it does: the clock period steers every choice. Here the mapper is told to favour speed
-          in general and is not given the clock period. The work of meeting it is left to the steps that follow,
-          which know where the cells are. They resize cells, swap circuits as they did for the subtractor, and
-          above all add buffers.
-        </p>
-        <GrowthTable design={design} />
-        {small && (
-          <p className={`${PROSE} !mt-5`}>
-            The smallest design leaves synthesis with {small.synthCells} cells and ends with {small.finalCells}.
-            The {small.finalCells - small.synthCells} extra cells are all buffers: on the clock, and at every input
-            and output pin. So the netlist from synthesis is a first version. Each step of implementation reads a
-            netlist and writes a new one, and asking which netlist a number came from is always a fair question.
-          </p>
-        )}
-        <p className={PROSE}>
-          <Link to={NETLIST_PAGE.path} className={NEXT_LINK}>
-            Next: read the netlist itself
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-        </p>
-      </section>
+      <DependsOnThis
+        intro="The gate netlist is the circuit blueprint handed to test insertion, physical implementation, and equivalence checking."
+        items={[
+          {
+            consumer: 'Equivalence checking (LEC)',
+            reads: 'Golden RTL alongside the synthesized gate netlist.',
+            rerun: 'Runs after every synthesis pass to prove optimization preserved exact logic behavior.',
+          },
+          {
+            consumer: 'Design for test (DFT)',
+            reads: 'The synthesized netlist so flip-flops can be replaced with scan flip-flops and stitched into chains.',
+            rerun: 'A new netlist requires reinserting scan chains and regenerating manufacturing test patterns.',
+          },
+          {
+            consumer: 'Physical implementation',
+            reads: 'The exact cell instances and connectivity to floorplan, place, clock, and route.',
+            rerun: 'Resynthesizing changes gate counts and names, restarting placement and routing (unless patched via ECO).',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Synthesis terms you will hear during front-end to back-end handoff."
+        terms={[
+          { term: 'Netlist', said: '"gate-level netlist", "GL netlist"', meaning: 'Structural description of exact standard-cell instances and the nets wiring their pins together.' },
+          { term: 'Elaboration', meaning: 'Parsing RTL parameters, generate loops, and module hierarchies into an internal word-level circuit.' },
+          { term: 'Technology mapping', said: '"techmap", "mapping"', meaning: 'Covering generic Boolean logic with specific cells from the target foundry library.' },
+          { term: 'Physical synthesis', said: '"phys-opt"', meaning: 'Synthesis that runs a coarse placement internally so gate choices reflect realistic wire loads.' },
+          { term: 'Don\'t-use list', said: '"dont_use"', meaning: 'Cells forbidden to synthesis because they are reserved for clock trees, special power domains, or poor routability.' },
+          { term: 'Retiming', meaning: 'Moving combinational logic across flip-flop boundaries without changing external behavior to balance path delays.' },
+          { term: 'Fanout and buffering', meaning: 'Fanout is how many pins one gate drives; synthesis inserts buffers when fanout or load grows too heavy.' },
+          { term: 'Quality of results', said: '"QoR"', meaning: 'The combined timing, area, and power scorecard used to judge a synthesis run.' },
+        ]}
+      />
     </>
   );
 }
@@ -811,10 +725,9 @@ export function SynthesisMappingPage({ completedChapters, onChapterCompleted }: 
       completedChapters={completedChapters}
       lead={
         <p>
-          The last step of synthesis chooses real cells, and there is never a single right answer. The same logic
-          can be built small and slow or large and fast, from few kinds of cell or from many. This page compares
-          four circuits that this course's flow built for one subtraction, then looks at what the choice of
-          allowed cells does to a larger block.
+          Technology mapping chooses real foundry cells, and there is never one single answer: the same arithmetic
+          or control logic can be built small and slow or large and fast. This page compares four circuits built for
+          one subtraction and lays out the gate netlist handoff synthesis writes.
         </p>
       }
     >
@@ -842,20 +755,20 @@ export function SynthesisMappingPage({ completedChapters, onChapterCompleted }: 
             ],
             correctId: 'b',
             explanation:
-              'Speed beyond what the path needs is wasted area and power. Tools spend area only on paths that would otherwise miss the clock period.',
+              'Speed beyond what the path needs wastes area and power. Synthesis spends area only on paths that need it to meet the clock constraint.',
           },
           {
             id: 'netlist-version',
             prompt:
-              'A synthesis report says a block has 5,035 cells. A report from the finished layout of the same block says 5,527. What is the most likely explanation?',
+              'A synthesis report says a block has 5,035 cells, while the finished routed layout of the same block has 5,527. What is the most likely explanation?',
             options: [
               { id: 'a', label: 'One of the two reports is wrong.' },
               { id: 'b', label: 'The RTL changed between the two runs.' },
-              { id: 'c', label: 'The steps after synthesis added cells, mostly buffers, to the same logic. The two reports describe different versions of the netlist.' },
+              { id: 'c', label: 'Post-synthesis steps added cells (mostly buffers and clock-tree cells) to the same logic. The two counts describe different stages of the netlist.' },
             ],
             correctId: 'c',
             explanation:
-              'Placement, clock tree synthesis, and timing repair all edit the netlist. Cell counts are comparable only between netlists from the same step.',
+              'Placement, clock tree synthesis, and timing repair all edit the netlist. Cell counts are only comparable at the same flow stage.',
           },
         ]}
       />

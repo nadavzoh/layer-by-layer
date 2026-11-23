@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const SYNTHESIS_TOPIC = findTopic('synthesis');
-export const [STAGES_PAGE, MAPPING_PAGE, NETLIST_PAGE] = SYNTHESIS_TOPIC.pages;
+export const [STAGES_PAGE, MAPPING_PAGE] = SYNTHESIS_TOPIC.pages;
 
 export interface SynthesisPageProps {
   completedChapters: Set<string>;

@@ -22,27 +22,20 @@ const ROUTES = [
   '/learn/gates/flip-flop',
   '/learn/gates/capture-window',
   '/learn/gates/cell',
-  '/learn/gates/library-files',
   '/learn/rtl/registers',
   '/learn/rtl/processor-core',
-  '/learn/rtl/reading-verilog',
   '/learn/rtl/constraints',
   '/learn/synthesis/stages',
   '/learn/synthesis/mapping',
-  '/learn/synthesis/netlist',
   '/learn/floorplan/die-rows-pins',
   '/learn/floorplan/power-grid',
-  '/learn/floorplan/def',
   '/learn/placement/spreading',
   '/learn/placement/repair',
-  '/learn/placement/logs',
   '/learn/clock-tree/tree',
   '/learn/clock-tree/skew',
-  '/learn/clock-tree/reports',
   '/learn/routing/global',
   '/learn/routing/detailed',
   '/learn/equivalence/miter',
-  '/learn/equivalence/proof',
   '/learn/timing/paths',
   '/learn/timing/setup-hold',
   '/learn/timing/constraints',
@@ -280,17 +273,13 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '17-physical-lvs-lab.png'), fullPage: true });
     console.log('Captured 16-physical-drc-lab.png & 17-physical-lvs-lab.png');
 
-    // 8. Equivalence (miter circuit page, then the real Yosys proof page)
+    // 8. Equivalence (streamlined miter circuit + optional deep dive + industry standards)
     await page.goto(`${BASE_URL}/learn/equivalence/miter`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
     await page.waitForTimeout(400);
     await checkNoOverflow(page, '/learn/equivalence/miter (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '18-lec-miter-lab.png'), fullPage: true });
-    await page.goto(`${BASE_URL}/learn/equivalence/proof`, { waitUntil: 'networkidle' });
-    await page.waitForTimeout(400);
-    await checkNoOverflow(page, '/learn/equivalence/proof (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '19-lec-yosys-proof.png'), fullPage: true });
-    console.log('Captured 18-lec-miter-lab.png & 19-lec-yosys-proof.png');
+    console.log('Captured 18-lec-miter-lab.png');
 
     // 8a. Logic Gates & Standard Cells topic (5 pages, real SKY130 cell simulations and library files)
     await page.goto(`${BASE_URL}/learn/gates/pairs`, { waitUntil: 'networkidle' });
@@ -365,26 +354,10 @@ async function main() {
     await page.waitForTimeout(250);
     await page.locator('#drive-load').scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(OUT_DIR, '38-gates-drive-strength.png') });
-
-    await page.goto(`${BASE_URL}/learn/gates/library-files`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('button', { name: /cell_fall/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'A timing arc and its delay table' }).count()) !== 1) {
-      errors.push('File viewer did not explain the selected Liberty part');
+    if ((await page.getByRole('heading', { name: 'Industry-standard files', exact: true }).count()) !== 1) {
+      errors.push('Gates cell page: should show Industry-standard files section');
     }
-    await checkNoOverflow(page, '/learn/gates/library-files (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '39-gates-files-liberty.png') });
-    for (const [tab, shot] of [['LEF', '40-gates-files-lef'], ['Technology LEF', '41-gates-files-tlef'], ['CDL netlist', '42-gates-files-cdl'], ['In a design', '43-gates-files-instance']]) {
-      await page.getByRole('tab', { name: tab, exact: true }).click();
-      await page.waitForTimeout(200);
-      await checkNoOverflow(page, `/learn/gates/library-files ${tab} (1440px)`, errors);
-      await page.screenshot({ path: path.join(OUT_DIR, `${shot}.png`) });
-    }
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(OUT_DIR, '44-gates-files-full.png'), fullPage: true });
-    console.log('Captured 30 to 44 gates and standard cells screenshots');
+    console.log('Captured 30 to 38 gates and standard cells screenshots');
 
     // 8c. Specification & RTL topic (4 pages, real RTL simulated with Icarus Verilog, real SDC files)
     await page.goto(`${BASE_URL}/learn/rtl/registers`, { waitUntil: 'networkidle' });
@@ -416,46 +389,13 @@ async function main() {
     }
     await page.screenshot({ path: path.join(OUT_DIR, '48-rtl-core-load.png'), fullPage: true });
 
-    await page.goto(`${BASE_URL}/learn/rtl/reading-verilog`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    const verilogLab = page.locator('section:has([role="tablist"])').first();
-    await verilogLab.getByRole('tab', { name: 'Logic', exact: true }).click();
-    await verilogLab.getByRole('button', { name: /always@\(\*\)/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'A case statement is a selector' }).count()) !== 1) {
-      errors.push('Verilog file viewer did not explain the selected case statement');
-    }
-    await checkNoOverflow(page, '/learn/rtl/reading-verilog (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '49-rtl-verilog-alu.png') });
-    const latchLab = page.locator('section:has([role="tablist"])').nth(1);
-    await latchLab.getByRole('tab', { name: 'The log', exact: true }).click();
-    await latchLab.getByRole('button', { name: /Latch inferred/ }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/rtl/reading-verilog latch log (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '50-rtl-verilog-full.png'), fullPage: true });
-
     await page.goto(`${BASE_URL}/learn/rtl/constraints`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.screenshot({ path: path.join(OUT_DIR, '51-rtl-constraints-written.png') });
-    await page.getByRole('tab', { name: 'After the flow', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/rtl/constraints After the flow (1440px)', errors);
-    await page.getByRole('tab', { name: 'A slip', exact: true }).click();
-    await page.getByRole('button', { name: /lappend/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'A loop meant to collect the inputs' }).count()) !== 1) {
-      errors.push('Constraint file viewer did not explain the selected loop');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '52-rtl-constraints-slip.png') });
-    await page.getByRole('tab', { name: 'What the flow said', exact: true }).click();
-    await page.waitForTimeout(200);
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
+    await page.waitForSelector('input#sdc-period');
     await checkNoOverflow(page, '/learn/rtl/constraints (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '53-rtl-constraints-full.png'), fullPage: true });
     console.log('Captured 45 to 53 specification and RTL screenshots');
 
-    // 8d. Logic Synthesis topic (3 pages, the flow's own synthesis recipe paused, real netlists and reports)
+    // 8d. Logic Synthesis topic (2 streamlined pages: 5 steps, mapping + industry standards)
     await page.goto(`${BASE_URL}/learn/synthesis/stages`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.getByText('13 word-level operators').count()) !== 1) {
@@ -489,29 +429,9 @@ async function main() {
     await checkNoOverflow(page, '/learn/synthesis/mapping (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '56-synthesis-adders.png') });
     await page.screenshot({ path: path.join(OUT_DIR, '57-synthesis-mapping-full.png'), fullPage: true });
+    console.log('Captured 54 to 57 logic synthesis screenshots');
 
-    await page.goto(`${BASE_URL}/learn/synthesis/netlist`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('button', { name: /sky130_fd_sc_hd__dfrtp_1/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'A flip-flop that kept its name' }).count()) !== 1) {
-      errors.push('Netlist file viewer did not explain the selected flip-flop');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '58-synthesis-netlist.png') });
-    await page.getByRole('tab', { name: 'After layout', exact: true }).click();
-    await page.getByRole('button', { name: /clkbuf_0_clk/ }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/synthesis/netlist After layout (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '59-synthesis-final-netlist.png') });
-    await page.getByRole('tab', { name: 'A later swap', exact: true }).click();
-    await page.waitForTimeout(200);
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/synthesis/netlist (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '60-synthesis-netlist-full.png'), fullPage: true });
-    console.log('Captured 54 to 60 logic synthesis screenshots');
-
-    // 8e. Floorplan & Power Grid topic (3 pages, both labs drawn from the floorplan DEF files of the flow)
+    // 8e. Floorplan & Power Grid topic (2 streamlined pages: die/rows/pins, power grid + DEF handoff)
     await page.goto(`${BASE_URL}/learn/floorplan/die-rows-pins`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.getByText('39.3%', { exact: true }).count()) !== 1) {
@@ -545,26 +465,9 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '65-floorplan-grid-vdd.png') });
     await checkNoOverflow(page, '/learn/floorplan/power-grid (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '66-floorplan-grid-full.png'), fullPage: true });
+    console.log('Captured 61 to 66 floorplan and power grid screenshots');
 
-    await page.goto(`${BASE_URL}/learn/floorplan/def`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('button', { name: /FOLLOWPIN/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'A rail', exact: true }).count()) !== 1) {
-      errors.push('DEF file viewer did not explain the selected rail');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '67-floorplan-def.png') });
-    await page.getByRole('tab', { name: 'The log', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/floorplan/def The log (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '68-floorplan-log.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/floorplan/def (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '69-floorplan-def-full.png'), fullPage: true });
-    console.log('Captured 61 to 69 floorplan and power grid screenshots');
-
-    // 8f. Placement & Optimization topic (3 pages: placement snapshots, a sizing sweep, the logs of the flow)
+    // 8f. Placement & Optimization topic (2 streamlined pages: snapshots, sizing + handoff)
     await page.goto(`${BASE_URL}/learn/placement/spreading`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.getByText('84%', { exact: true }).count()) < 1) {
@@ -599,26 +502,9 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '75-placement-sizing-128.png') });
     await checkNoOverflow(page, '/learn/placement/repair (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '76-placement-repair-full.png'), fullPage: true });
+    console.log('Captured 70 to 76 placement and optimization screenshots');
 
-    await page.goto(`${BASE_URL}/learn/placement/logs`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('button', { name: /Iteration \| Overflow/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'The progress table', exact: true }).count()) !== 1) {
-      errors.push('Placement log viewer did not explain the progress table');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '77-placement-log.png') });
-    await page.getByRole('tab', { name: 'The metrics file', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/placement/logs The metrics file (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '78-placement-metrics.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/placement/logs (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '79-placement-logs-full.png'), fullPage: true });
-    console.log('Captured 70 to 79 placement and optimization screenshots');
-
-    // 8g. Clock Tree topic (3 pages: the tree on the placement, arrival times from OpenSTA, the files of the flow)
+    // 8g. Clock Tree topic (2 streamlined pages: tree on placement, arrival times + handoff)
     await page.goto(`${BASE_URL}/learn/clock-tree/tree`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.getByText('64.5 fF', { exact: true }).count()) < 1) {
@@ -653,26 +539,7 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '85-clock-arrivals-gcd.png') });
     await checkNoOverflow(page, '/learn/clock-tree/skew (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '86-clock-skew-full.png'), fullPage: true });
-
-    await page.goto(`${BASE_URL}/learn/clock-tree/reports`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('tab', { name: 'The constraints', exact: true }).click();
-    await page.waitForTimeout(200);
-    await page.getByRole('button', { name: /set_propagated_clock/ }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'The one new line', exact: true }).count()) !== 1) {
-      errors.push('Clock tree file viewer did not explain the propagated clock line');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '87-clock-sdc.png') });
-    await page.getByRole('tab', { name: 'The timing report', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/clock-tree/reports The timing report (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '88-clock-report.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/clock-tree/reports (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '89-clock-reports-full.png'), fullPage: true });
-    console.log('Captured 80 to 89 clock tree screenshots');
+    console.log('Captured 80 to 86 clock tree screenshots');
 
     // 8h. Routing topic (2 streamlined pages: global routing, detailed routing + industry standards)
     await page.goto(`${BASE_URL}/learn/routing/global`, { waitUntil: 'networkidle' });

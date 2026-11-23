@@ -14,10 +14,10 @@ import {
 } from '../components/rtl/PipelineDiagram';
 import { CoreDiagram, dec, type CoreState } from '../components/rtl/CoreDiagram';
 import {
+  CONSTRAINTS_PAGE,
   CORE_PAGE,
   REGISTERS_PAGE,
   RTL_TOPIC,
-  VERILOG_PAGE,
   hex,
   megahertz,
   signed32,
@@ -782,8 +782,8 @@ function CoreFindings({ design }: { design: RtlDesignData }) {
           would run on it unchanged.
         </p>
         <p className={PROSE}>
-          <Link to={VERILOG_PAGE.path} className="inline-flex items-center gap-1.5 font-semibold text-ds-mint-deep underline">
-            Next: read the source code of this core
+          <Link to={CONSTRAINTS_PAGE.path} className="inline-flex items-center gap-1.5 font-semibold text-ds-mint-deep underline">
+            Next: constraints and RTL handoff files
             <ArrowRight className="h-4 w-4" strokeWidth={2} />
           </Link>
         </p>

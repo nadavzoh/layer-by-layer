@@ -81,7 +81,7 @@ const TEAMS: Team[] = [
     produces: ['The code, in Verilog or a relative of it', 'The constraints file', 'The power intent file, where blocks can be switched off'],
     handsTo: ['verification', 'synthesis'],
     pages: [
-      ['rtl', 'reading-verilog'],
+      ['rtl', 'registers'],
       ['rtl', 'constraints'],
       ['low-power', 'power-domains'],
     ],
@@ -97,7 +97,7 @@ const TEAMS: Team[] = [
     handsTo: ['test', 'physical'],
     pages: [
       ['synthesis', 'stages'],
-      ['synthesis', 'netlist'],
+      ['synthesis', 'mapping'],
       ['equivalence', 'miter'],
     ],
   },
@@ -227,7 +227,6 @@ const TEAMS: Team[] = [
     handsTo: ['synthesis', 'physical', 'timing', 'pv', 'flow'],
     pages: [
       ['gates', 'cell'],
-      ['gates', 'library-files'],
       ['hierarchy', 'macros'],
     ],
   },
@@ -256,9 +255,9 @@ const TEAMS: Team[] = [
     group: 'base',
     name: 'Flow and tools',
     said: '"CAD", "methodology", "design automation", "the flow"',
-    does: 'Builds the scripts that run each step the same way for every block, and keeps tools, kit and libraries at versions that work together. It also builds what sits around the steps: checks before a handoff, tracking of runs, and the pages where reports are collected. The open-source flow scripts used all through this course play this part.',
-    receives: ['The tools, from their makers', 'Each new version of the kit and of the libraries', 'Requests from every team that runs a step'],
-    produces: ['The flow: scripts and settings for every step', 'The environment that fixes which versions run together', 'Checks, run tracking and collected reports'],
+    does: 'Builds the scripts that run each step the same way for every block, and keeps tools, process kits, and libraries at matching versions. It also builds pre-handoff checks, run tracking, and report dashboards.',
+    receives: ['EDA tools from vendors or internal teams', 'Each new version of the process kit and libraries', 'Requests from every team running the flow'],
+    produces: ['The flow: scripts and settings for every step', 'The environment pinning tool, kit, and library versions', 'Pre-handoff checks, run tracking, and dashboards'],
     handsTo: ['synthesis', 'test', 'physical', 'timing', 'pv', 'integration'],
     pages: [['flow', 'overview']],
   },
@@ -428,22 +427,22 @@ const DL_ROW = 'grid grid-cols-1 gap-x-8 gap-y-1 py-4 md:grid-cols-[260px_minmax
 const BORDERS: { border: string; file: string; text: string; topic: string; slug: string }[] = [
   {
     border: 'Logic design to everyone after it',
-    file: 'The constraints',
-    text: 'The constraints of the processor core collect its input pins in a loop with one character too many. The list stays empty, the command that uses it constrains nothing, and no tool reports an error. Every step downstream read the same file and inherited the same gap.',
+    file: 'Timing constraints (SDC)',
+    text: 'If a clock, I/O delay, or exception is missing or mistyped in SDC, synthesis, place and route, and timing signoff can all report clean timing on an unconstrained path without raising an error.',
     topic: 'rtl',
     slug: 'constraints',
   },
   {
     border: 'Design for test to signoff',
-    file: 'The netlist with scan',
-    text: 'Scan gave gcd two inputs it did not have before. The equivalence check at the end of the flow compared the new netlist with the one from before scan, could not match the two inputs, and stopped the run. Nothing was wrong with the design. Nobody had told the checker that scan enable is held at 0.',
+    file: 'Scan-inserted netlist',
+    text: 'Adding scan introduces new test pins and shift paths. Unless equivalence and timing tools are explicitly told which mode holds scan enable low (functional mode vs. shift mode), false failures appear.',
     topic: 'test',
     slug: 'test-cost',
   },
   {
     border: 'One block to the block beside it',
-    file: 'The timing budget',
-    text: 'A path that crosses from one block into another has two owners, and each checks its own half against its own share of the clock period. Both reports can be clean while the two shares add up to more than a period.',
+    file: 'Boundary timing budget',
+    text: 'A path crossing from one block into another has two owners, each checking its own half against its own share of the clock period. Both block reports can look clean while the two shares add up to more than one cycle.',
     topic: 'hierarchy',
     slug: 'budgets',
   },
@@ -513,11 +512,10 @@ function TeamsFindings() {
       </section>
 
       <section className="mt-14">
-        <SectionHeading>Three borders this course ran into</SectionHeading>
+        <SectionHeading>Three handoff borders where bugs hide</SectionHeading>
         <p className={PROSE}>
-          At a border between two teams, a file means one thing to the team that wrote it and another to the
-          team that reads it. The designs of this course are small and were built by one flow, and they still
-          met three such borders.
+          At a border between two teams, a file can mean one thing to the team that wrote it and another to the
+          team that reads it. Three classic handoff gaps show up on almost every real chip project.
         </p>
         <dl className={DL}>
           {BORDERS.map((b) => {

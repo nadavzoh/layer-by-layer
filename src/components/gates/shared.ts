@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const GATES_TOPIC = findTopic('gates');
-export const [PAIRS_PAGE, FLOP_PAGE, WINDOW_PAGE, CELL_PAGE, FILES_PAGE] = GATES_TOPIC.pages;
+export const [PAIRS_PAGE, FLOP_PAGE, WINDOW_PAGE, CELL_PAGE] = GATES_TOPIC.pages;
 
 export interface GatesPageProps {
   completedChapters: Set<string>;

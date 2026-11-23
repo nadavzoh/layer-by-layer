@@ -6,16 +6,15 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import { PlacementCanvas, PLACEMENT_SWATCHES } from '../components/placement/PlacementCanvas';
 import { INK, SURFACES, TYPOGRAPHY } from '../design-system';
 import {
-  LOGS_PAGE,
   PLACEMENT_TOPIC,
   REPAIR_PAGE,
   SPREADING_PAGE,
   count,
   fixed,
-  slack,
   usePlacementDesign,
   type PlacementPageProps,
 } from '../components/placement/shared';
@@ -558,153 +557,106 @@ function SizingLab({ data }: { data: PlacementDesignData }) {
   );
 }
 
-function StageTable({ data }: { data: PlacementDesignData }) {
-  const stages = data.designs[0].stages;
-  const num = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums';
-  return (
-    <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-      <table className="w-full min-w-[820px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          Worst setup slack at the end of each step. Negative means too slow for the clock.
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" className="px-5 py-2.5 font-bold">Design</th>
-            {stages.map((s) => (
-              <th key={s.id} scope="col" className="px-4 py-2.5 text-right font-bold">
-                {s.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {data.designs.map((d) => (
-            <tr key={d.id}>
-              <th scope="row" className="px-5 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">{d.designName}</th>
-              {d.stages.map((s) => (
-                <td key={s.id} className={`${num} ${s.wsNs < 0 ? 'font-bold text-ds-ink' : 'text-ds-muted'}`}>
-                  {slack(s.wsNs)}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function RepairTable({ data }: { data: PlacementDesignData }) {
-  const num = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
-  const sum = (d: PlacementDesign, key: 'slewViolations' | 'fanoutViolations' | 'capViolations' | 'resized') =>
-    d.repair.passes.reduce((a, p) => a + p[key], 0);
-  return (
-    <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-      <table className="w-full min-w-[860px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          What repair did during global placement, from the flow's logs
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" className="px-5 py-2.5 font-bold">Design</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Buffers on ports</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Limits broken</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Cells resized</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Buffers added</th>
-            <th scope="col" className="px-5 py-2.5 text-right font-bold">Cells, start to end</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {data.designs.map((d) => {
-            const end = d.snapshots.find((s) => s.id === 'global');
-            return (
-              <tr key={d.id}>
-                <th scope="row" className="px-5 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">{d.designName}</th>
-                <td className={num}>{count(d.repair.inputBuffers + d.repair.outputBuffers)}</td>
-                <td className={num}>{count(sum(d, 'slewViolations') + sum(d, 'fanoutViolations') + sum(d, 'capViolations'))}</td>
-                <td className={num}>{count(sum(d, 'resized'))}</td>
-                <td className={num}>{count(end?.added ?? 0)}</td>
-                <td className={`${num} !px-5`}>
-                  {count(d.repair.movableAtStart)} to {count(end?.movable ?? 0)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function RepairFindings({ data }: { data: PlacementDesignData }) {
-  const core = byId(data, 'riscv32i');
-  const gcd = byId(data, 'gcd');
-  const before = core.stages[0];
-  const placed = core.stages[1];
-  const first = core.repair.passes[0];
   const sizing = data.sizing;
   return (
     <>
       <section className="mt-12">
-        <SectionHeading>The moment the wires get a length</SectionHeading>
+        <SectionHeading>Why timing changes the moment cells land</SectionHeading>
         <p className={PROSE}>
-          Until placement, timing is computed as if wires cost almost nothing, because nobody knows how long they
-          are. Once every cell has a position, each wire has an estimated length, and with it a capacitance that
-          its driver has to charge. The same design is suddenly slower.
-        </p>
-        <StageTable data={data} />
-        <p className={`${PROSE} !mt-5`}>
-          The processor core missed its clock by {Math.abs(before.wsNs).toFixed(2)} ns before placement and by{' '}
-          {Math.abs(placed.wsNs).toFixed(2)} ns after it. Nothing was broken in between. The second figure is simply
-          closer to the truth. This is why a timing number from synthesis is treated as a first estimate, and why
-          the netlist keeps changing all the way through implementation.
+          Before placement, wire lengths are unknown estimates. The instant every cell gets a coordinate, every net
+          gains a real wire length and wire capacitance that its driver must charge. A design that looked clean
+          after synthesis often suddenly shows negative slack after placement: nothing broke, the timing estimate
+          simply caught up with physical reality.
         </p>
       </section>
 
       <section className="mt-12">
-        <SectionHeading>Limits first, then speed</SectionHeading>
+        <SectionHeading>Electrical limits first, then timing speed-up</SectionHeading>
         <p className={PROSE}>
-          Repair has two jobs, in this order. The first is electrical. The library states limits for every cell:
-          the largest capacitance its output may drive, and the slowest edge its input may be given, which is{' '}
-          {sizing.maxSlewNs} ns in this library. A flow may add a limit on how many inputs one output drives.
-          Outside these limits the delay tables of the library are no longer valid, so a violation has to be
-          fixed whether or not the path is slow. On the first pass over the processor core, the flow found{' '}
-          {first.slewViolations} such edges, {first.capViolations} overloaded outputs, and {first.fanoutViolations}{' '}
-          outputs with too many loads. It resized {first.resized} cells and added {first.buffersForLimits} buffers to
-          cure them.
+          Placement optimization repairs the netlist in two strict passes. First, it enforces electrical Design Rule
+          Constraints (DRCs): maximum input slew ({sizing.maxSlewNs} ns in this library), maximum output
+          capacitance, and maximum fanout. Beyond those limits, Liberty timing tables lose accuracy, so violations
+          must be fixed even on fast paths. Second, on slow critical paths, the optimizer upsizes weak drivers,
+          inserts repeater buffers on long wires, and clones heavily loaded gates while leaving non-critical logic
+          compact.
         </p>
         <p className={PROSE}>
-          The second job is speed: on the paths that miss the clock, enlarge gates, split heavy loads behind
-          buffers, and move the less urgent loads out of the way of the urgent ones. The lab above is that
-          decision for a single gate. The flow makes it for every gate on every slow path, and each change moves
-          the numbers of its neighbours.
-        </p>
-        <RepairTable data={data} />
-        <p className={`${PROSE} !mt-5`}>
-          Every design also got a buffer on each of its ports except the clock, so that the load inside the block
-          is hidden from whatever drives it from outside. In the processor core, the {count(core.repair.synthesisBuffersRemoved)}{' '}
-          buffers that synthesis had added were first removed: they had been chosen before anyone knew where
-          anything would sit.
+          Because the clock is still ideal and routes are still estimated, placement optimization does not finish
+          timing closure on its own. The same resize-and-buffer engine runs again after clock tree synthesis and
+          again after routing, each time with sharper wire and clock data.
         </p>
       </section>
 
-      <section className="mt-12">
-        <SectionHeading>Not finished here</SectionHeading>
-        <p className={PROSE}>
-          Repair during placement does not close timing, and is not meant to. The clock is still treated as
-          arriving everywhere at once, and the wire lengths are still estimates. The same repair runs again after
-          the clock tree is built and again after routing, each time with better information. In gcd, whose clock
-          target the flow never reaches, the worst slack stays near {slack(gcd.stages[gcd.stages.length - 1].wsNs)}{' '}
-          through every round. That is also real: no amount of resizing rescues a path that is too long for its
-          clock. The fix for that is in the RTL or in the constraints.
-        </p>
-        <p className={PROSE}>
-          <Link to={LOGS_PAGE.path} className={NEXT_LINK}>
-            Next: read all of this in the logs
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-        </p>
-      </section>
+      <IndustryStandards
+        intro="Placement updates both the netlist (new buffers and cell sizes) and the physical database."
+        standards={[
+          {
+            name: 'DEF',
+            format: '.def',
+            role: 'Placed coordinates & orientations',
+            contains: (
+              <p>
+                Every standard-cell instance&apos;s legal (X, Y) site location and row orientation (north/flipped
+                south) under the <span className="font-ds-mono text-ds-ink">COMPONENTS</span> section, paired with
+                the updated gate-level Verilog netlist reflecting resized cells and inserted buffers.
+              </p>
+            ),
+            writtenBy: 'Placement & pre-CTS optimization',
+            readBy: 'Clock tree synthesis, routing, congestion and timing estimators',
+          },
+          {
+            name: 'OpenAccess / Binary DB',
+            format: 'OA / vendor DB',
+            role: 'Persistent implementation database',
+            contains: (
+              <p>
+                Inside commercial and modern open-source flows, placement writes a unified binary database holding
+                netlist, coordinates, timing graph, and blockages together so clock tree synthesis can load it in
+                seconds rather than reparsing text DEF.
+              </p>
+            ),
+            writtenBy: 'Place-and-route suite',
+            readBy: 'Clock tree synthesis, routing, in-flow timing optimization',
+          },
+        ]}
+        notStandardized="Placement iteration tables (overflow and HPWL curves), congestion heat maps, metrics JSON files, and optimization Tcl recipes vary by tool."
+      />
+
+      <DependsOnThis
+        intro="Placement sets wire lengths and congestion, shaping every physical stage that follows."
+        items={[
+          {
+            consumer: 'Clock tree synthesis',
+            reads: 'Exact flip-flop locations to build balanced clock branches around them.',
+            rerun: 'Moving flip-flops changes clock sink geometry and requires rebuilding the clock tree.',
+          },
+          {
+            consumer: 'Routing',
+            reads: 'Cell pin positions and local cell density to avoid impassable routing hotspots.',
+            rerun: 'Severe routing congestion often sends the team back to spread cells or adjust placement density.',
+          },
+          {
+            consumer: 'Equivalence checking (LEC)',
+            reads: 'The resized and buffered netlist written alongside the placement.',
+            rerun: 'Any logic restructuring or buffer insertion is verified by LEC at signoff.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Placement and pre-CTS optimization terms you will hear during physical convergence."
+        terms={[
+          { term: 'Global placement', meaning: 'Spreading cells smoothly across the core to minimize total wirelength while allowing temporary overlaps.' },
+          { term: 'Legalization / detailed placement', meaning: 'Snapping every cell onto an exact legal row site with zero overlap and refining local ordering.' },
+          { term: 'HPWL', said: '"half-perimeter wirelength"', meaning: 'Fast wirelength estimate equal to half the perimeter of the smallest box enclosing all pins on a net.' },
+          { term: 'Timing-driven placement', meaning: 'Pulling cells on critical paths closer together even if non-critical wires grow slightly longer.' },
+          { term: 'Congestion-driven placement', meaning: 'Spreading dense clusters apart early so later signal routing has enough metal tracks.' },
+          { term: 'Electrical DRC (max slew / max cap)', meaning: 'Hard transition-time and load limits that must be repaired before optimizing path speed.' },
+          { term: 'Gate sizing & buffering', meaning: 'Swapping a gate to a stronger/weaker drive strength or inserting repeaters to cut delay and slew.' },
+          { term: 'Tie cell', said: '"tie-high / tie-low"', meaning: 'Dedicated safe cell tying constant 1 or 0 logic pins to power or ground rather than wiring directly to rails.' },
+        ]}
+      />
     </>
   );
 }
@@ -718,10 +670,9 @@ export function PlacementRepairPage({ completedChapters, onChapterCompleted }: P
       completedChapters={completedChapters}
       lead={
         <p>
-          The second half of this topic's name is the part that changes the netlist. While it places, the flow
-          also swaps gates for larger ones and adds buffers, because placement is the first moment at which the
-          load on each gate is known. This page starts with a single gate, where the trade is easy to see, and
-          then counts what the flow did to the three designs.
+          Placement is the first stage where wire lengths are known, which makes it the first stage that can repair
+          real electrical loads. Swapping gates for stronger drive strengths and inserting repeater buffers changes
+          the netlist right alongside the cell coordinates.
         </p>
       }
     >

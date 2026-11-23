@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const RTL_TOPIC = findTopic('rtl');
-export const [REGISTERS_PAGE, CORE_PAGE, VERILOG_PAGE, CONSTRAINTS_PAGE] = RTL_TOPIC.pages;
+export const [REGISTERS_PAGE, CORE_PAGE, CONSTRAINTS_PAGE] = RTL_TOPIC.pages;
 
 export interface RtlPageProps {
   completedChapters: Set<string>;

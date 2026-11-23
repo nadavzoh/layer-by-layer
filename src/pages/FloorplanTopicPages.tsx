@@ -6,6 +6,7 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import {
   FloorplanCanvas,
   GRID_SWATCHES,
@@ -13,7 +14,6 @@ import {
   type NetFilter,
 } from '../components/floorplan/FloorplanCanvas';
 import {
-  DEF_PAGE,
   FLOORPLAN_TOPIC,
   GRID_PAGE,
   PLAN_PAGE,
@@ -619,89 +619,18 @@ export function FloorplanPlanPage({ completedChapters, onChapterCompleted }: Flo
 /* 02  The power grid                                                          */
 /* -------------------------------------------------------------------------- */
 
-function LayerTable({ data }: { data: FloorplanDesignData }) {
-  const num = 'px-4 py-2.5 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
-  const metals = data.layers.filter((l) => l.name.startsWith('met'));
-  const role = (name: string) => {
-    const rule = data.recipe.find((r) => r.layer === name);
-    if (!rule) return 'Signals only';
-    return rule.followPins ? `Rails, ${rule.widthUm} um wide` : `Straps, ${rule.widthUm} um wide`;
-  };
-  return (
-    <div className="ds-sheet mt-6 max-w-4xl overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          The five metal layers of SKY130, from the technology file
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" className="px-5 py-2.5 font-bold">Layer</th>
-            <th scope="col" className="px-4 py-2.5 font-bold">Runs</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Thickness</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Signal wire width</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Ohms per square</th>
-            <th scope="col" className="px-5 py-2.5 font-bold">In the grid</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {[...metals].reverse().map((l) => (
-            <tr key={l.name} className="align-middle">
-              <th scope="row" className="px-5 py-2.5 font-ds-mono text-[13.5px] font-bold text-ds-ink">{l.name}</th>
-              <td className="px-4 py-2.5 text-[14px] capitalize text-ds-ink-body">{l.direction}</td>
-              <td className={num}>{l.thicknessUm} um</td>
-              <td className={num}>{l.widthUm} um</td>
-              <td className={num}>{l.ohmPerSquare}</td>
-              <td className="px-5 py-2.5 text-[14px] text-ds-ink-body">{role(l.name)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function GridFindings({ data }: { data: FloorplanDesignData }) {
-  const gcd = data.designs.find((d) => d.id === 'gcd') ?? data.designs[0];
-  const layer = (name: string) => data.layers.find((l) => l.name === name) ?? data.layers[0];
-  const rule = (name: string) => data.recipe.find((r) => r.layer === name) ?? data.recipe[0];
-  const coreWidth = gcd.core[2] - gcd.core[0];
-  const railOhms = (layer('met1').ohmPerSquare * coreWidth) / rule('met1').widthUm;
-  const strapOhms = (layer('met5').ohmPerSquare * coreWidth) / rule('met5').widthUm;
-  // The farthest any point of a rail lies from a vertical strap of its own net
-  const reach = Math.max(
-    ...(['VDD', 'VSS'] as const).map((net) => {
-      const xs = gcd.stripes
-        .filter((s) => s.net === net && !s.followPin && s.x1 === s.x2)
-        .map((s) => s.x1)
-        .sort((a, b) => a - b);
-      if (xs.length === 0) return coreWidth;
-      const gaps = xs.slice(1).map((x, i) => (x - xs[i]) / 2);
-      return Math.max(xs[0] - gcd.core[0], gcd.core[2] - xs[xs.length - 1], ...gaps);
-    }),
-  );
-  const reachOhms = (layer('met1').ohmPerSquare * reach) / rule('met1').widthUm;
-  const share = (name: string) => gcd.power.find((p) => p.layer === name)?.sharePct ?? 0;
+function GridFindings() {
   return (
     <>
       <section className="mt-12">
         <SectionHeading>Why the grid is built in layers</SectionHeading>
         <p className={PROSE}>
-          A wire has resistance, and current flowing through resistance loses voltage. The resistance of a wire is
-          its sheet resistance, a property of the layer given in ohms per square, multiplied by its length and
-          divided by its width. The layers of a process differ a great deal in this.
-        </p>
-        <LayerTable data={data} />
-        <p className={`${PROSE} !mt-5`}>
-          Take a rail of gcd: {rule('met1').widthUm} um of met1 running the {um(coreWidth, 2)} um width of the core.
-          From one end to the other it measures {layer('met1').ohmPerSquare} x {um(coreWidth, 2)} /{' '}
-          {rule('met1').widthUm} = {railOhms.toFixed(0)} ohms. A top-layer strap of the same length is{' '}
-          {strapOhms.toFixed(1)} ohms, because the metal is thicker and the strap wider.
-        </p>
-        <p className={PROSE}>
-          So the grid is a hierarchy. Thick, wide metal at the top carries current across the block. The thin
-          rails carry it only the last stretch: with the straps in place, no point on a rail of gcd is more than{' '}
-          {reach.toFixed(1)} um from a strap of its own net, which is {reachOhms.toFixed(1)} ohms of rail.
-          Whether the voltage that reaches each cell is good enough is checked at signoff, in the{' '}
+          Every metal wire has resistance, and current flowing through resistance drops supply voltage. Upper metal
+          layers are thicker and carry wide straps with very low resistance per unit length, while the lowest metal
+          layers are thin and narrow. The power grid is therefore built as a hierarchy: thick top-level straps carry
+          bulk current across the block, vias drop it straight down layer by layer, and thin bottom rails carry
+          current only the final short distance into each standard-cell row. Whether the voltage arriving at every
+          cell stays inside limits is checked at signoff in{' '}
           <Link to="/learn/power/ir-drop" className="font-semibold text-ds-mint-deep underline">
             IR drop
           </Link>{' '}
@@ -710,37 +639,84 @@ function GridFindings({ data }: { data: FloorplanDesignData }) {
       </section>
 
       <section className="mt-12">
-        <SectionHeading>What the grid costs</SectionHeading>
+        <SectionHeading>The metal trade-off on modern chips</SectionHeading>
         <p className={PROSE}>
-          Metal used for power cannot carry signals. In gcd the rails cover {share('met1').toFixed(0)} percent of
-          the core on met1, and the straps {share('met4').toFixed(0)} percent on met4 and{' '}
-          {share('met5').toFixed(0)} percent on met5. Each connection from a strap down to a rail also needs a
-          small pad on the two layers in between, which blocks signal wires there. The router of a later topic has
-          to work with what is left.
-        </p>
-        <p className={PROSE}>
-          This is a real trade. A denser grid delivers a steadier voltage and leaves fewer tracks for signals. The
-          recipe is usually worked out once for a whole chip and handed to every block as a given, so block owners
-          meet it as a constraint, not as a choice.
+          Metal spent on power straps and via pillars cannot carry signals. A denser grid delivers steadier voltage
+          and lower IR drop, while leaving fewer routing tracks for logic signals. On large SoCs with ten or more
+          metal layers, power enters from above through flip-chip bumps distributed across the entire die, often
+          with multiple supply voltages, power-switch rows for sleep domains, and decoupling capacitors sprinkled
+          among the logic.
         </p>
       </section>
 
-      <section className="mt-12">
-        <SectionHeading>On a larger chip</SectionHeading>
-        <p className={PROSE}>
-          This grid has one supply, five metal layers, and a block small enough that two or three straps reach
-          everything. Modern chips have ten or more metal layers and bring power in from the top through an array
-          of bumps over the whole die. They often have several supplies, regions that can be switched off through
-          rows of switch cells, and capacitor cells scattered among the logic to steady the voltage. The principle
-          is the one on this page: wide metal above, narrow metal below, connected net by net.
-        </p>
-        <p className={PROSE}>
-          <Link to={DEF_PAGE.path} className={NEXT_LINK}>
-            Next: read the floorplan as a file
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-        </p>
-      </section>
+      <IndustryStandards
+        intro="Floorplanning freezes the physical outline and power mesh using two standard layout exchange formats."
+        standards={[
+          {
+            name: 'DEF',
+            format: '.def',
+            role: 'Floorplan & power-mesh layout',
+            contains: (
+              <p>
+                Design Exchange Format: the exact die boundary, legal standard-cell row grid, macro blockages and
+                fixed placements, block boundary pin locations, and pre-routed power and ground stripes and rails
+                (stored under <span className="font-ds-mono text-ds-ink">SPECIALNETS</span>).
+              </p>
+            ),
+            writtenBy: 'Floorplanning & power-grid generation',
+            readBy: 'Placement, clock tree synthesis, routing, IR-drop analysis',
+          },
+          {
+            name: 'LEF & Tech LEF',
+            format: '.lef',
+            role: 'Reused geometric rule inputs',
+            contains: (
+              <p>
+                Defines the standard-cell site pitch (row height and column grid), preferred metal routing directions,
+                track pitches, and via definitions needed to build legal rows and power vias.
+              </p>
+            ),
+            writtenBy: 'Foundry PDK & standard-cell library teams',
+            readBy: 'Floorplan, placement, routing, and top-level integration',
+          },
+        ]}
+        notStandardized="Power-grid strap scripts (PDN recipes), target utilization knobs, macro-halo rules, and floorplan area logs are vendor- and flow-specific."
+      />
+
+      <DependsOnThis
+        intro="Every later physical stage works inside the die box, pin ring, and power tracks fixed at floorplanning."
+        items={[
+          {
+            consumer: 'Placement & clock tree',
+            reads: 'Legal cell rows, macro keep-out halos, and fixed boundary pin coordinates.',
+            rerun: 'Resizing the die, moving macros, or moving boundary pins forces placement and CTS to rerun.',
+          },
+          {
+            consumer: 'Routing',
+            reads: 'Power straps and via pillars as hard metal blockages that signal wires must route around.',
+            rerun: 'Tightening the power grid reduces available routing tracks and can require re-routing.',
+          },
+          {
+            consumer: 'Power & IR-drop signoff',
+            reads: 'The exact power mesh geometry from SPECIALNETS to compute voltage drop across the chip.',
+            rerun: 'If IR drop fails signoff, the power grid must be reinforced and downstream routing updated.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Floorplanning and power-distribution terms you will hear at the start of physical design."
+        terms={[
+          { term: 'Die area vs. core area', meaning: 'Die area is the full silicon rectangle; core area is the inner region tiled with standard-cell rows.' },
+          { term: 'Utilization', said: '"floorplan util"', meaning: 'Percentage of core area occupied by cells; starts low (often 40 to 65%) to leave room for buffers, clock trees, and routing.' },
+          { term: 'Site & standard-cell row', meaning: 'The repeating grid slot a standard cell snaps to; alternate rows flip vertically to share VDD and VSS rails.' },
+          { term: 'Tap cell & endcap', said: '"well taps"', meaning: 'Non-logic physical cells tying the silicon substrate to VDD/VSS to prevent latch-up and sealing row ends.' },
+          { term: 'PDN / power grid', said: '"power mesh", "straps and rails"', meaning: 'The multi-layer VDD/VSS metal network delivering power from top-level bumps down to every cell row.' },
+          { term: 'Macro halo / blockage', said: '"keep-out margin"', meaning: 'Reserved empty space around large SRAMs or IP blocks preventing standard cells or wires from jamming against pins.' },
+          { term: 'Pin assignment', meaning: 'Choosing which edge and metal layer each block-level I/O port sits on to match neighboring blocks.' },
+          { term: 'SPECIALNETS', meaning: 'The DEF section storing pre-routed power and ground metal stripes, follow-pin rails, and via arrays.' },
+        ]}
+      />
     </>
   );
 }
@@ -754,10 +730,9 @@ export function FloorplanGridPage({ completedChapters, onChapterCompleted }: Flo
       completedChapters={completedChapters}
       lead={
         <p>
-          Every cell needs a connection to power and to ground, and across a block they draw a current that thin
-          wires cannot deliver without losing voltage on the way. The power grid is the metal that carries it. It
-          is built at the floorplan, before any cell is placed, because it claims space on the routing layers that
-          everything after it has to respect. This page builds the grid of a real block layer by layer.
+          Every cell needs a steady connection to power and ground, and thin wires lose too much voltage carrying the
+          current of an entire block. The power grid is built right after the floorplan, before any standard cell is
+          placed, because its straps claim metal space that every router must respect.
         </p>
       }
     >
@@ -771,7 +746,7 @@ export function FloorplanGridPage({ completedChapters, onChapterCompleted }: Flo
             subtitle={(d) => `${d.designName}: two nets, VDD and VSS, on three metal layers`}
             provenanceDetail="Every rail, strap, and via stack is drawn from the SPECIALNETS section of the floorplan DEF file that this course's run of the flow wrote for each design, to scale. Widths and spacings are those of the power grid recipe that ships with the flow for SKY130."
           />
-          <GridFindings data={data} />
+          <GridFindings />
         </>
       ) : (
         <LoadingNote error={error} what="power grid data" />

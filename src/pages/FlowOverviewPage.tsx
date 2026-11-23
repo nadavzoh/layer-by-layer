@@ -133,16 +133,16 @@ export function FlowOverviewPage({
                         </div>
                         <div className="mt-1 font-ds-mono text-xs text-ds-muted">
                           {st.id === 'rtl'
-                            ? '.v / .sdc'
+                            ? '.sv / .sdc'
                             : st.id === 'synth'
                               ? 'netlist.v'
                               : st.id === 'extract'
                                 ? '.spef'
                                 : st.id === 'signoff'
-                                  ? 'reports'
+                                  ? 'signoff'
                                   : st.id === 'tapeout'
-                                    ? '.gds'
-                                    : '.def'}
+                                    ? '.oas / .gds'
+                                    : '.def / DB'}
                         </div>
                       </div>
                     </button>
@@ -161,7 +161,7 @@ export function FlowOverviewPage({
             </div>
 
             <div className="mt-4 text-xs leading-relaxed text-ds-muted">
-              Note: fast timing, power, and design-rule estimates run continuously during Synthesis, Placement, and Routing; signoff is the final check, run on the extracted parasitics (SPEF) and the merged GDSII.
+              Note: fast timing, power, and design-rule estimates run continuously during Synthesis, Placement, and Routing; signoff is the final check, run on extracted parasitics (SPEF) and the merged OASIS / GDSII layout stream.
             </div>
           </div>
         </div>

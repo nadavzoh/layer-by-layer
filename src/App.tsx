@@ -28,23 +28,17 @@ const GatePairsPage = lazy(() => import('./pages/GatesTopicPages').then((m) => (
 const GateFlipFlopPage = lazy(() => import('./pages/GatesTopicPages').then((m) => ({ default: m.GateFlipFlopPage })));
 const GateCaptureWindowPage = lazy(() => import('./pages/GatesTopicPages').then((m) => ({ default: m.GateCaptureWindowPage })));
 const GateCellPage = lazy(() => import('./pages/CellsTopicPages').then((m) => ({ default: m.GateCellPage })));
-const GateLibraryFilesPage = lazy(() => import('./pages/CellsTopicPages').then((m) => ({ default: m.GateLibraryFilesPage })));
 const RtlRegistersPage = lazy(() => import('./pages/RtlTopicPages').then((m) => ({ default: m.RtlRegistersPage })));
 const RtlCorePage = lazy(() => import('./pages/RtlTopicPages').then((m) => ({ default: m.RtlCorePage })));
-const RtlVerilogPage = lazy(() => import('./pages/RtlFilesTopicPages').then((m) => ({ default: m.RtlVerilogPage })));
 const RtlConstraintsPage = lazy(() => import('./pages/RtlFilesTopicPages').then((m) => ({ default: m.RtlConstraintsPage })));
 const SynthesisStagesPage = lazy(() => import('./pages/SynthesisTopicPages').then((m) => ({ default: m.SynthesisStagesPage })));
 const SynthesisMappingPage = lazy(() => import('./pages/SynthesisTopicPages').then((m) => ({ default: m.SynthesisMappingPage })));
-const SynthesisNetlistPage = lazy(() => import('./pages/SynthesisFilesTopicPages').then((m) => ({ default: m.SynthesisNetlistPage })));
 const FloorplanPlanPage = lazy(() => import('./pages/FloorplanTopicPages').then((m) => ({ default: m.FloorplanPlanPage })));
 const FloorplanGridPage = lazy(() => import('./pages/FloorplanTopicPages').then((m) => ({ default: m.FloorplanGridPage })));
-const FloorplanDefPage = lazy(() => import('./pages/FloorplanFilesTopicPages').then((m) => ({ default: m.FloorplanDefPage })));
 const PlacementSpreadingPage = lazy(() => import('./pages/PlacementTopicPages').then((m) => ({ default: m.PlacementSpreadingPage })));
 const PlacementRepairPage = lazy(() => import('./pages/PlacementTopicPages').then((m) => ({ default: m.PlacementRepairPage })));
-const PlacementLogsPage = lazy(() => import('./pages/PlacementFilesTopicPages').then((m) => ({ default: m.PlacementLogsPage })));
 const ClockTreeTreePage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeTreePage })));
 const ClockTreeSkewPage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeSkewPage })));
-const ClockTreeReportsPage = lazy(() => import('./pages/ClockTreeFilesTopicPages').then((m) => ({ default: m.ClockTreeReportsPage })));
 const LateFixesChangePage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesChangePage })));
 const LateFixesRepairPage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesRepairPage })));
 const LateFixesRerunsPage = lazy(() => import('./pages/LateFixesFilesTopicPages').then((m) => ({ default: m.LateFixesRerunsPage })));
@@ -221,10 +215,8 @@ export function App() {
                   return <GateFlipFlopPage {...props} />;
                 case 'capture-window':
                   return <GateCaptureWindowPage {...props} />;
-                case 'cell':
-                  return <GateCellPage {...props} />;
                 default:
-                  return <GateLibraryFilesPage {...props} />;
+                  return <GateCellPage {...props} />;
               }
             })}
 
@@ -235,8 +227,6 @@ export function App() {
                   return <RtlRegistersPage {...props} />;
                 case 'processor-core':
                   return <RtlCorePage {...props} />;
-                case 'reading-verilog':
-                  return <RtlVerilogPage {...props} />;
                 default:
                   return <RtlConstraintsPage {...props} />;
               }
@@ -247,10 +237,8 @@ export function App() {
               switch (pageSlug) {
                 case 'stages':
                   return <SynthesisStagesPage {...props} />;
-                case 'mapping':
-                  return <SynthesisMappingPage {...props} />;
                 default:
-                  return <SynthesisNetlistPage {...props} />;
+                  return <SynthesisMappingPage {...props} />;
               }
             })}
 
@@ -259,10 +247,8 @@ export function App() {
               switch (pageSlug) {
                 case 'die-rows-pins':
                   return <FloorplanPlanPage {...props} />;
-                case 'power-grid':
-                  return <FloorplanGridPage {...props} />;
                 default:
-                  return <FloorplanDefPage {...props} />;
+                  return <FloorplanGridPage {...props} />;
               }
             })}
 
@@ -271,10 +257,8 @@ export function App() {
               switch (pageSlug) {
                 case 'spreading':
                   return <PlacementSpreadingPage {...props} />;
-                case 'repair':
-                  return <PlacementRepairPage {...props} />;
                 default:
-                  return <PlacementLogsPage {...props} />;
+                  return <PlacementRepairPage {...props} />;
               }
             })}
 
@@ -283,10 +267,8 @@ export function App() {
               switch (pageSlug) {
                 case 'tree':
                   return <ClockTreeTreePage {...props} />;
-                case 'skew':
-                  return <ClockTreeSkewPage {...props} />;
                 default:
-                  return <ClockTreeReportsPage {...props} />;
+                  return <ClockTreeSkewPage {...props} />;
               }
             })}
 

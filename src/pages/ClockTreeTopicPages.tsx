@@ -6,11 +6,11 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import { ClockTreeCanvas, CLOCK_TREE_SWATCHES, type ClockTreeView } from '../components/clocktree/ClockTreeCanvas';
 import { INK, SURFACES, TYPOGRAPHY } from '../design-system';
 import {
   CLOCK_TREE_TOPIC,
-  REPORTS_PAGE,
   SKEW_PAGE,
   TREE_PAGE,
   count,
@@ -579,163 +579,113 @@ function ArrivalLab({ data }: { data: ClockTreeDesignData }) {
   );
 }
 
-function SkewTable({ data }: { data: ClockTreeDesignData }) {
-  const num = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
-  const stages = data.designs[0].stages;
-  return (
-    <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-      <table className="w-full min-w-[820px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          Skew, and the worst hold slack, at the end of each step from here on. From the flow's metrics files.
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" rowSpan={2} className="px-5 py-2.5 align-bottom font-bold">Design</th>
-            <th scope="colgroup" colSpan={stages.length} className="px-4 pt-2.5 text-center font-bold">Skew</th>
-            <th scope="colgroup" colSpan={stages.length} className="border-l-[1.5px] border-ds-line px-4 pt-2.5 text-center font-bold">Worst hold slack</th>
-          </tr>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            {[0, 1].map((group) =>
-              stages.map((s, i) => (
-                <th key={`${group}-${s.id}`} scope="col" className={`px-4 py-2.5 text-right font-bold ${group === 1 && i === 0 ? 'border-l-[1.5px] border-ds-line' : ''}`}>
-                  {s.label}
-                </th>
-              )),
-            )}
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {data.designs.map((d) => (
-            <tr key={d.id}>
-              <th scope="row" className="px-5 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">{d.designName}</th>
-              {d.stages.map((s) => (
-                <td key={s.id} className={num}>{ps(s.skewNs, 1)}</td>
-              ))}
-              {d.stages.map((s, i) => (
-                <td key={s.id} className={`${num} ${i === 0 ? 'border-l-[1.5px] border-ds-line' : ''}`}>{`${s.holdWsNs >= 0 ? '+' : ''}${s.holdWsNs.toFixed(2)} ns`}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function RepairTable({ data }: { data: ClockTreeDesignData }) {
-  const num = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
-  return (
-    <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-      <table className="w-full min-w-[820px] border-collapse text-left">
-        <caption className="border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink">
-          Timing repair right after the tree, from the flow's logs
-        </caption>
-        <thead>
-          <tr className="border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted">
-            <th scope="col" className="px-5 py-2.5 font-bold">Design</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Paths ending late</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Worst setup slack</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Cells resized</th>
-            <th scope="col" className="px-4 py-2.5 text-right font-bold">Buffers added</th>
-            <th scope="col" className="px-5 py-2.5 text-right font-bold">Hold violations</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {data.designs.map((d) => {
-            const r = d.log.repair;
-            return (
-              <tr key={d.id}>
-                <th scope="row" className="px-5 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">{d.designName}</th>
-                <td className={num}>{r ? `${count(r.failingBefore)} to ${count(r.failingAfter)}` : 'none'}</td>
-                <td className={num}>{r ? `${r.wnsBeforeNs.toFixed(2)} to ${r.wnsAfterNs.toFixed(2)} ns` : `+${d.stages[0].wsNs.toFixed(2)} ns`}</td>
-                <td className={num}>{r ? count(r.resized) : '0'}</td>
-                <td className={num}>{r ? count(r.inserted) : '0'}</td>
-                <td className={`${num} !px-5`}>{d.log.holdViolations === 0 ? 'none' : 'see log'}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function SkewFindings({ data }: { data: ClockTreeDesignData }) {
-  const gcd = byId(data, 'gcd');
-  const core = byId(data, 'riscv32i');
-  const pipe = byId(data, 'micro_pipe');
-  const r = core.log.repair;
+function SkewFindings() {
   return (
     <>
       <section className="mt-12">
-        <SectionHeading>Insertion delay: late, but late together</SectionHeading>
+        <SectionHeading>Insertion delay vs. skew</SectionHeading>
         <p className={PROSE}>
-          Inside a block, a delay that every flip-flop shares changes nothing. If both the flip-flop that sends a
-          value and the one that receives it hear the clock {ns(gcd.latency.minNs, 2)} late, the time between them is
-          what it was. Insertion delay matters at the edge of the block, where signals arrive from logic that is
-          clocked by some other tree.
+          Inside a block, any insertion delay shared by both the launching and capturing flip-flops cancels out.
+          Insertion delay only changes timing at block boundaries, where signals arrive from logic clocked by a
+          separate tree, which is why engineers estimate clock latency in SDC before CTS and switch to real
+          propagated delays (<span className="font-ds-mono text-ds-ink">set_propagated_clock</span>) once the tree
+          exists.
         </p>
         <p className={PROSE}>
-          For that reason it is estimated long before the tree exists. The constraints file of gcd tells the
-          tools to assume {ns(gcd.latency.assumedNs ?? 0, 2)}, both for the block's own clock and for the clock of
-          the outside world that its inputs are timed against. The tree then came out at {ns(gcd.latency.minNs)} to{' '}
-          {ns(gcd.latency.maxNs)}. For the processor core the assumption was {ns(core.latency.assumedNs ?? 0)} and the
-          tree gave {ns(core.latency.minNs)} to {ns(core.latency.maxNs)}.
-          {pipe.latency.assumedNs === null && ' The constraints of micro_pipe assume nothing.'} Once the tree is built,
-          the flow replaces the assumption for the block's own clock with one line, set_propagated_clock, which
-          tells every later timing run to use the real tree.
-        </p>
-      </section>
-
-      <section className="mt-12">
-        <SectionHeading>Skew: the part that does not cancel</SectionHeading>
-        <p className={PROSE}>
-          What the two flip-flops of a path do not share is the skew between them. If the receiving one hears the
-          edge later than the sending one, the data has that much more time to arrive, which helps setup, and the
-          old value has to hold that much longer, which hurts hold. The other way round, the effects swap. The{' '}
+          <strong className="text-ds-ink">Skew</strong> is the arrival difference that does not cancel. When the
+          receiving flip-flop hears the clock later than the sending flip-flop, setup gets extra time while hold gets
+          tighter; when it hears the clock earlier, the effect reverses. Because an ideal clock has zero skew, hold
+          violations usually emerge for the first time right after CTS and are cured by inserting delay buffers on
+          too-fast paths. See{' '}
           <Link to="/learn/timing/setup-hold" className={INLINE_LINK}>
-            Static Timing
+            Timing (STA)
           </Link>{' '}
-          topic has a lab for exactly this trade.
-        </p>
-        <SkewTable data={data} />
-        <p className={`${PROSE} !mt-5`}>
-          The flow's figure counts only pairs of flip-flops that have a path between them, so it can be smaller
-          than the spread over all flip-flops in the lab above. Two things stand out. Skew is small next to the
-          clock period in all three designs, and it shifts a little at each step as better wire estimates replace
-          rough ones. And every hold check passes. Hold is a race
-          within a single clock edge, so it means little while the clock is ideal and is checked in earnest from
-          this step on. Where a hold check fails, the usual cure is delay: buffers added to the path that is too
-          fast. The metrics file of this step has a field that counts them, and it reads 0 for all three designs.
+          for an interactive setup-vs-hold skew lab.
         </p>
       </section>
 
       <section className="mt-12">
-        <SectionHeading>Repair again, with a real clock</SectionHeading>
+        <SectionHeading>Post-CTS timing repair and equivalence</SectionHeading>
         <p className={PROSE}>
-          With real arrival times at every flip-flop, the slack of every path changes a little, and the flow runs
-          timing repair once more.
-        </p>
-        <RepairTable data={data} />
-        {r && (
-          <p className={`${PROSE} !mt-5`}>
-            In the processor core, {count(r.failingBefore)} paths ended late before this repair and {count(r.failingAfter)}{' '}
-            after it, for {count(r.resized)} resized cells and {count(r.inserted)} new buffers. Since repair changes the
-            netlist, the flow then compares the netlist after it with the one before, with the kind of proof shown
-            in the{' '}
-            <Link to="/learn/equivalence/miter" className={INLINE_LINK}>
-              Equivalence Checking
-            </Link>{' '}
-            topic. All three logs end that check with the same line: the output of repair passed.
-          </p>
-        )}
-        <p className={PROSE}>
-          <Link to={REPORTS_PAGE.path} className={NEXT_LINK}>
-            Next: read the tree in the flow's files
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
+          With real clock arrival times at every register, timing repair runs again to close newly exposed setup and
+          hold violations. Because CTS adds clock buffers, updates flip-flop clock pins, and repairs data paths,
+          teams verify the updated netlist with{' '}
+          <Link to="/learn/equivalence/miter" className={INLINE_LINK}>
+            Equivalence Checking
+          </Link>{' '}
+          before locking the clock routes and moving into signal routing.
         </p>
       </section>
+
+      <IndustryStandards
+        intro="Clock tree synthesis updates timing constraints from ideal to real clocks and locks the clock network inside the physical layout."
+        standards={[
+          {
+            name: 'SDC (Propagated Clock)',
+            format: '.sdc',
+            role: 'Updated timing constraints',
+            contains: (
+              <p>
+                Replaces pre-CTS ideal latency estimates with{' '}
+                <span className="font-ds-mono text-ds-ink">set_propagated_clock</span> so every downstream timing
+                check traces real clock buffer delays and skew through the tree.
+              </p>
+            ),
+            writtenBy: 'Clock tree synthesis flow',
+            readBy: 'Post-CTS optimization, routing, static timing signoff',
+          },
+          {
+            name: 'DEF & Binary DB',
+            format: '.def / OA DB',
+            role: 'Clock buffers & pre-routed clock wires',
+            contains: (
+              <p>
+                Stores the placed clock buffers and inverters, their updated netlist connections, and clock wires
+                routed with wider/double-spaced non-default rules (NDRs) marked fixed before general signal routing
+                begins.
+              </p>
+            ),
+            writtenBy: 'Clock tree synthesis',
+            readBy: 'Signal routing, parasitic extraction, power and noise signoff',
+          },
+        ]}
+        notStandardized="CTS specification files (target skew, allowed clock buffer lists, tree topology recipes), skew histograms, and clock latency reports vary by EDA vendor."
+      />
+
+      <DependsOnThis
+        intro="The clock network switches on every single cycle, so CTS directly affects routing, timing, and power."
+        items={[
+          {
+            consumer: 'Signal routing',
+            reads: 'Fixed clock wires and wider clock NDR shields as top-priority routes that signals must route around.',
+            rerun: 'Rebuilding the clock tree invalidates detailed signal routes.',
+          },
+          {
+            consumer: 'Timing & noise signoff',
+            reads: 'Propagated clock delays, clock skew, and clock-to-signal coupling across all process corners.',
+            rerun: 'Any clock buffer swap or tree rebalance requires rerunning full timing signoff.',
+          },
+          {
+            consumer: 'Power & EM signoff',
+            reads: 'Clock network capacitance and activity (typically 30 to 50% of dynamic power) and high-frequency clock wire current.',
+            rerun: 'Clock tree changes alter both dynamic power and electromigration margins on clock metal.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Clock tree synthesis terms you will hear once placement is legal."
+        terms={[
+          { term: 'CTS', said: '"clock tree synthesis"', meaning: 'Building a balanced buffer/inverter tree from the clock root pin to every sequential clock pin.' },
+          { term: 'Insertion delay / latency', meaning: 'Total time for a clock edge to travel from the clock source pin to a flip-flop.' },
+          { term: 'Clock skew', meaning: 'Difference in clock arrival times between a launching flip-flop and a capturing flip-flop.' },
+          { term: 'Useful skew', meaning: 'Intentionally advancing or delaying specific clock branches to borrow slack from a fast path for a slow neighbor.' },
+          { term: 'Propagated clock', said: '"set_propagated_clock"', meaning: 'Timing mode that calculates real buffer and wire delays along the clock tree instead of assuming ideal arrival.' },
+          { term: 'Clock buffer / inverter', meaning: 'Special standard cells designed with symmetric rise and fall times so clock duty cycle does not distort.' },
+          { term: 'NDR', said: '"non-default routing rule"', meaning: 'Double-width or double-spacing metal rules applied to clock wires to lower resistance and shield against crosstalk.' },
+          { term: 'Hold fixing', meaning: 'Inserting delay buffers on overly fast paths once real clock skew exposes hold-time races.' },
+        ]}
+      />
     </>
   );
 }
@@ -749,16 +699,16 @@ export function ClockTreeSkewPage({ completedChapters, onChapterCompleted }: Clo
       completedChapters={completedChapters}
       lead={
         <p>
-          A clock tree is judged by two numbers. Insertion delay is how long the edge takes from the pin to a
-          flip-flop. Skew is how much that time differs from one flip-flop to another. This page follows one edge
-          down the trees of the three designs and then looks at what each number does to timing.
+          A clock tree is judged by two numbers: insertion delay (how long the edge takes to reach flip-flops) and
+          skew (how much arrival times spread apart across registers). Explore a real propagated clock tree below,
+          then see how CTS hands off to routing and signoff.
         </p>
       }
     >
       {data ? (
         <>
           <ArrivalLab data={data} />
-          <SkewFindings data={data} />
+          <SkewFindings />
         </>
       ) : (
         <LoadingNote error={error} what="clock arrival data" />

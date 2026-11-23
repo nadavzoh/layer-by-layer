@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const CLOCK_TREE_TOPIC = findTopic('clock-tree');
-export const [TREE_PAGE, SKEW_PAGE, REPORTS_PAGE] = CLOCK_TREE_TOPIC.pages;
+export const [TREE_PAGE, SKEW_PAGE] = CLOCK_TREE_TOPIC.pages;
 
 export interface ClockTreePageProps {
   completedChapters: Set<string>;

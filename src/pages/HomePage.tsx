@@ -125,7 +125,6 @@ export function HomePage({ completedChapters }: HomePageProps) {
   /* Read once on mount: the last course page opened in this browser, if any */
   const [lastPage] = useState(() => readLastPage());
   const firstPage = COURSE_PAGES[0];
-  const readyTopics = COURSE_TOPICS.filter((t) => t.status === 'ready').length;
 
   return (
     <main className="mx-auto max-w-[1420px] px-5 pb-24 pt-10">
@@ -187,10 +186,10 @@ export function HomePage({ completedChapters }: HomePageProps) {
           </h2>
           <p className="prose-measure mt-2 text-[15.5px] text-ds-ink-body">
             Written for engineers from outside chip design. It assumes basic electricity (voltage, current,
-            resistance, capacitance) and Boolean logic, and nothing else. {COURSE_TOPICS.length} topics in{' '}
-            {COURSE_PARTS.length} parts follow the order a design is built, and each page answers one question
-            with one lab. {COURSE_PAGES.length} pages across {readyTopics} topics are written; topics marked
-            Planned are not yet.
+            resistance, capacitance) and Boolean logic, and nothing else. All {COURSE_TOPICS.length} topics ({COURSE_PAGES.length}{' '}
+            pages across {COURSE_PARTS.length} parts) follow the order a chip is built: each page answers one
+            question with a visual lab, focuses on industry-standard handoffs, and tucks heavier math or physics
+            into optional deep dives.
           </p>
         </div>
 

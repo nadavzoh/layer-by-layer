@@ -8,6 +8,7 @@ import { formatCurrentUa } from '../lib/mosfet';
 import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
+import { DeepDive } from '../components/course/TopicElements';
 import { TransistorLesson, type LessonStep } from '../components/transistor/TransistorLesson';
 import {
   InverterTransferChart,
@@ -654,6 +655,43 @@ function OperateLabs({ sweeps }: { sweeps: MosfetSweepsData }) {
           </div>
         </div>
       </LabFrame>
+
+      <DeepDive
+        title="Operating regions and the 60 mV/decade thermal limit"
+        summary="How cutoff, linear, and saturation regimes arise, and why Boltzmann physics sets a floor on how sharply any MOSFET can turn off."
+      >
+        <p>
+          A MOSFET moves through three regimes as gate voltage (<span className="font-ds-mono font-bold text-ds-ink">Vgs</span>)
+          and drain voltage (<span className="font-ds-mono font-bold text-ds-ink">Vds</span>) vary against its
+          threshold voltage (<span className="font-ds-mono font-bold text-ds-ink">Vth</span>):
+        </p>
+        <ul className="list-disc space-y-2 pl-5">
+          <li>
+            <strong className="text-ds-ink">Cutoff (Vgs &lt; Vth):</strong> no continuous inversion channel forms,
+            but thermal energy still kicks a small tail of electrons over the barrier, causing exponential
+            subthreshold leakage.
+          </li>
+          <li>
+            <strong className="text-ds-ink">Linear / triode (Vgs &gt; Vth, Vds &lt; Vgs - Vth):</strong> the
+            channel spans source to drain like a voltage-controlled resistor, so drain current rises roughly
+            linearly with Vds.
+          </li>
+          <li>
+            <strong className="text-ds-ink">Saturation (Vgs &gt; Vth, Vds &gt;= Vgs - Vth):</strong> the channel
+            pinches off near the drain, and current levels out (roughly proportional to width/length and
+            overdrive <span className="font-ds-mono font-bold text-ds-ink">(Vgs - Vth)</span>). In short modern
+            transistors, carrier velocity saturates even earlier, flattening the curve sooner.
+          </li>
+        </ul>
+        <p>
+          In cutoff, electron energies follow a Boltzmann thermal distribution, which puts a hard physical limit on
+          subthreshold slope: at room temperature (300 K), a MOSFET cannot drop current by a factor of 10 in less
+          than roughly <span className="font-ds-mono font-bold text-ds-ink">60 mV</span> of gate voltage (often 70
+          to 100 mV/decade in real planar devices). That thermal floor is why chip designers cannot lower supply
+          voltage and threshold voltage arbitrarily without leakage exploding, and why 3D FinFET and gate-all-around
+          transistors were invented to tighten gate control.
+        </p>
+      </DeepDive>
     </>
   );
 }

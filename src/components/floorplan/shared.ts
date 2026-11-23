@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const FLOORPLAN_TOPIC = findTopic('floorplan');
-export const [PLAN_PAGE, GRID_PAGE, DEF_PAGE] = FLOORPLAN_TOPIC.pages;
+export const [PLAN_PAGE, GRID_PAGE] = FLOORPLAN_TOPIC.pages;
 
 export interface FloorplanPageProps {
   completedChapters: Set<string>;

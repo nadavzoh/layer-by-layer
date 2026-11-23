@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const PLACEMENT_TOPIC = findTopic('placement');
-export const [SPREADING_PAGE, REPAIR_PAGE, LOGS_PAGE] = PLACEMENT_TOPIC.pages;
+export const [SPREADING_PAGE, REPAIR_PAGE] = PLACEMENT_TOPIC.pages;
 
 export interface PlacementPageProps {
   completedChapters: Set<string>;
