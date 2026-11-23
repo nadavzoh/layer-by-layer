@@ -751,8 +751,28 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
-    term: 'DEF & GDSII',
-    definition: 'Design Exchange Format (DEF) is an ASCII physical design file describing die size, placed cell coordinates, and routed wire segments. Graphic Data System II (GDSII) is the final binary polygon file describing every transistor and metal shape for foundry mask fabrication.',
+    term: 'DEF (Design Exchange Format)',
+    definition: 'An industry-standard ASCII physical design snapshot describing die size, routing tracks, placed cell coordinates, power rails, and routed wire segments and vias.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'OpenAccess',
+    definition: 'A widely adopted binary design database standard that lets physical implementation tools share live netlist, placement, and routing data without re-parsing text interchange files between every step.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'OASIS (.oas) & GDSII (.gds)',
+    definition: 'Hierarchical binary polygon stream formats handed to the foundry at tapeout, describing every transistor, contact, via, and metal shape by numeric layer and datatype. OASIS (SEMI P39) is the compact modern default for large chips; GDSII is the legacy format still common in mature nodes and open-source flows.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Electromigration (EM)',
+    definition: 'Gradual movement of metal atoms pushed by high-density electron flow over years of operation, creating open-circuit voids and shorting hillocks unless wire widths, vias, and temperatures stay within foundry limits.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Transistor Aging & Guardband',
+    definition: 'Gradual slowing of transistors over a 5 to 10-year product lifetime from heat and voltage stress (chiefly BTI and HCI). Designers budget an aging guardband of extra Day-1 setup slack so chips still meet speed at end of life.',
     category: 'Chip & Signoff Basics',
   },
 ];

@@ -41,7 +41,6 @@ const ROUTES = [
   '/learn/clock-tree/reports',
   '/learn/routing/global',
   '/learn/routing/detailed',
-  '/learn/routing/files',
   '/learn/equivalence/miter',
   '/learn/equivalence/proof',
   '/learn/timing/paths',
@@ -73,7 +72,6 @@ const ROUTES = [
   '/learn/tapeout/stream-out',
   '/learn/tapeout/masks',
   '/learn/tapeout/wafer-to-package',
-  '/learn/tapeout/tapeout-files',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -244,13 +242,30 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '14-power-irdrop-heatmap.png'), fullPage: true });
     console.log('Captured 14-power-irdrop-heatmap.png');
 
-    // 6. Reliability (Black's equation electromigration lab)
+    // 6. Reliability (electromigration lab + optional deep dive + aging lab + standards)
     await page.goto(`${BASE_URL}/learn/reliability/electromigration`, { waitUntil: 'networkidle' });
     await page.waitForSelector('h1');
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(350);
     await checkNoOverflow(page, '/learn/reliability/electromigration (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '15-reliability-em-lab.png'), fullPage: true });
-    console.log('Captured 15-reliability-em-lab.png');
+    await page.getByText("Black's equation: why width and temperature dominate").click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('MTTF = A * J^(-n) * exp(Ea / (k * T))', { exact: true }).count()) !== 1) {
+      errors.push('Reliability EM: expanding the optional deep dive should reveal Black equation');
+    }
+    await checkNoOverflow(page, '/learn/reliability/electromigration deep dive (1440px)', errors);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(OUT_DIR, '15b-reliability-em-deep-dive.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/reliability/aging`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1');
+    await page.waitForTimeout(350);
+    if ((await page.getByRole('heading', { name: 'Industry-standard files', exact: true }).count()) !== 1) {
+      errors.push('Reliability aging: should show Industry-standard files section');
+    }
+    await checkNoOverflow(page, '/learn/reliability/aging (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '15c-reliability-aging-full.png'), fullPage: true });
+    console.log('Captured 15, 15b, 15c reliability screenshots');
 
     // 7. Physical Verification (DRC grid page, then LVS with an injected short)
     await page.goto(`${BASE_URL}/learn/physical-verification/drc`, { waitUntil: 'networkidle' });
@@ -659,7 +674,7 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '89-clock-reports-full.png'), fullPage: true });
     console.log('Captured 80 to 89 clock tree screenshots');
 
-    // 8h. Routing topic (3 pages: the global router's tiles, one net down to its wires, the files of the flow)
+    // 8h. Routing topic (2 streamlined pages: global routing, detailed routing + industry standards)
     await page.goto(`${BASE_URL}/learn/routing/global`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.getByText('11 x 11', { exact: true }).count()) < 1) {
@@ -690,34 +705,18 @@ async function main() {
     await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
     await page.waitForTimeout(150);
     if ((await page.getByText('2,553', { exact: true }).count()) < 1) {
-      errors.push('Net lab: the last step should show the 2,553 vias the log reports for gcd');
+      errors.push('Net lab: the last step should show the 2,553 vias for gcd');
     }
     await page.screenshot({ path: path.join(OUT_DIR, '95-routing-net-vias.png') });
     if ((await page.getByText('7,255', { exact: true }).count()) < 1) {
       errors.push('Rounds chart: the processor core should start at 7,255 violations');
     }
+    if ((await page.getByRole('heading', { name: 'Industry-standard files', exact: true }).count()) !== 1) {
+      errors.push('Routing detailed: should show Industry-standard files section');
+    }
     await checkNoOverflow(page, '/learn/routing/detailed (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '96-routing-detailed-full.png'), fullPage: true });
-
-    await page.goto(`${BASE_URL}/learn/routing/files`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('tab', { name: 'The DEF', exact: true }).click();
-    await page.waitForTimeout(200);
-    await page.getByRole('button', { name: /ROUTED met1/ }).first().click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'The wires', exact: true }).count()) !== 1) {
-      errors.push('Routing file viewer did not explain the routed wires of the net');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '97-routing-def.png') });
-    await page.getByRole('tab', { name: 'The detailed routing log', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/routing/files The detailed routing log (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '98-routing-log.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/routing/files (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '99-routing-files-full.png'), fullPage: true });
-    console.log('Captured 90 to 99 routing screenshots');
+    console.log('Captured 90 to 96 routing screenshots');
 
     // 8i. Timing topic, corners and variation (3 pages: three corners, margins on one check, the scene files)
     await page.goto(`${BASE_URL}/learn/timing/corners`, { waitUntil: 'networkidle' });
@@ -1180,7 +1179,7 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '178-test-files-full.png'), fullPage: true });
     console.log('Captured 159 to 178 design for test screenshots');
 
-    // 8o. Tapeout and Fabrication topic (4 pages: stream-out, masks, wafer to package, the files)
+    // 8o. Tapeout and Fabrication topic (3 streamlined pages: stream-out + OASIS/GDSII, masks, wafer to package)
     await page.goto(`${BASE_URL}/learn/tapeout/stream-out`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.locator('svg[role="img"] text', { hasText: 'dfxtp_4' }).count()) !== 1) {
@@ -1203,8 +1202,8 @@ async function main() {
     await streamLayers.getByRole('radio', { name: 'Transistors', exact: true }).click();
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(OUT_DIR, '182-stream-transistors.png') });
-    if ((await page.getByRole('rowheader', { name: /Higher metals/ }).count()) !== 1) {
-      errors.push('Stream page: the layer table should end with the metals above metal 2');
+    if ((await page.getByText('OASIS', { exact: true }).count()) < 1) {
+      errors.push('Stream page: Industry-standard files should cover OASIS');
     }
     await checkNoOverflow(page, '/learn/tapeout/stream-out (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '183-stream-full.png'), fullPage: true });
@@ -1252,37 +1251,12 @@ async function main() {
       errors.push('Wafer lab: a die of 4 cm2 at 0.30 defects on each cm2 should yield 30%');
     }
     await page.screenshot({ path: path.join(OUT_DIR, '190-wafer-large-die.png') });
+    if ((await page.getByRole('heading', { name: 'What depends on this', exact: true }).count()) !== 1) {
+      errors.push('Wafer page: should end with What depends on this');
+    }
     await checkNoOverflow(page, '/learn/tapeout/wafer-to-package (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '191-wafer-full.png'), fullPage: true });
-
-    await page.goto(`${BASE_URL}/learn/tapeout/tapeout-files`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    if ((await page.getByText('top_only_layout.write(out_file)').count()) < 1) {
-      errors.push('Tapeout files: the merge script should show the line that writes the stream');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '192-tapeout-files-script.png') });
-    await page.getByRole('tab', { name: 'Layout file', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('PLACED ( 6440 29920 )').count()) < 1) {
-      errors.push('Tapeout files: the layout file should show where the flip-flop is placed');
-    }
-    await page.getByRole('tab', { name: 'Layout stream', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('XY 6440 29920').count()) < 1) {
-      errors.push('Tapeout files: the stream should place the flip-flop at the coordinates of the layout file');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '193-tapeout-files-stream.png') });
-    await page.getByRole('tab', { name: 'Merge log', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('All LEF cells have matching GDS/OAS cells').count()) < 1) {
-      errors.push('Tapeout files: the log should report that every cell found its drawing');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '194-tapeout-files-log.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/tapeout/tapeout-files (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '195-tapeout-files-full.png'), fullPage: true });
-    console.log('Captured 179 to 195 tapeout screenshots');
+    console.log('Captured 179 to 191 tapeout screenshots');
 
     // 8p. Orientation, second page: the flow by the teams that run it
     await page.goto(`${BASE_URL}/learn/flow/teams`, { waitUntil: 'networkidle' });
@@ -1409,6 +1383,7 @@ async function main() {
     const heights = [];
     for (const route of ROUTES) {
       await page.goto(`${BASE_URL}${route}`, { waitUntil: 'networkidle' });
+      await page.waitForSelector('h1', { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(250);
       await checkNoOverflow(page, `${route} (1024px)`, errors);
       const h1Count = await page.locator('h1').count();

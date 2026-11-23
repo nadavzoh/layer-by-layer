@@ -6,6 +6,7 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, WordsYoullHear } from '../components/course/TopicElements';
 import {
   Choice,
   INLINE_LINK,
@@ -22,13 +23,10 @@ import {
 import { PrintModel } from '../components/tapeout/PrintModel';
 import { WAFER_SWATCHES, WaferMap, dieLuck, dieYield, diesOnWafer } from '../components/tapeout/WaferMap';
 import {
-  FILES_PAGE,
-  IMPLANT_LAYERS,
   MASKS_PAGE,
   STREAM_LAYERS,
   TAPEOUT_TOPIC,
   WAFER_PAGE,
-  streamOf,
   useTapeout,
   type TapeoutPageProps,
 } from '../components/tapeout/shared';
@@ -61,7 +59,6 @@ function erf(x: number): number {
 function printedWidth(drawn: number, blur: number, square: boolean): number {
   if (blur === 0) return drawn;
   const k = Math.SQRT2 * blur;
-  // The light left at a distance x from the centre of the shape, along the line through its middle.
   const light = (x: number) => 0.5 * (erf((drawn / 2 - x) / k) + erf((drawn / 2 + x) / k)) * (square ? erf(drawn / (2 * k)) : 1);
   if (light(0) < 0.5) return 0;
   let inside = 0;
@@ -77,13 +74,13 @@ function printedWidth(drawn: number, blur: number, square: boolean): number {
 function describePrint(layer: string, narrowestNm: number, blurNm: number): StepText {
   const square = layer === 'licon1';
   const limit = Math.floor(narrowestNm / (square ? SQUARE : LINE));
-  const what = square ? 'a lone square contact' : 'a long line at the least width';
+  const what = square ? 'a lone square contact' : 'a long line at minimum width';
   const printed = Math.round(printedWidth(narrowestNm, blurNm, square));
   const meters = [
     { label: 'Blur', value: `${blurNm} nm`, highlight: true },
-    { label: 'Narrowest drawn here', value: `${narrowestNm} nm`, detail: square ? 'A square contact' : 'The width of a line' },
-    { label: 'Prints in this model as', value: printed ? `${printed} nm` : 'Nothing', detail: square ? 'A lone square of that size, across its middle' : 'A lone line of that width' },
-    { label: 'Gone in this model at', value: `${limit} nm of blur`, detail: square ? 'A lone square' : 'A lone line that narrow' },
+    { label: 'Narrowest drawn here', value: `${narrowestNm} nm`, detail: square ? 'A square contact' : 'Line width' },
+    { label: 'Prints in this model as', value: printed ? `${printed} nm` : 'Nothing', detail: square ? 'Across a lone square' : 'A lone line of that width' },
+    { label: 'Gone in this model at', value: `${limit} nm of blur`, detail: square ? 'A lone square' : 'A lone minimum-width line' },
   ];
   if (blurNm === 0) {
     return {
@@ -91,10 +88,10 @@ function describePrint(layer: string, narrowestNm: number, blurNm: number): Step
       body: (
         <>
           <p>
-            With no blur the print is the drawing. Every corner is square and every line ends where it was
-            drawn to end. No real machine does this.
+            With zero blur, the printed silicon matches the drawing exactly: square corners and exact line ends. No
+            real optical lithography machine can do this.
           </p>
-          <p>Raise the blur to see what goes first.</p>
+          <p>Raise the blur slider to see which shapes distort first.</p>
         </>
       ),
       meters,
@@ -107,13 +104,11 @@ function describePrint(layer: string, narrowestNm: number, blurNm: number): Step
         body: (
           <>
             <p>
-              The dashed outline is the drawing and the filled shape is the print. A corner has less of the
-              shape around it to hold the light up, and a contact is nothing but corners. Every one prints as
-              a circle, a little smaller than it was drawn.
+              The dashed outline is the drawing and the filled shape is the print. A corner has less surrounding light
+              to hold its edge, and a tiny square contact is all corners, so every contact prints as a smaller circle.
             </p>
             <p>
-              That is why every contact on this layer is drawn at one fixed size. The process is tuned to
-              print that one square well.
+              That is why processes standardize contacts to one fixed square size tuned for reliable printing.
             </p>
           </>
         ),
@@ -125,13 +120,12 @@ function describePrint(layer: string, narrowestNm: number, blurNm: number): Step
       body: (
         <>
           <p>
-            The dashed outline is the drawing and the filled shape is the print. Wide shapes keep their edges
-            where they were. Corners round off, because a corner has less of the shape around it to hold the
-            light up. Line ends pull back for the same reason.
+            The dashed outline is the drawing and the filled shape is the print. Wide shapes hold their edges, while
+            sharp corners round off and line ends pull back shorter than drawn.
           </p>
           <p>
-            A contact drawn exactly at the end of a line would now be partly uncovered. This is why the rules
-            make a line reach past its contact.
+            A contact placed right at a drawn line end would be partly missed, which is why foundry rules require
+            wires to extend past every contact.
           </p>
         </>
       ),
@@ -145,8 +139,8 @@ function describePrint(layer: string, narrowestNm: number, blurNm: number): Step
         <>
           <p>
             {square
-              ? 'Every contact now prints smaller than it was drawn, and a smaller contact carries less current through more resistance.'
-              : `The narrowest lines now print thinner than drawn and end well short of the drawing. ${layer === 'poly' ? 'A thinner gate is a different transistor' : 'A thinner wire has more resistance'}, and a line that ends short can miss its contact.`}{' '}
+              ? 'Every contact now prints well below its drawn size, increasing electrical resistance and open-circuit risk.'
+              : `The narrowest lines now print thinner than drawn and pull back sharply. ${layer === 'poly' ? 'A thinner gate changes the transistor itself' : 'A thinner wire adds resistance'}, and a short line end can miss its contact.`}{' '}
             Neither can be left to chance.
           </p>
           <p>
@@ -162,12 +156,11 @@ function describePrint(layer: string, narrowestNm: number, blurNm: number): Step
     body: (
       <>
         <p>
-          Past {limit} nm of blur, {what} gets less than half the light even at its centre, and does not print
-          at all. What is left of this layer would not make a working circuit.
+          Past {limit} nm of blur, {what} receives less than half the light even at its center and fails to print at
+          all. What remains would not form a working circuit.
         </p>
         <p>
-          The least widths and spacings in the rule book of a process sit a safe distance on the working side
-          of this cliff.
+          Minimum widths and spacings in a foundry rule book sit safely back from this printing cliff.
         </p>
       </>
     ),
@@ -185,9 +178,9 @@ function PrintLab({ data }: { data: TapeoutData }) {
   return (
     <LabFrame
       title="What light makes of a drawing"
-      subtitle="One flip-flop of gcd and its neighbours, one layer at a time"
+      subtitle="One flip-flop and its neighbors, blurred one layer at a time"
       provenance="Educational Model"
-      provenanceDetail="The outlines are real shapes from the layout stream of gcd. The print is a model: the drawing is blurred by the chosen amount, and a point counts as printed where more than half the light is left. Real optics, resist and etching are more involved, and a factory fits its own models to measured wafers."
+      provenanceDetail="The outlines are real SKY130 shapes from gcd. The printed shape blurs the drawing and thresholds at 50% light intensity. Real optical, resist, and etch models are far more detailed and calibrated to foundry wafers."
     >
       <div className={LAB_TOOLBAR}>
         <Choice label="Layer" options={PRINT_LAYERS} value={layer} onChange={setLayer} />
@@ -224,81 +217,61 @@ function PrintLab({ data }: { data: TapeoutData }) {
   );
 }
 
-function MaskFindings({ data }: { data: TapeoutData }) {
-  const gcd = streamOf(data, 'gcd');
-  const patterned = new Set(gcd.layers.filter((l) => l.purpose === 'drawing' && (STREAM_LAYERS.some((s) => s.name === l.name) || IMPLANT_LAYERS.includes(l.name))).map((l) => l.name));
-  const gate = data.window.layers.find((l) => l.name === 'poly')?.narrowestNm ?? 0;
+function MaskFindings() {
   return (
     <>
-      <section className="mt-14">
+      <section className="mt-12">
         <SectionHeading>One layer at a time</SectionHeading>
         <p className={PROSE}>
-          A chip is built the way{' '}
+          A foundry builds a chip bottom-up, the same way{' '}
           <Link to="/learn/transistors/build" className={INLINE_LINK}>
-            the transistor of the second topic
+            a single transistor
           </Link>{' '}
-          was: from the bottom up, one layer after another. Each layer takes the same few steps. The wafer is
-          coated with a film that light changes. Light is shone through a mask, a plate of glass that carries
-          the pattern of this one layer. The film is washed away where the light did, or did not, reach it.
-          What the film no longer covers is then etched away, or doped, or filled with metal. The rest of the
-          film is stripped, and the wafer goes on to the next layer.
+          is stacked. For each layer, the wafer is coated with light-sensitive resist, exposed through a glass plate
+          carrying that layer's pattern (a <strong className="text-ds-ink">mask</strong> or reticle), developed, and
+          then etched, doped, or filled with metal. A modern chip takes tens of masks, hundreds of steps, and weeks
+          in the fab.
         </p>
         <p className={PROSE}>
-          The stream of gcd draws on {patterned.size} layers that shape something on the wafer. The factory
-          works out its masks from them, and the count does not have to match one for one: a mask can be
-          computed from several drawn layers, and a drawn layer can feed several masks. Either way a chip takes
-          some tens of masks and several hundred steps, and a wafer spends weeks in the factory.
-        </p>
-        <p className={PROSE}>
-          A set of masks is made once for a design and is one of the large fixed costs of a chip. That is why{' '}
+          A mask set is one of the largest fixed costs of a chip. That is why a{' '}
           <Link to="/learn/late-fixes/change-orders" className={INLINE_LINK}>
-            a late fix
+            metal-only late fix
           </Link>{' '}
-          that needs new wires only is so much cheaper than one that moves transistors: only the masks of the
-          metal layers are made again.
+          costs far less than moving transistors: only a few upper-layer masks have to be remade.
         </p>
       </section>
 
-      <section className="mt-14">
+      <section className="mt-12">
         <SectionHeading>The mask is not the drawing</SectionHeading>
         <p className={PROSE}>
-          The gates of this kit are {gate} nm wide. Most layers of most chips are printed with light of 193 nm,
-          and at the leading edge the shapes are a small fraction of that. The lab shows what follows when a
-          shape is no wider than the blur of the light that prints it.
+          Most layers are printed with 193 nm deep-ultraviolet light (and leading-edge layers add 13.5 nm extreme
+          ultraviolet light or multiple exposures). Because chip features are often smaller than the wavelength of
+          light printing them, the foundry does not put your drawn shapes straight onto the glass.
         </p>
         <p className={PROSE}>
-          So the factory does not put the drawing on the mask. It computes mask shapes that will print as the
-          drawing: it lengthens line ends, adds bumps on outside corners, takes notches out of inside ones, and
-          lays thin bars beside lone lines, too thin to print, that help the line print. This happens after
-          tapeout, in the factory's own software, and takes a great deal of computing. The design team never
-          sees the result.
-        </p>
-        <p className={PROSE}>
-          Where that is still not enough, a layer is split between several masks or printed with light of a
-          far shorter wavelength.{' '}
-          <Link to="/learn/modern-processes/rules" className={INLINE_LINK}>
-            Modern Processes
-          </Link>{' '}
-          showed what both do to the rule book.
+          Instead, after tapeout, the foundry runs compute-intensive{' '}
+          <strong className="text-ds-ink">optical proximity correction (OPC)</strong> and mask data preparation in its
+          own proprietary software: extending line ends, adding serifs to corners, and placing sub-resolution assist
+          bars so that the blurred print lands close to what you drew. Design teams hand over the drawn target
+          (OASIS or GDSII) and rarely see the distorted mask data.
         </p>
       </section>
 
-      <section className="mt-14">
-        <SectionHeading>What the rules promised</SectionHeading>
+      <section className="mt-12">
+        <SectionHeading>Where design rules come from</SectionHeading>
         <p className={PROSE}>
-          This is where the rules of{' '}
+          The rules checked in{' '}
           <Link to="/learn/physical-verification/drc" className={INLINE_LINK}>
             Physical Verification
           </Link>{' '}
-          come from. A least width is the narrowest line the factory will promise to print. A least spacing
-          is the narrowest gap it will promise to keep open. And because each mask is lined up with the layers
-          already on the wafer, and never perfectly, a wire has to overlap its contact by a margin on every
-          side.
-        </p>
-        <p className={PROSE}>
-          The rule book is a contract. The designer draws only what the rules allow. The factory, in return,
-          takes it on itself to make whatever passes come out as drawn, closely enough to work. A layout that
-          has passed the checks is one the factory has agreed to build.
+          and{' '}
+          <Link to="/learn/modern-processes/rules" className={INLINE_LINK}>
+            Modern Processes
+          </Link>{' '}
+          are the contract behind that handoff. Minimum width is the narrowest line the foundry guarantees to print;
+          minimum spacing is the narrowest gap it guarantees to keep open; enclosure margins protect against slight
+          alignment error between masks. Obey the rule book, and the foundry takes responsibility for making the
+          shapes print reliably.
         </p>
         <p className="mt-8">
           <Link to={`/learn/${TAPEOUT_TOPIC.id}/${WAFER_PAGE.slug}`} className={NEXT_LINK}>
@@ -317,12 +290,12 @@ export function TapeoutMasksPage({ completedChapters, onChapterCompleted }: Tape
       topic={TAPEOUT_TOPIC}
       page={MASKS_PAGE}
       completedChapters={completedChapters}
-      lead="A factory builds a chip one layer at a time, and prints each layer with light through a mask. What lands on the wafer is close to the drawing and never equal to it."
+      lead="A foundry prints a chip one layer at a time with light through glass masks. Because features approach or shrink below the wavelength of light, what lands on silicon is never identical to the drawn rectangle."
     >
       {data ? (
         <>
           <PrintLab data={data} />
-          <MaskFindings data={data} />
+          <MaskFindings />
         </>
       ) : (
         <LoadingNote error={error} what="the layout data" />
@@ -337,24 +310,24 @@ export function TapeoutMasksPage({ completedChapters, onChapterCompleted }: Tape
             prompt: 'Why do design rules make a wire extend past the contact at its end?',
             options: [
               { id: 'a', label: 'To lower the resistance of the wire.' },
-              { id: 'b', label: 'Printed line ends pull back and masks are never lined up perfectly, so a contact drawn right at the end could be left partly uncovered.' },
+              { id: 'b', label: 'Printed line ends pull back and masks are never aligned perfectly, so a contact drawn right at the end could be left partly uncovered.' },
               { id: 'c', label: 'So that the router has room to add a second contact later.' },
             ],
             correctId: 'b',
             explanation:
-              'The extension is margin for two things the factory cannot avoid: the end of a printed line is shorter and rounder than the drawing, and each layer lands a little off the one below.',
+              'The extension provides margin for two physical limits: printed line ends round and shorten, and consecutive masks have slight alignment tolerances.',
           },
           {
             id: 'mask-shapes',
-            prompt: 'Do the shapes on a mask match the shapes in the layout stream?',
+            prompt: 'Do the shapes written on a foundry mask match the exact polygons in the tapeout stream?',
             options: [
-              { id: 'a', label: 'Yes. The mask is the drawing, made larger.' },
-              { id: 'b', label: 'No. The factory computes mask shapes that will print as the drawing, after the design team has handed the stream over.' },
-              { id: 'c', label: 'No. The router changes them during stream-out.' },
+              { id: 'a', label: 'Yes. The mask is just a magnified copy of the drawing.' },
+              { id: 'b', label: 'No. After tapeout, the foundry computes pre-distorted mask shapes (OPC) that will print as the drawn target.' },
+              { id: 'c', label: 'No. The router distorts them during stream-out.' },
             ],
             correctId: 'b',
             explanation:
-              'The stream says what should end up on the wafer. Working out what the mask must carry for that to happen is the job of the factory, done after tapeout.',
+              'The tapeout stream specifies the target shapes wanted on silicon. Computing the pre-compensated mask shapes is foundry-side mask data preparation.',
           },
         ]}
       />
@@ -389,31 +362,30 @@ function WaferLab() {
     body: (
       <>
         <p>
-          {count(dies.length)} whole dies of {dieMm} by {dieMm} mm fit on a wafer {WAFER_MM} mm across. With{' '}
-          {density.toFixed(2)} fatal defects on each square centimeter, a die of {areaCm2} cm2 has a{' '}
-          {Math.round(expected * 100)}% chance of holding none.
+          {count(dies.length)} whole dies of {dieMm} by {dieMm} mm fit on a {WAFER_MM} mm wafer. At{' '}
+          {density.toFixed(2)} fatal defects per cm2, a {areaCm2} cm2 die has a {Math.round(expected * 100)}% chance
+          of escaping defects.
         </p>
         <p>
-          A wafer costs about the same whatever is printed on it, so the cost of a good die is the cost of the
-          wafer divided by the number of good dies. Double the side of the die: a quarter as many fit, and
-          each is more likely to be hit.
+          Because wafer cost is nearly fixed, doubling die width hits cost twice: roughly a quarter as many dies fit
+          on the wafer, and each larger die is far more likely to catch a random defect.
         </p>
       </>
     ),
     meters: [
       { label: 'Good dies', value: count(good), detail: `of ${count(dies.length)} on this wafer`, highlight: true },
-      { label: 'Expected yield', value: `${(expected * 100).toFixed(expected < 0.1 ? 1 : 0)}%`, detail: 'Share of dies with no defect' },
+      { label: 'Expected yield', value: `${(expected * 100).toFixed(expected < 0.1 ? 1 : 0)}%`, detail: 'Share with no fatal defect' },
       { label: 'Die area', value: `${areaCm2} cm2` },
-      { label: 'Defects on one die', value: (areaCm2 * density).toFixed(2), detail: 'On average' },
+      { label: 'Expected defects / die', value: (areaCm2 * density).toFixed(2), detail: 'On average' },
     ],
   };
   const summary = `A round wafer ${WAFER_MM} mm across, covered by a grid of ${count(dies.length)} square dies of ${dieMm} mm. ${count(good)} are marked good and ${count(dies.length - good)} defective, scattered at random.`;
   return (
     <LabFrame
       title="Good dies on one wafer"
-      subtitle="Choose the size of the die and how clean the factory is"
+      subtitle="Choose die size and foundry defect density"
       provenance="Educational Model"
-      provenanceDetail="The yield is the simplest model in use: defects fall at random, any one of them kills a die, so the share of good dies is e to the power of minus die area times defect density. Which dies are drawn as defective is fixed in advance and is not a measurement. Real yield models add the clustering of defects and the dies lost at the edge."
+      provenanceDetail="Uses the Poisson yield model (yield = exp(-area * defect_density)) on a 300 mm wafer. Real yield models also account for defect clustering and wafer-edge loss."
     >
       <div className={LAB_TOOLBAR}>
         <Choice label="Side of the die" options={DIE_SIZES} value={dieMm} onChange={setDieMm} />
@@ -449,95 +421,99 @@ function WaferLab() {
   );
 }
 
-function WaferFindings({ data }: { data: TapeoutData }) {
-  const usable = Math.PI * (WAFER_MM / 2) ** 2;
-  const copies = (dieUm: number) => usable / (dieUm / 1000) ** 2;
-  const gcd = streamOf(data, 'gcd');
-  const core = streamOf(data, 'core');
+function WaferFindings() {
   return (
     <>
-      <section className="mt-14">
-        <SectionHeading>The two designs of this course on that wafer</SectionHeading>
+      <section className="mt-12">
+        <SectionHeading>Wafer sort, packaging, and final test</SectionHeading>
         <p className={PROSE}>
-          gcd is {gcd.dieUm.toFixed(0)} um on a side. By area alone, about {Math.round(copies(gcd.dieUm) / 1e6)}{' '}
-          million copies would fit on one such wafer, and about {count(Math.round(copies(core.dieUm) / 1e4) * 10)}{' '}
-          thousand of the processor core. At that size nearly every copy would work: the chance that a defect
-          lands on so small a die is close to nothing. Yield is a worry of large chips. The die of 20 mm in
-          the lab has {count(Math.round(400 / (gcd.dieUm / 1000) ** 2 / 1000))} thousand times the area of gcd.
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>Test on the wafer</SectionHeading>
-        <p className={PROSE}>
-          The dies are tested before the wafer is cut. A card of fine needles is lowered onto the pads of one
-          die, the tester runs the patterns of{' '}
+          Dies are tested before the wafer is ever cut. A probe card lowers fine needles onto each die's pads and
+          runs the{' '}
           <Link to="/learn/test/scan-chains" className={INLINE_LINK}>
             Design for Test
           </Link>{' '}
-          through it, and the card steps on to the next die. The result is a map of the wafer with every die
-          marked pass or fail, much like the one above.
+          patterns, building a pass/fail wafer map. Testing this early saves money: packages and assembly often cost
+          as much as the silicon, so defective dies are discarded before packaging.
         </p>
         <p className={PROSE}>
-          The reason to test this early is cost. A package and the work of putting a die into it can cost more
-          than the die did, and a defective die is cheapest to throw away before either is spent on it.
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>Cut, package, test again</SectionHeading>
-        <p className={PROSE}>
-          The wafer is sawn along the empty lanes between the dies. Each good die is mounted in a package,
-          which does three jobs: it connects the tiny pads of the die to pins or solder balls large enough for
-          a circuit board, it protects the die, and it carries the heat away. The pads are joined to the
-          package by fine wires around the edge of the die, or by solder bumps spread over its whole face
-          with the die turned upside down.
-        </p>
-        <p className={PROSE}>
-          Then every chip is tested once more, in its package, because packaging can break things too. This is
-          usually the more thorough test: at high and low temperature, at full speed, across the range of
-          supply voltages. Chips from one wafer do not all run at the same speed, for the reasons the corners
-          of{' '}
+          The wafer is then sawn along the scribe lanes and each good die is mounted in a package (connected by edge
+          bond wires or flip-chip solder bumps) that fans microscopic pads out to board pins, protects the silicon,
+          and spreads heat. Every packaged chip runs a more thorough final test across speed, voltage, and
+          temperature. Because parts from one wafer vary in speed (the same spread behind{' '}
           <Link to="/learn/timing/corners" className={INLINE_LINK}>
-            Timing
-          </Link>{' '}
-          exist. Some products are sorted at this point into faster and slower grades.
+            timing corners
+          </Link>
+          ), products are often sorted into faster and slower speed grades (<strong className="text-ds-ink">binning</strong>).
         </p>
       </section>
 
-      <section className="mt-14">
-        <SectionHeading>Why signoff is so careful</SectionHeading>
+      <section className="mt-12">
+        <SectionHeading>Why signoff is so uncompromising</SectionHeading>
         <p className={PROSE}>
-          From tapeout to the first packaged chips takes months. A mistake found then costs a new set of masks,
-          or part of one, and the same months again. A piece of software with a bug gets a patch. A chip with a
-          bug gets a second tapeout.
-        </p>
-        <p className={PROSE}>
-          Every check in the Signoff part of this course exists because of that. Timing at every corner,
-          noise, power, reliability, physical verification and equivalence are all ways of finding on a
-          computer, in days, what would otherwise be found on silicon, in months.
-        </p>
-        <p className="mt-8">
-          <Link to={`/learn/${TAPEOUT_TOPIC.id}/${FILES_PAGE.slug}`} className={NEXT_LINK}>
-            Next: {FILES_PAGE.title} <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          Going from tapeout to the first packaged chips back in the lab takes months. A software bug gets a patch; a
+          silicon bug gets a costly <strong className="text-ds-ink">respin</strong> with new masks and months more
+          waiting. Every verification stage in the Signoff part of this course exists to catch on computers, in days,
+          what would otherwise show up on silicon months later.
         </p>
       </section>
+
+      <DependsOnThis
+        intro="The merged layout stream is the final deliverable of chip design and the starting point for fabrication and manufacturing test."
+        items={[
+          {
+            consumer: 'Final physical verification',
+            reads: 'The merged OASIS or GDSII stream plus the gate netlist.',
+            rerun: 'Must rerun after any layout edit, metal-fill update, or replaced library or IP stream.',
+          },
+          {
+            consumer: 'Top-level chip integration',
+            reads: 'Each sub-block layout stream merged into the full chip.',
+            rerun: 'Any new block stream requires re-merging and verifying boundary alignment and top-level DRC.',
+          },
+          {
+            consumer: 'Foundry mask making & OPC',
+            reads: 'The final chip stream and foundry layer map to compute mask patterns.',
+            rerun: 'Cannot simply rerun after release; any change requires a new tapeout (full respin or metal spin).',
+          },
+          {
+            consumer: 'Wafer sort & packaging',
+            reads: 'Die size, pad positions, and the manufacturing test patterns from Design for Test.',
+            rerun: 'Changes if a respin moves I/O pads, alters die size, or changes tested logic.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="The vocabulary of tapeout, mask making, and bringing back first silicon."
+        terms={[
+          { term: 'Tapeout', said: '"TO", "tape out"', meaning: 'Releasing the final signed-off layout stream to the foundry. The milestone every schedule counts back from.' },
+          { term: 'OASIS and GDSII', said: '".oas", ".gds", "stream out"', meaning: 'The hierarchical binary polygon standards sent to the foundry. OASIS is the compact modern default; GDSII is the legacy format.' },
+          { term: 'Layer map', said: '"layer/datatype"', meaning: 'Process-specific table translating layer names into the integer pairs stored inside OASIS and GDSII.' },
+          { term: 'Stream merge', said: '"GDS merge", "missing cell"', meaning: 'Combining placed-and-routed metal with the full transistor drawings of standard cells, memories, and IP blocks.' },
+          { term: 'Dummy metal fill', said: '"fill", "metal density"', meaning: 'Unconnected metal squares added to empty areas so layers polish evenly during manufacturing.' },
+          { term: 'Seal ring and scribe lane', said: '"scribe line"', meaning: 'A protective metal wall around each die, and the narrow street between dies where the wafer saw cuts.' },
+          { term: 'Mask and reticle', said: '"mask set"', meaning: 'Glass plates carrying each fabricated layer pattern. One of the biggest fixed costs of a chip.' },
+          { term: 'OPC', said: '"mask data prep"', meaning: 'Optical proximity correction: foundry-side pre-distortion of mask shapes so blurred light prints the intended silicon.' },
+          { term: 'Yield and defect density', said: '"D0"', meaning: 'Yield is the fraction of working dies per wafer; defect density is fatal defects per unit area.' },
+          { term: 'Wafer sort and binning', said: '"wafer probe", "speed grade"', meaning: 'Testing dies on the wafer before dicing, and sorting packaged chips by measured speed or power grade.' },
+          { term: 'First silicon', said: '"bring-up"', meaning: 'The first packaged chips back from the foundry and the lab work of powering them on and validating them.' },
+          { term: 'Respin', said: '"stepping", "metal spin"', meaning: 'A new tapeout to fix a silicon bug. A metal spin replaces only upper metal masks; a full respin changes transistor layers too.' },
+        ]}
+      />
     </>
   );
 }
 
 export function TapeoutWaferPage({ completedChapters, onChapterCompleted }: TapeoutPageProps) {
-  const { data, error } = useTapeout();
   return (
     <TopicShell
       topic={TAPEOUT_TOPIC}
       page={WAFER_PAGE}
       completedChapters={completedChapters}
-      lead="A finished wafer holds many copies of the chip, and some of them do not work. What is left is to find the good ones, cut them out and put each in a package."
+      lead="A finished wafer holds dozens to thousands of copies of a chip, and random defects kill some of them. What remains is testing each die, cutting the wafer, packaging the good parts, and testing them again."
     >
       <WaferLab />
-      {data ? <WaferFindings data={data} /> : <LoadingNote error={error} what="the layout data" />}
+      <WaferFindings />
 
       <CheckYourself
         chapterId={topicPageCheckId(TAPEOUT_TOPIC.id, WAFER_PAGE.slug)}
@@ -548,24 +524,24 @@ export function TapeoutWaferPage({ completedChapters, onChapterCompleted }: Tape
             prompt: 'At the same defect density, why does a die of four times the area cost more than four times as much?',
             options: [
               { id: 'a', label: 'Larger dies need more masks.' },
-              { id: 'b', label: 'A quarter as many fit on the wafer, and each one is more likely to hold a defect.' },
+              { id: 'b', label: 'Roughly a quarter as many fit on the wafer, and each larger die is more likely to hold a defect.' },
               { id: 'c', label: 'Larger dies take longer to print.' },
             ],
             correctId: 'b',
             explanation:
-              'The wafer costs the same. Fewer dies fit on it, and a smaller share of them is good, so the cost of the wafer is spread over far fewer good dies.',
+              'Wafer cost stays nearly the same, so fewer dies fit and a smaller share of them survive, spreading wafer cost over far fewer working chips.',
           },
           {
             id: 'wafer-test',
-            prompt: 'Why are dies tested while they are still on the wafer, when they will be tested again in the package?',
+            prompt: 'Why are dies tested while still on the wafer when they will be tested again in the package?',
             options: [
-              { id: 'a', label: 'So that a defective die is thrown away before a package is spent on it.' },
-              { id: 'b', label: 'Because a packaged chip cannot be tested with scan.' },
-              { id: 'c', label: 'Because the wafer test is the more thorough of the two.' },
+              { id: 'a', label: 'So defective dies are discarded before money is spent packaging them.' },
+              { id: 'b', label: 'Because a packaged chip cannot run scan patterns.' },
+              { id: 'c', label: 'Because wafer test is always more thorough than final packaged test.' },
             ],
             correctId: 'a',
             explanation:
-              'Packaging costs money for every die that goes into it. Testing on the wafer keeps that money from being spent on dies that are already known to be bad.',
+              'Packaging adds significant cost to every die. Wafer sort filters out dead silicon before assembly.',
           },
         ]}
       />

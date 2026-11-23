@@ -63,14 +63,12 @@ const TestFilesPage = lazy(() => import('./pages/TestFilesTopicPages').then((m) 
 const TapeoutStreamPage = lazy(() => import('./pages/TapeoutStreamTopicPages').then((m) => ({ default: m.TapeoutStreamPage })));
 const TapeoutMasksPage = lazy(() => import('./pages/TapeoutFabTopicPages').then((m) => ({ default: m.TapeoutMasksPage })));
 const TapeoutWaferPage = lazy(() => import('./pages/TapeoutFabTopicPages').then((m) => ({ default: m.TapeoutWaferPage })));
-const TapeoutFilesPage = lazy(() => import('./pages/TapeoutFilesTopicPages').then((m) => ({ default: m.TapeoutFilesPage })));
 const ProcessFinsPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessFinsPage })));
 const ProcessScalingPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessScalingPage })));
 const ProcessRulesPage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessRulesPage })));
 const ProcessTechFilePage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessTechFilePage })));
 const RoutingGlobalPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingGlobalPage })));
 const RoutingDetailedPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingDetailedPage })));
-const RoutingFilesPage = lazy(() => import('./pages/RoutingFilesTopicPages').then((m) => ({ default: m.RoutingFilesPage })));
 const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
 const TransistorBuildPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorBuildPage })));
 const TransistorOperatePage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorOperatePage })));
@@ -297,10 +295,8 @@ export function App() {
               switch (pageSlug) {
                 case 'global':
                   return <RoutingGlobalPage {...props} />;
-                case 'detailed':
-                  return <RoutingDetailedPage {...props} />;
                 default:
-                  return <RoutingFilesPage {...props} />;
+                  return <RoutingDetailedPage {...props} />;
               }
             })}
 
@@ -379,10 +375,8 @@ export function App() {
                   return <TapeoutStreamPage {...props} />;
                 case 'masks':
                   return <TapeoutMasksPage {...props} />;
-                case 'wafer-to-package':
-                  return <TapeoutWaferPage {...props} />;
                 default:
-                  return <TapeoutFilesPage {...props} />;
+                  return <TapeoutWaferPage {...props} />;
               }
             })}
 

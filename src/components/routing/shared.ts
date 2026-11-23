@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const ROUTING_TOPIC = findTopic('routing');
-export const [GLOBAL_PAGE, DETAILED_PAGE, FILES_PAGE] = ROUTING_TOPIC.pages;
+export const [GLOBAL_PAGE, DETAILED_PAGE] = ROUTING_TOPIC.pages;
 
 export interface RoutingPageProps {
   completedChapters: Set<string>;

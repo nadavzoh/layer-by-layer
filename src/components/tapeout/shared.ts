@@ -5,7 +5,7 @@ import { useLoaded } from '../course/useLoaded';
 import { SILICON_MATERIALS } from '../../design-system';
 
 export const TAPEOUT_TOPIC = findTopic('tapeout');
-export const [STREAM_PAGE, MASKS_PAGE, WAFER_PAGE, FILES_PAGE] = TAPEOUT_TOPIC.pages;
+export const [STREAM_PAGE, MASKS_PAGE, WAFER_PAGE] = TAPEOUT_TOPIC.pages;
 
 export interface TapeoutPageProps {
   completedChapters: Set<string>;

@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { ManifestData, TimingData } from '../types/chip';
 import { loadTiming } from '../data/loader';
-import { DomainDossier } from '../components/DomainDossier';
 import { TopicShell } from '../components/TopicShell';
 import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
-import { ACCENTS, INK, SURFACES } from '../design-system';
+import { PROSE, SectionHeading } from '../components/course/prose';
+import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { ACCENTS, INK, SCOPE_DARK, SILICON_MATERIALS, SURFACES, TYPOGRAPHY } from '../design-system';
 
 interface ReliabilityChapterPageProps {
   pageSlug: string;
@@ -19,51 +21,52 @@ interface ReliabilityChapterPageProps {
   onChapterCompleted: (chapterId: string) => void;
 }
 
+const NEXT_LINK = 'inline-flex items-center gap-1.5 font-semibold text-ds-mint-deep underline';
+
 const RELIABILITY_QUESTIONS: CheckQuestion[] = [
   {
     id: 'rel-q1',
     prompt:
-      "In Black's Equation for electromigration lifetime (MTTF = A * J^(-n) * exp(Ea / (k_B * T))), you double the width of a power wire carrying the same DC current (halving its current density J, with exponent n = 2). How does its electromigration lifetime change?",
+      'You double the width of a power wire carrying the same steady DC current. How does its electromigration lifetime change?',
     options: [
-      { id: 'a', label: 'It stays the same because total current I did not change.' },
-      { id: 'b', label: 'It doubles (2x).' },
+      { id: 'a', label: 'It stays the same because total current did not change.' },
+      { id: 'b', label: 'It improves only slightly, by a few percent.' },
       {
         id: 'c',
-        label: 'It quadruples (4x), and improves even further because a wider wire also has lower Joule self-heating.',
+        label: 'It increases dramatically (about 4x or more), because current density drops in half and self-heating also falls.',
       },
     ],
     correctId: 'c',
     explanation:
-      'Because MTTF scales inversely with J^n (n is usually quoted between 1 and 2 for aluminum and copper interconnect, and is 2 here), cutting current density J in half gives a 4x lifetime multiplier at constant temperature - and lower resistance also trims self-heating temperature T inside the exponential term.',
+      'Electromigration depends on current density (current divided by cross-sectional area), not total current alone, and accelerates strongly with both current density and wire temperature. Widening the wire cuts both at once.',
   },
   {
     id: 'rel-q2',
     prompt:
-      'Why do production chips need a positive "aging guardband" in Day-1 Setup timing signoff, even if fresh silicon passes timing on the lab bench?',
+      'Why do production chips need a positive aging guardband in Day-1 setup timing signoff, even if fresh silicon works on the lab bench?',
     options: [
       {
         id: 'a',
-        label: 'Over years of heat and voltage stress, BTI and HCI gradually increase transistor threshold voltage (V_th), making gates slower over a 10-year product lifetime.',
+        label: 'Years of heat and voltage stress gradually raise transistor threshold voltage, making gates slower over a 5 to 10-year lifetime.',
       },
       { id: 'b', label: 'Transistors speed up as they age, creating setup failures.' },
       { id: 'c', label: 'Wire capacitance doubles every year due to silicon oxidation.' },
     ],
     correctId: 'a',
     explanation:
-      'Bias Temperature Instability (BTI) and Hot Carrier Injection (HCI) trap charge in the gate dielectric over years of operation, raising V_th and reducing transistor drive current. A path with barely 0 ps setup slack on Day 1 will fail in the field after a few years unless an aging margin is budgeted upfront.',
+      'Transistor aging traps charge in the gate dielectric over years of operation, weakening drive current and slowing critical paths. Without Day-1 margin budgeted upfront, a borderline chip fails in the field years later.',
   },
 ];
 
-/** Which page of the topic each self-check question belongs to */
 const QUESTION_PAGE: Record<string, string> = {
   'rel-q1': 'electromigration',
   'rel-q2': 'aging',
 };
 
 const SKY130_LAYERS = [
-  { id: 'met1', label: 'met1 (Local signal)', minWidthUm: 0.14, thickUm: 0.36, rSheetOhmSq: 0.125, color: '#38BDF8' },
-  { id: 'met3', label: 'met3 (Intermediate)', minWidthUm: 0.30, thickUm: 0.845, rSheetOhmSq: 0.047, color: '#34D399' },
-  { id: 'met5', label: 'met5 (Top power)', minWidthUm: 1.60, thickUm: 1.26, rSheetOhmSq: 0.029, color: '#FACC15' },
+  { id: 'met1', label: 'met1 (Local signal)', minWidthUm: 0.14, thickUm: 0.36, rSheetOhmSq: 0.125, color: ACCENTS.sky },
+  { id: 'met3', label: 'met3 (Intermediate)', minWidthUm: 0.30, thickUm: 0.845, rSheetOhmSq: 0.047, color: ACCENTS.mint },
+  { id: 'met5', label: 'met5 (Top power)', minWidthUm: 1.60, thickUm: 1.26, rSheetOhmSq: 0.029, color: ACCENTS.amber },
 ];
 
 export function ReliabilityChapterPage({
@@ -180,73 +183,34 @@ export function ReliabilityChapterPage({
       lead={
         isFirst ? (
           <p>
-            Passing timing and DRC on Day 1 is not enough if a chip wears out after 18 months in a phone,
-            server, or car. Reliability signoff verifies two long-term wear-out mechanisms: microscopic{' '}
-            <strong className="text-ds-ink">electromigration (EM)</strong> that physically pushes metal atoms
-            until wires snap open, and <strong className="text-ds-ink">transistor aging</strong>, chiefly bias
-            temperature instability (BTI) and hot carrier injection (HCI), which gradually slows logic gates down
-            over a 5 to 10-year product lifetime.
+            Passing timing and physical checks on Day 1 is not enough if a chip wears out after two years in the
+            field. Reliability signoff checks two slow wear-out effects: <strong className="text-ds-ink">electromigration</strong>,
+            where heavy current physically pushes metal atoms until wires snap open, and{' '}
+            <strong className="text-ds-ink">transistor aging</strong>, which makes gates gradually slower over a
+            5 to 10-year lifetime.
           </p>
-        ) : undefined
+        ) : (
+          <p>
+            Even when every metal wire holds together, transistors themselves drift over years of heat and voltage.
+            Reliability signoff checks how much slower critical paths get by end of life and budgets extra timing
+            margin on Day 1 so the chip keeps working years later.
+          </p>
+        )
       }
     >
-
-      {isFirst && (
-        <DomainDossier
-          question="Will high current densities physically wear open our metal wires or vias (EM), or will years of heat and voltage slow down our transistors (BTI/HCI) past timing margins?"
-          flowPosition="Runs during late Signoff right after Power/IR-drop analysis (which supplies wire and via currents) and loops aging guardbands back into Static Timing Analysis."
-          inputsOutputs={{
-            inputs: [
-              'Power-Grid & Signal Wire Currents (from IR-drop / STA)',
-              'Foundry EM Current-Density Rules (.ict / .tech)',
-              'Aged Liberty Corner Libraries & Mission-Profile Temp/Voltage',
-            ],
-            outputs: [
-              'EM Current-Density Violation List (I_avg, I_rms, I_peak)',
-              'Self-Heating Temperature Rise Map (delta-T)',
-              '10-Year Aged Timing Slack Signoff Report',
-            ],
-          }}
-          tools={{
-            category: 'Electromigration (EM) & Aging Reliability Analyzer',
-            openSource: 'No full open-source EM/aging signoff engine (modeled analytically here on SKY130 geometry)',
-            commercialExamples: 'RedHawk-SC (Ansys, now part of Synopsys), Voltus and RelXpert (Cadence)',
-          }}
-          realResults="Lists of metal segments and vias exceeding foundry DC/RMS/Peak current limits (which engineers fix by widening straps or adding multi-cut vias), plus aged setup slack tables."
-        />
-      )}
-
-      {/* Section 1: Electromigration Black's Equation Lab */}
+      {/* Page 1: Electromigration */}
       {page.slug === 'electromigration' && (
-        <section className="mt-8">
-          <div className="prose-measure">
-            <p className="text-[16px] text-ds-ink-body">
-              Current in a wire is a flow of electrons, and every electron that collides with a metal atom gives
-              it a small push. When current density (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">J = I / Area</code>)
-              gets too high, those pushes gradually move metal atoms downstream, carving out an open{' '}
-              <strong className="text-ds-ink">void</strong> at one end and piling up a shorting{' '}
-              <strong className="text-ds-ink">hillock</strong> at the other. Worse, temperature accelerates atom
-              diffusion exponentially.
-            </p>
-            <p className="mt-3 text-[16px] text-ds-ink-body">
-              Black&apos;s equation estimates how long a wire lasts:{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">MTTF = A * J^(-n) * exp(Ea / (k * T))</code>.
-              MTTF is the mean time to failure, J the current density, n an exponent between 1 and 2, Ea the
-              activation energy of the metal, k Boltzmann&apos;s constant, T the temperature in kelvin, and A a
-              constant of the process. The lab applies it to real SKY130 metal thicknesses.
-            </p>
-          </div>
-
+        <>
           <LabFrame
-            title="Electromigration Lifetime Explorer (Black's Equation on SKY130 Metal)"
-            subtitle="Adjust SKY130 metal layer, wire width, DC current, and die temperature to keep Mean Time To Failure above 10 years."
+            title="Electromigration lifetime explorer"
+            subtitle="Adjust metal layer, wire width, steady current, and die temperature to keep expected lifetime above 10 years."
             provenance="Educational Model"
-            provenanceDetail="Uses real SKY130 metal layer thicknesses and minimum widths with standard Al-Cu Black's Equation parameters (n = 2.0, Ea = 0.72 eV) to illustrate EM lifetime scaling."
+            provenanceDetail="Uses real SKY130 metal layer thicknesses and minimum widths with standard aluminum-copper electromigration scaling (n = 2.0, Ea = 0.72 eV) to illustrate how geometry, current, and heat affect wire lifetime."
           >
             <div className="grid grid-cols-1 divide-y-[1.5px] divide-ds-line lg:grid-cols-[370px_1fr] lg:divide-x-[1.5px] lg:divide-y-0">
               <div className="space-y-5 bg-ds-draft p-5">
                 <div>
-                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase text-ds-muted">SKY130 Metal Layer</div>
+                  <div className="mb-2 font-ds-mono text-xs font-bold uppercase text-ds-muted">Metal layer</div>
                   <div className="space-y-2">
                     {SKY130_LAYERS.map((layer, idx) => (
                       <button
@@ -275,7 +239,7 @@ export function ReliabilityChapterPage({
                   <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
                     <div className="flex justify-between gap-2 font-ds-mono">
                       <label htmlFor="em-width" className="font-bold text-ds-ink">
-                        Wire Width Multiplier
+                        Wire width multiplier
                       </label>
                       <span className="font-bold tabular-nums text-ds-mint-deep">
                         {widthMult.toFixed(1)}x ({emResult.widthUm.toFixed(2)} um)
@@ -296,7 +260,7 @@ export function ReliabilityChapterPage({
                   <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
                     <div className="flex justify-between gap-2 font-ds-mono">
                       <label htmlFor="em-curr" className="font-bold text-ds-ink">
-                        Average DC Current (I)
+                        Average DC current
                       </label>
                       <span className="font-bold tabular-nums text-ds-ink">
                         {currentMa.toFixed(2)} mA
@@ -317,10 +281,10 @@ export function ReliabilityChapterPage({
                   <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
                     <div className="flex justify-between gap-2 font-ds-mono">
                       <label htmlFor="em-temp" className="font-bold text-ds-ink">
-                        Ambient Temp
+                        Ambient temperature
                       </label>
                       <span className="font-bold tabular-nums text-ds-amber-deep">
-                        {ambientTempC} °C (+{emResult.jouleDeltaC.toFixed(1)} °C)
+                        {ambientTempC} C (+{emResult.jouleDeltaC.toFixed(1)} C)
                       </span>
                     </div>
                     <input
@@ -346,7 +310,7 @@ export function ReliabilityChapterPage({
                   }}
                   className="ds-btn ds-btn-compact w-full"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" /> Reset EM Defaults
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset defaults
                 </button>
               </div>
 
@@ -356,23 +320,23 @@ export function ReliabilityChapterPage({
                     className={`ds-meter ${
                       emResult.pass
                         ? 'ds-meter-highlight'
-                        : 'border-ds-ink-line bg-ds-rose'
+                        : '!border-ds-ink-line !bg-ds-rose'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 text-xs text-ds-muted">
-                      <span className="font-semibold">Predicted MTTF</span>
+                      <span className="font-semibold">Predicted lifetime</span>
                       <span className="inline-flex items-center gap-1 font-bold text-ds-ink">
                         {emResult.pass ? (
                           <CheckCircle2 className="h-3.5 w-3.5 text-ds-mint-deep" />
                         ) : (
-                          <AlertTriangle className="h-3.5 w-3.5 text-[#991B1B]" />
+                          <AlertTriangle className="h-3.5 w-3.5 text-ds-ink" />
                         )}
                         {emResult.pass ? 'PASS' : 'FAIL'}
                       </span>
                     </div>
                     <div
                       className={`mt-1 text-2xl font-bold ${
-                        emResult.pass ? 'text-ds-mint-deep' : 'text-[#991B1B]'
+                        emResult.pass ? 'text-ds-mint-deep' : 'text-ds-ink'
                       }`}
                     >
                       {emResult.mttfYears >= 500
@@ -381,45 +345,45 @@ export function ReliabilityChapterPage({
                           ? `${(emResult.mttfYears * 12).toFixed(1)} mo`
                           : `${emResult.mttfYears.toFixed(1)} yr`}
                     </div>
-                    <div className="mt-0.5 text-xs text-ds-muted">Target: &gt;= 10.0 years</div>
+                    <div className="mt-0.5 text-xs text-ds-muted">Target: at least 10.0 years</div>
                   </div>
 
                   <div className="ds-meter">
-                    <div className="text-xs font-semibold text-ds-muted">Current Density (J)</div>
+                    <div className="text-xs font-semibold text-ds-muted">Current density (J)</div>
                     <div className="mt-1 text-2xl font-bold text-ds-ink">
                       {emResult.jMaPerCm2.toFixed(2)}
                     </div>
-                    <div className="mt-0.5 text-xs text-ds-muted">MA / cm^2</div>
+                    <div className="mt-0.5 text-xs text-ds-muted">MA / cm2</div>
                   </div>
 
                   <div className="ds-meter">
-                    <div className="text-xs font-semibold text-ds-muted">Wire Cross-Section</div>
+                    <div className="text-xs font-semibold text-ds-muted">Wire cross-section</div>
                     <div className="mt-1 text-2xl font-bold text-ds-sky-ink">
                       {emResult.areaUm2.toFixed(2)}
                     </div>
                     <div className="mt-0.5 text-xs text-ds-muted">
-                      um^2 @ {emResult.metalTempC.toFixed(0)} °C
+                      um2 at {emResult.metalTempC.toFixed(0)} C
                     </div>
                   </div>
                 </div>
 
                 <div className="rounded-[14px] border-[1.5px] border-ds-ink-line bg-ds-scope-bg p-4">
                   <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 font-ds-mono text-xs text-[#B8C4D8]">
-                    <span>Metal Strip Longitudinal View ({emResult.layer.id})</span>
-                    <span className={emResult.pass ? 'text-ds-mint' : 'font-bold text-[#FCA5A5]'}>
+                    <span>Metal strip cutaway ({emResult.layer.id})</span>
+                    <span className={emResult.pass ? 'text-ds-mint' : 'font-bold text-ds-rose'}>
                       {emResult.pass
-                        ? 'Atomic flux within safe foundry limit'
-                        : 'HIGH ELECTRON WIND: Void nucleation risk at cathode'}
+                        ? 'Atomic drift within 10-year limit'
+                        : 'High electron wind: void risk at cathode'}
                     </span>
                   </div>
-                  <svg viewBox="0 0 600 144" className="block w-full">
-                    <rect x={44} y={88} width={28} height={32} fill="#CBD5E1" rx={3} />
-                    <rect x={528} y={88} width={28} height={32} fill="#CBD5E1" rx={3} />
-                    <text x={58} y={136} textAnchor="middle" fill="#B8C4D8" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-                      Cathode Via
+                  <svg viewBox="0 0 600 144" className="block w-full" role="img" aria-label={`Cutaway of a ${emResult.layer.id} wire showing electron wind and ${emResult.pass ? 'no void risk' : 'void and hillock risk'}.`}>
+                    <rect x={44} y={88} width={28} height={32} fill={SILICON_MATERIALS.metal.front} rx={3} />
+                    <rect x={528} y={88} width={28} height={32} fill={SILICON_MATERIALS.metal.front} rx={3} />
+                    <text x={58} y={136} textAnchor="middle" fill={SCOPE_DARK.muted} fontSize="11.5" fontFamily={TYPOGRAPHY.mono}>
+                      Cathode via
                     </text>
-                    <text x={542} y={136} textAnchor="middle" fill="#B8C4D8" fontSize="11.5" fontFamily="JetBrains Mono, monospace">
-                      Anode Via
+                    <text x={542} y={136} textAnchor="middle" fill={SCOPE_DARK.muted} fontSize="11.5" fontFamily={TYPOGRAPHY.mono}>
+                      Anode via
                     </text>
 
                     {(() => {
@@ -437,7 +401,7 @@ export function ReliabilityChapterPage({
                             height={wireH}
                             rx={4}
                             fill={emResult.layer.color}
-                            fillOpacity={0.88}
+                            fillOpacity={0.9}
                           />
                           {[130, 220, 310, 400, 480].map((ax) => (
                             <g key={ax} opacity={0.82}>
@@ -446,12 +410,12 @@ export function ReliabilityChapterPage({
                                 y1={wireY + wireH * 0.5}
                                 x2={ax + 12}
                                 y2={wireY + wireH * 0.5}
-                                stroke="#0B0F17"
+                                stroke={SCOPE_DARK.bg}
                                 strokeWidth="2.2"
                               />
                               <polygon
                                 points={`${ax + 12},${wireY + wireH * 0.5 - 4.5} ${ax + 21},${wireY + wireH * 0.5} ${ax + 12},${wireY + wireH * 0.5 + 4.5}`}
-                                fill="#0B0F17"
+                                fill={SCOPE_DARK.bg}
                               />
                             </g>
                           ))}
@@ -462,18 +426,18 @@ export function ReliabilityChapterPage({
                                 cy={wireY + wireH * 0.72}
                                 rx={voidW * 0.65}
                                 ry={Math.min(wireH * 0.45, voidW * 0.45)}
-                                fill="#0B0F17"
-                                stroke="#F87171"
+                                fill={SCOPE_DARK.bg}
+                                stroke={ACCENTS.rose}
                                 strokeWidth="1.8"
                               />
                               <text
                                 x={72}
                                 y={wireY - 10}
                                 textAnchor="middle"
-                                fill="#FCA5A5"
+                                fill={ACCENTS.rose}
                                 fontSize="11.5"
                                 fontWeight="700"
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily={TYPOGRAPHY.mono}
                               >
                                 Void (open risk)
                               </text>
@@ -486,16 +450,16 @@ export function ReliabilityChapterPage({
                                 cy={wireY}
                                 rx={18}
                                 ry={hillH * 0.65}
-                                fill="#FAD885"
+                                fill={ACCENTS.amber}
                               />
                               <text
                                 x={522}
                                 y={wireY - hillH * 0.65 - 8}
                                 textAnchor="middle"
-                                fill="#FAD885"
+                                fill={ACCENTS.amber}
                                 fontSize="11.5"
                                 fontWeight="700"
-                                fontFamily="JetBrains Mono, monospace"
+                                fontFamily={TYPOGRAPHY.mono}
                               >
                                 Hillock (short)
                               </text>
@@ -509,36 +473,69 @@ export function ReliabilityChapterPage({
               </div>
             </div>
           </LabFrame>
-        </section>
+
+          <section className="mt-12">
+            <SectionHeading>How designers keep wires alive for ten years</SectionHeading>
+            <p className={PROSE}>
+              Electric current is a stream of electrons, and every collision with a metal atom nudges that atom
+              slightly downstream. Over months and years at high current density, metal slowly migrates: carving an
+              open-circuit <strong className="text-ds-ink">void</strong> near the source end of the wire and piling
+              up a <strong className="text-ds-ink">hillock</strong> that can short to a neighbor at the far end.
+            </p>
+            <p className={PROSE}>
+              Power straps and clock trunks face the highest risk because they carry steady current continuously. To
+              keep current density safely below foundry limits, designers widen high-current wires, move heavy power
+              distribution onto thicker upper metal layers, replace single vias with parallel{' '}
+              <strong className="text-ds-ink">multi-cut vias</strong>, and rein in hot spots that accelerate metal
+              drift.
+            </p>
+          </section>
+
+          <DeepDive
+            title="Black's equation: why width and temperature dominate"
+            summary="The empirical lifetime equation behind the lab, current-density scaling, and the three foundry current limits."
+          >
+            <p>
+              Foundry electromigration models trace back to <strong className="text-ds-ink">Black&apos;s equation</strong>:
+            </p>
+            <p className="rounded-[10px] border-[1.5px] border-ds-line bg-ds-draft px-4 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">
+              MTTF = A * J^(-n) * exp(Ea / (k * T))
+            </p>
+            <p>
+              Here <span className="font-ds-mono font-bold text-ds-ink">MTTF</span> is mean time to failure,{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">J = I / (width * thickness)</span> is current
+              density, <span className="font-ds-mono font-bold text-ds-ink">n</span> is an empirical exponent
+              (typically between 1 and 2 depending on metal and failure mode; 2 in the lab above),{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">Ea</span> is the activation energy of metal
+              diffusion, <span className="font-ds-mono font-bold text-ds-ink">k</span> is Boltzmann&apos;s constant,
+              and <span className="font-ds-mono font-bold text-ds-ink">T</span> is wire temperature in kelvin.
+            </p>
+            <p>
+              Two levers dominate. Doubling wire width halves <span className="font-ds-mono font-bold text-ds-ink">J</span>{' '}
+              and multiplies lifetime by roughly 4x (for n = 2), while also lowering resistance and{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">I^2 * R</span> Joule self-heating. Because
+              temperature sits inside an exponential, shaving 15 to 20 C off a hot wire can more than double its
+              expected lifetime. Signoff tools check three distinct limits on every wire and via: average DC current
+              (steady atom drift), RMS current (self-heating), and peak current (short high-energy pulses).
+            </p>
+          </DeepDive>
+
+          <p className="mt-10">
+            <Link to="/learn/reliability/aging" className={NEXT_LINK}>
+              Next: 10-year transistor aging and timing guardbands <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </p>
+        </>
       )}
 
-      {/* Section 2: 10-Year Transistor Aging */}
+      {/* Page 2: 10-Year Transistor Aging */}
       {page.slug === 'aging' && (
-        <section className="mt-8">
-          <div className="prose-measure">
-            <p className="text-[16px] text-ds-ink-body">
-              Every transistor degrades fastest during its first months of hot, high-voltage operation and then
-              follows a sublinear power-law slowdown over 10 years. The lab takes the critical path, the slowest
-              flip-flop to flip-flop path, of <strong className="text-ds-ink">{activeSpecimen.name}</strong> and
-              shows how aging shifts it from Day 1 to Year 10. The extra slack demanded on Day 1 so that the path
-              still passes at the end of the product&apos;s life is called the aging guardband. The curve models BTI
-              only.
-            </p>
-            {agingCurve.freshSlack < 0 && (
-              <p className="mt-3 text-[16px] text-ds-ink-body">
-                This specimen was built with a clock period it does not quite meet, so its critical path is
-                already {(-agingCurve.freshSlack * 1000).toFixed(0)} ps late on Day 1.
-                Here aging has no margin to consume and only deepens the violation. Switch to the Micro-Circuit
-                to see a path that starts with margin.
-              </p>
-            )}
-          </div>
-
+        <>
           <LabFrame
-            title={`10-Year Aging Trajectory on ${activeSpecimen.name}'s Critical Setup Path`}
-            subtitle="Day-1 arrival & clock target are real OpenSTA outputs; 10-year slowdown applies standard BTI power-law temperature & voltage acceleration."
+            title={`10-year aging trajectory on ${activeSpecimen.name}'s critical path`}
+            subtitle="Day-1 arrival and clock deadline come from real SKY130 timing analysis; the 10-year curve projects BTI slowdown under heat and voltage."
             provenance="Educational Model"
-            provenanceDetail={`Anchored to ${activeSpecimen.name}'s real OpenSTA critical setup path (Day-1 arrival ${agingCurve.freshArrival.toFixed(3)} ns vs required ${agingCurve.required.toFixed(3)} ns), projected forward with a t^0.22 BTI degradation model.`}
+            provenanceDetail={`Anchored to ${activeSpecimen.name}'s real SKY130 critical setup path (Day-1 arrival ${agingCurve.freshArrival.toFixed(3)} ns vs required ${agingCurve.required.toFixed(3)} ns), projected forward with a t^0.22 BTI degradation model.`}
             headerRight={
               <SpecimenPillSwitcher
                 specimens={manifest.specimens}
@@ -552,10 +549,10 @@ export function ReliabilityChapterPage({
                 <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
                   <div className="flex justify-between gap-2 font-ds-mono">
                     <label htmlFor="age-temp" className="font-bold text-ds-ink">
-                      Operating Junction Temp
+                      Operating junction temp
                     </label>
                     <span className="font-bold tabular-nums text-ds-amber-deep">
-                      {agingTempC} °C
+                      {agingTempC} C
                     </span>
                   </div>
                   <input
@@ -573,7 +570,7 @@ export function ReliabilityChapterPage({
                 <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
                   <div className="flex justify-between gap-2 font-ds-mono">
                     <label htmlFor="age-vdd" className="font-bold text-ds-ink">
-                      Operating Supply Voltage
+                      Operating supply voltage
                     </label>
                     <span className="font-bold tabular-nums text-ds-mint-deep">
                       {agingVdd.toFixed(2)} V
@@ -594,7 +591,7 @@ export function ReliabilityChapterPage({
                 <div className="rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet p-3.5">
                   <div className="flex justify-between gap-2 font-ds-mono">
                     <label htmlFor="age-duty" className="font-bold text-ds-ink">
-                      DC Stress Duty Cycle
+                      DC stress duty cycle
                     </label>
                     <span className="font-bold tabular-nums text-ds-ink">
                       {dutyCyclePct}%
@@ -614,10 +611,10 @@ export function ReliabilityChapterPage({
 
                 <dl className="divide-y divide-ds-line rounded-[12px] border-[1.5px] border-ds-line bg-ds-sheet px-4 text-xs">
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-ds-muted">Day-1 Setup Slack</dt>
+                    <dt className="text-ds-muted">Day-1 setup slack</dt>
                     <dd
                       className={`font-ds-mono font-bold tabular-nums ${
-                        agingCurve.freshSlack >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
+                        agingCurve.freshSlack >= 0 ? 'text-ds-mint-deep' : 'text-ds-amber-deep'
                       }`}
                     >
                       {agingCurve.freshSlack >= 0 ? '+' : ''}
@@ -625,17 +622,17 @@ export function ReliabilityChapterPage({
                     </dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-ds-muted">10-Year Slowdown</dt>
+                    <dt className="text-ds-muted">10-year slowdown</dt>
                     <dd className="font-ds-mono font-bold tabular-nums text-ds-amber-deep">
                       +{agingCurve.tenYearSlowdownPct.toFixed(1)}% (+
                       {(agingCurve.agedArrival - agingCurve.freshArrival).toFixed(3)} ns)
                     </dd>
                   </div>
                   <div className="flex justify-between py-2.5">
-                    <dt className="text-ds-muted">Year-10 Aged Slack</dt>
+                    <dt className="text-ds-muted">Year-10 aged slack</dt>
                     <dd
                       className={`font-ds-mono font-bold tabular-nums ${
-                        agingCurve.agedSlack >= 0 ? 'text-ds-mint-deep' : 'text-[#991B1B]'
+                        agingCurve.agedSlack >= 0 ? 'text-ds-mint-deep' : 'text-ds-ink'
                       }`}
                     >
                       {agingCurve.agedSlack >= 0 ? '+' : ''}
@@ -665,13 +662,13 @@ export function ReliabilityChapterPage({
                   return (
                     <div>
                       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ds-muted">
-                        <span>Critical Path Arrival Time vs. Clock Required Time (Years 0 - 10)</span>
+                        <span>Critical path arrival vs. clock required time (years 0 to 10)</span>
                         <span className="font-ds-mono font-bold text-ds-amber-deep">
                           Guardband: {(agingCurve.agedArrival - agingCurve.freshArrival).toFixed(3)} ns
                         </span>
                       </div>
                       <div className="overflow-x-auto rounded-[14px] border-[1.5px] border-ds-line bg-ds-draft p-3">
-                        <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[460px]">
+                        <svg viewBox={`0 0 ${w} ${h}`} className="block w-full min-w-[460px]" role="img" aria-label={`10-year aging curve for ${activeSpecimen.name}: arrival grows from ${agingCurve.freshArrival.toFixed(2)} ns to ${agingCurve.agedArrival.toFixed(2)} ns against a ${agingCurve.required.toFixed(2)} ns deadline.`}>
                           {[0, 0.5, 1].map((f) => {
                             const v = minY + f * (maxY - minY);
                             return (
@@ -683,7 +680,7 @@ export function ReliabilityChapterPage({
                                   textAnchor="end"
                                   fill={INK.muted}
                                   fontSize="11.5"
-                                  fontFamily="JetBrains Mono, monospace"
+                                  fontFamily={TYPOGRAPHY.mono}
                                 >
                                   {v.toFixed(2)}ns
                                 </text>
@@ -696,20 +693,20 @@ export function ReliabilityChapterPage({
                             y1={toY(agingCurve.required)}
                             x2={w - pr}
                             y2={toY(agingCurve.required)}
-                            stroke="#991B1B"
-                            strokeWidth="1.6"
+                            stroke={ACCENTS.amberDeep}
+                            strokeWidth="1.8"
                             strokeDasharray="5 3"
                           />
                           <text
                             x={w - pr - 4}
                             y={toY(agingCurve.required) - 6}
                             textAnchor="end"
-                            fill="#991B1B"
+                            fill={ACCENTS.amberDeep}
                             fontSize="11.5"
                             fontWeight="700"
-                            fontFamily="JetBrains Mono, monospace"
+                            fontFamily={TYPOGRAPHY.mono}
                           >
-                            Data Required ({agingCurve.required.toFixed(2)} ns)
+                            Data required ({agingCurve.required.toFixed(2)} ns)
                           </text>
 
                           {[0, 2, 4, 6, 8, 10].map((yr) => (
@@ -720,7 +717,7 @@ export function ReliabilityChapterPage({
                               textAnchor="middle"
                               fill={INK.muted}
                               fontSize="11.5"
-                              fontFamily="JetBrains Mono, monospace"
+                              fontFamily={TYPOGRAPHY.mono}
                             >
                               Yr {yr}
                             </text>
@@ -746,7 +743,128 @@ export function ReliabilityChapterPage({
               </div>
             </div>
           </LabFrame>
-        </section>
+
+          <section className="mt-12">
+            <SectionHeading>Budgeting an aging guardband on Day 1</SectionHeading>
+            <p className={PROSE}>
+              Transistors degrade fastest during their first months of hot, high-voltage operation and then slow
+              down more gradually over the rest of a 5 to 10-year lifetime. Because aged logic gates switch more
+              slowly, a critical path that barely clears its clock deadline on fresh silicon will begin failing in
+              the field years later.
+            </p>
+            <p className={PROSE}>
+              To prevent that, signoff demands an <strong className="text-ds-ink">aging guardband</strong>: extra
+              Day-1 setup slack sized to the product&apos;s <strong className="text-ds-ink">mission profile</strong>{' '}
+              (how hot, how high a voltage, and how many years the chip must survive). Servers and automotive
+              controllers carry much heavier aging guardbands than short-lived consumer devices.
+            </p>
+            {agingCurve.freshSlack < 0 && (
+              <p className={PROSE}>
+                Note on this specimen: {activeSpecimen.name} starts with negative Day-1 slack because its example
+                clock target is tighter than this run meets, so aging deepens an existing violation. Switch to the
+                Micro-Circuit in the lab above to watch a passing path consume its guardband.
+              </p>
+            )}
+          </section>
+
+          <DeepDive
+            title="BTI, HCI, and how aging enters timing signoff"
+            summary="The two wear-out mechanisms inside transistors and how signoff teams turn them into Year-10 timing checks."
+          >
+            <p>
+              Two physical effects drive most digital transistor aging, both by trapping charge inside or at the
+              boundary of the gate oxide and raising the transistor&apos;s threshold voltage (Vth):
+            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>
+                <strong className="text-ds-ink">Bias Temperature Instability (BTI):</strong> occurs while a
+                transistor sits held on under DC gate voltage and heat. Part of the drift recovers when the voltage
+                stress is removed, which is why duty cycle matters.
+              </li>
+              <li>
+                <strong className="text-ds-ink">Hot Carrier Injection (HCI):</strong> occurs during switching
+                transitions, when energetic carriers moving through the channel damage the gate interface. Unlike
+                BTI, HCI damage is largely permanent and scales with switching frequency.
+              </li>
+            </ul>
+            <p>
+              Across years of operation, BTI slows a path roughly as a sublinear power law of time (such as{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">t^0.2</span>), with strong acceleration from
+              supply voltage and temperature. In production flows, teams either add a blanket aging timing derate or
+              re-time the chip using <strong className="text-ds-ink">aged Liberty libraries</strong> characterized
+              for the product&apos;s exact lifetime, temperature, and voltage mission profile.
+            </p>
+          </DeepDive>
+
+          <IndustryStandards
+            intro="Reliability signoff reuses standard timing and parasitic files from earlier stages, while the wear-out rule books themselves stay foundry- and tool-specific."
+            standards={[
+              {
+                name: 'Liberty',
+                format: '.lib',
+                role: 'Reused standard (fresh and aged)',
+                contains: (
+                  <p>
+                    Supplies fresh gate delay models and, in mature aging flows, aged cell timing models
+                    characterized for end-of-life voltage, temperature, and lifetime so static timing analysis can
+                    sign off Year-10 speed directly.
+                  </p>
+                ),
+                writtenBy: 'Foundry / library characterization',
+                readBy: 'Static timing analysis and aging signoff',
+              },
+              {
+                name: 'SPEF / DSPF',
+                format: '.spef, .dspf',
+                role: 'Reused standard',
+                contains: (
+                  <p>
+                    Supplies extracted wire resistances and capacitances needed to calculate signal and power
+                    currents, current density along each metal segment, and Joule self-heating.
+                  </p>
+                ),
+                writtenBy: 'Parasitic extraction',
+                readBy: 'Power, IR-drop, and electromigration signoff tools',
+              },
+            ]}
+            notStandardized="Foundry electromigration rule decks (DC, RMS, and peak current-density limits per metal layer and via) and reliability violation reports have no single industry-wide format. Every foundry ships rules for specific commercial reliability engines, though every team checks the same verdict: failing wire or via segments and Year-10 aged setup slack."
+          />
+
+          <DependsOnThis
+            intro="When a wire fails electromigration or a path fails aged timing, fixes ripple back into physical implementation and signoff."
+            items={[
+              {
+                consumer: 'Power grid & routing',
+                reads: 'The list of metal segments and vias exceeding current-density or self-heating limits.',
+                rerun: 'Engineers widen straps, add parallel multi-cut vias, or reroute heavy nets, then rerun extraction and DRC.',
+              },
+              {
+                consumer: 'Timing signoff (STA)',
+                reads: 'The required aging guardband or aged Liberty libraries for the product mission profile.',
+                rerun: 'Paths that pass Day-1 timing but fail Year-10 timing require upsizing cells, lowering frequency, or tuning voltage.',
+              },
+              {
+                consumer: 'Package & thermal design',
+                reads: 'Maximum allowable junction temperature needed to meet lifetime targets.',
+                rerun: 'If silicon runs hotter than assumed, both electromigration limits and aging guardbands tighten.',
+              },
+            ]}
+          />
+
+          <WordsYoullHear
+            intro="The reliability terms you will hear during late signoff and product qualification."
+            terms={[
+              { term: 'Electromigration', said: '"EM", "power EM", "signal EM"', meaning: 'Slow movement of metal atoms pushed by high current density, causing open voids or shorting hillocks.' },
+              { term: 'Current density', said: '"J", "I/area"', meaning: 'Current per unit cross-sectional area of a wire or via. What actually drives electromigration.' },
+              { term: 'Void and hillock', meaning: 'A void is an empty gap carved in a wire (open circuit); a hillock is piled-up metal (short risk).' },
+              { term: 'Multi-cut via', said: '"double via", "via array"', meaning: 'Two or more vias placed in parallel to split current and improve both reliability and yield.' },
+              { term: 'Self-heating', said: '"SH", "Joule heating", "delta-T"', meaning: 'Extra local temperature rise inside a wire caused by its own current and resistance.' },
+              { term: 'Transistor aging', said: '"BTI", "NBTI", "PBTI", "HCI"', meaning: 'Gradual threshold-voltage drift from years of voltage and heat stress that slows logic gates down.' },
+              { term: 'Aging guardband', said: '"EOL margin", "end-of-life"', meaning: 'Extra Day-1 setup slack reserved so the chip still meets its clock target at Year 5 or Year 10.' },
+              { term: 'Mission profile', meaning: 'The target lifetime, temperature distribution, voltage, and duty cycle a chip is qualified to survive.' },
+            ]}
+          />
+        </>
       )}
 
       {pageQuestions.length > 0 && (
