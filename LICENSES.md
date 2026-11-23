@@ -17,6 +17,7 @@ Layer by Layer uses strictly public, open-source chip designs, Process Design Ki
 - **Yosys** - ISC
 - **KLayout** - GPL-2.0+ (run offline in Docker to export/inspect layout; no GPL code is linked into the web bundle)
 - **gdstk** - BSL-1.0 (run offline in Python `.venv` to parse GDSII and bake JSON/glTF geometry)
+- **python-sat** with the **CaDiCaL** solver - MIT (run offline in Python `.venv` to work out test patterns for the Design for Test topic)
 - **ngspice** - Modified BSD / mixed permissive historical licenses (run offline in Docker to precompute parameter-sweep waveforms; no ngspice binary is bundled)
 
 ## Frontend Libraries & Fonts

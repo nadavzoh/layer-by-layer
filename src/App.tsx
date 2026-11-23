@@ -59,6 +59,10 @@ const TestWhyPage = lazy(() => import('./pages/TestWhyTopicPages').then((m) => (
 const TestScanPage = lazy(() => import('./pages/TestScanTopicPages').then((m) => ({ default: m.TestScanPage })));
 const TestCostPage = lazy(() => import('./pages/TestScanTopicPages').then((m) => ({ default: m.TestCostPage })));
 const TestFilesPage = lazy(() => import('./pages/TestFilesTopicPages').then((m) => ({ default: m.TestFilesPage })));
+const TapeoutStreamPage = lazy(() => import('./pages/TapeoutStreamTopicPages').then((m) => ({ default: m.TapeoutStreamPage })));
+const TapeoutMasksPage = lazy(() => import('./pages/TapeoutFabTopicPages').then((m) => ({ default: m.TapeoutMasksPage })));
+const TapeoutWaferPage = lazy(() => import('./pages/TapeoutFabTopicPages').then((m) => ({ default: m.TapeoutWaferPage })));
+const TapeoutFilesPage = lazy(() => import('./pages/TapeoutFilesTopicPages').then((m) => ({ default: m.TapeoutFilesPage })));
 const ProcessFinsPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessFinsPage })));
 const ProcessScalingPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessScalingPage })));
 const ProcessRulesPage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessRulesPage })));
@@ -360,6 +364,20 @@ export function App() {
                   return <TestCostPage {...props} />;
                 default:
                   return <TestFilesPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('tapeout', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'stream-out':
+                  return <TapeoutStreamPage {...props} />;
+                case 'masks':
+                  return <TapeoutMasksPage {...props} />;
+                case 'wafer-to-package':
+                  return <TapeoutWaferPage {...props} />;
+                default:
+                  return <TapeoutFilesPage {...props} />;
               }
             })}
 

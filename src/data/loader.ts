@@ -15,6 +15,7 @@ import type {
   HierarchyData,
   ProcessesData,
   LowPowerData,
+  TapeoutData,
   TestData,
   RtlDesignData,
   SynthesisDesignData,
@@ -113,6 +114,10 @@ export function loadLowPower(): Promise<LowPowerData> {
 
 export function loadTest(): Promise<TestData> {
   return fetchJson<TestData>('/data/test/design.json');
+}
+
+export function loadTapeout(): Promise<TapeoutData> {
+  return fetchJson<TapeoutData>('/data/tapeout/design.json');
 }
 
 export function loadProcesses(): Promise<ProcessesData> {

@@ -2074,3 +2074,60 @@ export interface TestData {
   check: { message: string; inputsBefore: number; inputsAfter: number; matched: number };
   files: Record<'script' | 'plan' | 'def' | 'liberty', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Tapeout: the layout stream, and one window of it                            */
+/* -------------------------------------------------------------------------- */
+
+/** One layer and purpose of a layout stream, with the shapes on it counted by who drew them */
+export interface StreamLayer {
+  name: string;
+  purpose: string;
+  /** Layer and datatype numbers, as "68/20" */
+  gds: string;
+  library: number;
+  router: number;
+}
+
+export interface StreamStats {
+  id: 'gcd' | 'core';
+  name: string;
+  dieUm: number;
+  fileBytes: number;
+  cellsDefined: number;
+  libraryCells: number;
+  viaCells: number;
+  /** Placements of library cells in the design, fillers included */
+  placed: number;
+  logicCells: number;
+  fillerCells: number;
+  viaReferences: number;
+  wires: number;
+  /** Shapes once every placement is counted: a cell placed twice counts twice */
+  shapes: number;
+  libraryShapes: number;
+  routerShapes: number;
+  labels: number;
+  mostPlaced: { cell: string; count: number; shapes: number };
+  layers: StreamLayer[];
+}
+
+export interface StreamWindow {
+  originUm: [number, number];
+  sizeNm: [number, number];
+  /** Outlines in nanometers from the corner of the window: x0, y0, x1, y1 */
+  cells: { kind: string; filler: boolean; box: [number, number, number, number]; cut: boolean }[];
+  /** Shapes are flat lists of x, y pairs in nanometers from the corner of the window */
+  layers: { name: string; narrowestNm: number | null; library: number[][]; router: number[][] }[];
+  shapes: { library: number; router: number };
+}
+
+export interface TapeoutData {
+  source: { tools: string; scripts: string[]; note: string };
+  streams: StreamStats[];
+  libraryFile: { fileBytes: number; cells: number };
+  records: { total: number; kinds: Record<string, number> };
+  window: StreamWindow;
+  fill: { total: number; layers: { name: string; shapes: number }[]; fileBytes: number; shapes: number };
+  files: Record<'script' | 'def' | 'stream' | 'log', RtlExcerpt>;
+}

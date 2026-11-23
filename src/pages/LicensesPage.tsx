@@ -112,6 +112,10 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
               <li>
                 <strong className="text-ds-ink">gdstk</strong> (offline Python GDS parser) - BSL-1.0
               </li>
+              <li>
+                <strong className="text-ds-ink">python-sat</strong> with the CaDiCaL solver (offline test pattern generation for
+                the Design for Test topic) - MIT
+              </li>
             </ul>
           </div>
 

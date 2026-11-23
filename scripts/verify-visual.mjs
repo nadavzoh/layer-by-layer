@@ -69,6 +69,10 @@ const ROUTES = [
   '/learn/test/scan-chains',
   '/learn/test/test-cost',
   '/learn/test/test-files',
+  '/learn/tapeout/stream-out',
+  '/learn/tapeout/masks',
+  '/learn/tapeout/wafer-to-package',
+  '/learn/tapeout/tapeout-files',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -1174,6 +1178,110 @@ async function main() {
     await checkNoOverflow(page, '/learn/test/test-files (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '178-test-files-full.png'), fullPage: true });
     console.log('Captured 159 to 178 design for test screenshots');
+
+    // 8o. Tapeout and Fabrication topic (4 pages: stream-out, masks, wafer to package, the files)
+    await page.goto(`${BASE_URL}/learn/tapeout/stream-out`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.locator('svg[role="img"] text', { hasText: 'dfxtp_4' }).count()) !== 1) {
+      errors.push('Stream lab: the placed view should name the flip-flop in the window');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '179-stream-placed.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'The router added wires and vias', exact: true }).count()) !== 1) {
+      errors.push('Stream lab: the second step should show what place and route drew');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '180-stream-routed.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    const streamLayers = page.getByRole('radiogroup', { name: 'Layers' });
+    if ((await streamLayers.getByRole('radio').count()) !== 4) {
+      errors.push('Stream lab: the merged view should offer all layers and three groups of them');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '181-stream-merged.png') });
+    await streamLayers.getByRole('radio', { name: 'Transistors', exact: true }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '182-stream-transistors.png') });
+    if ((await page.getByRole('rowheader', { name: /Higher metals/ }).count()) !== 1) {
+      errors.push('Stream page: the layer table should end with the metals above metal 2');
+    }
+    await checkNoOverflow(page, '/learn/tapeout/stream-out (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '183-stream-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/tapeout/masks`, { waitUntil: 'networkidle' });
+    const printLayer = page.getByRole('radiogroup', { name: 'Layer' });
+    await printLayer.waitFor();
+    const blur = page.getByRole('slider', { name: 'Blur' });
+    await blur.fill('0');
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'A perfect print', exact: true }).count()) !== 1) {
+      errors.push('Print lab: with no blur the print should be the drawing');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '184-masks-sharp.png') });
+    await blur.fill('80');
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '185-masks-poly-blurred.png') });
+    await blur.fill('120');
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Shapes are missing', exact: true }).count()) !== 1) {
+      errors.push('Print lab: at the largest blur the narrowest polysilicon lines should be gone');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '186-masks-poly-gone.png') });
+    await printLayer.getByRole('radio', { name: 'Contacts', exact: true }).click();
+    await blur.fill('60');
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '187-masks-contacts.png') });
+    await checkNoOverflow(page, '/learn/tapeout/masks (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '188-masks-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/tapeout/wafer-to-package`, { waitUntil: 'networkidle' });
+    const dieSide = page.getByRole('radiogroup', { name: 'Side of the die' });
+    await dieSide.waitFor();
+    const defects = page.getByRole('slider', { name: 'Defects on each cm2' });
+    await defects.fill('0');
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Every die works', exact: true }).count()) !== 1) {
+      errors.push('Wafer lab: with no defects every die should be good');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '189-wafer-clean.png') });
+    await dieSide.getByRole('radio', { name: '20 mm', exact: true }).click();
+    await defects.fill('30');
+    await page.waitForTimeout(150);
+    if ((await page.getByText('30%', { exact: true }).count()) !== 1) {
+      errors.push('Wafer lab: a die of 4 cm2 at 0.30 defects on each cm2 should yield 30%');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '190-wafer-large-die.png') });
+    await checkNoOverflow(page, '/learn/tapeout/wafer-to-package (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '191-wafer-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/tapeout/tapeout-files`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    if ((await page.getByText('top_only_layout.write(out_file)').count()) < 1) {
+      errors.push('Tapeout files: the merge script should show the line that writes the stream');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '192-tapeout-files-script.png') });
+    await page.getByRole('tab', { name: 'Layout file', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('PLACED ( 6440 29920 )').count()) < 1) {
+      errors.push('Tapeout files: the layout file should show where the flip-flop is placed');
+    }
+    await page.getByRole('tab', { name: 'Layout stream', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('XY 6440 29920').count()) < 1) {
+      errors.push('Tapeout files: the stream should place the flip-flop at the coordinates of the layout file');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '193-tapeout-files-stream.png') });
+    await page.getByRole('tab', { name: 'Merge log', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('All LEF cells have matching GDS/OAS cells').count()) < 1) {
+      errors.push('Tapeout files: the log should report that every cell found its drawing');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '194-tapeout-files-log.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/tapeout/tapeout-files (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '195-tapeout-files-full.png'), fullPage: true });
+    console.log('Captured 179 to 195 tapeout screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });

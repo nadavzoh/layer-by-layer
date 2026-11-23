@@ -662,6 +662,41 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Tapeout',
+    shortForm: 'TO',
+    definition: 'Handing the final layout of a chip to the factory. After it, any change means making masks again, so every signoff check has to pass first.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Stream-Out',
+    shortForm: 'GDS merge',
+    definition: 'Writing the final layout as one file of cells, shapes and placements. The drawing of every library cell and block is merged into the placements and wires that place and route produced.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Metal Fill',
+    shortForm: 'fill',
+    definition: 'Small unconnected shapes added to the empty stretches of a layer so that it carries an even share of metal and polishes flat. Added last, and redone when wires move.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Mask',
+    shortForm: 'reticle',
+    definition: 'A glass plate that carries the pattern of one layer, printed onto the wafer with light. The factory computes mask shapes that will print as the drawn ones, so the two are not the same.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Yield',
+    definition: 'The share of dies on a wafer that work. It falls as the die grows, because a larger die is more likely to hold a defect.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Wafer Test',
+    shortForm: 'wafer sort',
+    definition: 'Testing every die through needles on its pads while it is still part of the wafer, so that defective dies are never packaged.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Preferred Direction',
     shortForm: 'wrong-way routing',
     definition: 'The direction in which wires run on a wiring layer, alternating from one layer to the next. On older processes a router may make short steps against it. On the fine layers of leading processes the rules forbid it, and every turn goes through a via.',
