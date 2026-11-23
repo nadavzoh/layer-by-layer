@@ -71,7 +71,7 @@ const PART_SEEDS: PartSeed[] = [
   {
     id: 'orientation',
     title: 'Orientation',
-    summary: 'The whole flow on one page before the details.',
+    summary: 'The whole flow, and who runs it, before the details.',
     topics: [
       {
         id: 'flow',
@@ -85,8 +85,14 @@ const PART_SEEDS: PartSeed[] = [
             'Nine flow stages from RTL to tapeout, each with its inputs, outputs, tools, and a real SKY130 file excerpt.',
             5,
           ],
+          [
+            'teams',
+            'Who Does What',
+            'Who does what, and what each team hands to the next',
+            'The same flow by the teams that run it: what each one receives, what it produces and where its work goes.',
+            6,
+          ],
         ],
-        plannedPages: ['Who does what, and what each team hands to the next'],
       },
     ],
   },

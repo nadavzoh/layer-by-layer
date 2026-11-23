@@ -269,8 +269,8 @@ export function FlowOverviewPage({
           The course starts one level below the flow, with the transistor, because every later number (a gate
           delay, a leakage current, a noise margin) is a property of that device. From there it climbs through
           gates and standard cells to RTL, synthesis, and physical implementation, and on to extraction and
-          the signoff domains. The topics on RTL, synthesis, and implementation are planned and not yet
-          written, so for now the course goes from standard cells straight to the signoff topics.
+          the signoff domains. After signoff it looks at what changes on large chips and modern processes, and
+          it ends at the factory. The next page goes through the same flow by who does the work.
         </p>
       </section>
     </TopicShell>

@@ -697,6 +697,34 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Handoff',
+    definition: 'The moment one team gives its output to the next, with the list of files and checks that must be complete for it. On a chip project the same handoff happens many times, once for every release.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Release',
+    shortForm: 'drop',
+    definition: 'One named version of what a team hands on, such as a netlist or the layout of a block. A result downstream belongs to the releases it was run on.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Waiver',
+    definition: 'A recorded decision to accept a violation that a signoff check reported, with the reason and who approved it.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Quality of Results',
+    shortForm: 'QoR',
+    definition: 'The timing, area and power that one run of a step produced, usually set beside the figures of an earlier run.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Process Design Kit',
+    shortForm: 'PDK',
+    definition: 'The files in which a factory describes its process to designers: transistor models, manufacturing rules, the technology file and the tables for wire resistance and capacitance.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Preferred Direction',
     shortForm: 'wrong-way routing',
     definition: 'The direction in which wires run on a wiring layer, alternating from one layer to the next. On older processes a router may make short steps against it. On the fine layers of leading processes the rules forbid it, and every turn goes through a via.',

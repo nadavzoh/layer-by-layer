@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 
 /* Route-level code splitting: three.js, elkjs, and each topic load only when visited */
 const FlowOverviewPage = lazy(() => import('./pages/FlowOverviewPage').then((m) => ({ default: m.FlowOverviewPage })));
+const FlowTeamsPage = lazy(() => import('./pages/FlowTeamsPage').then((m) => ({ default: m.FlowTeamsPage })));
 const ReferencePage = lazy(() => import('./pages/ReferencePage').then((m) => ({ default: m.ReferencePage })));
 const TimingChapterPage = lazy(() => import('./pages/TimingChapterPage').then((m) => ({ default: m.TimingChapterPage })));
 const TimingCornersPage = lazy(() => import('./pages/TimingCornersTopicPages').then((m) => ({ default: m.TimingCornersPage })));
@@ -158,14 +159,18 @@ export function App() {
           <Routes>
             <Route path="/" element={<HomePage completedChapters={completedChapters} />} />
 
-            {topicRoutes('flow', () => (
-              <FlowOverviewPage
-                manifest={manifest}
-                activeSpecimenId={activeSpecimenId}
-                onChangeSpecimen={setActiveSpecimenId}
-                completedChapters={completedChapters}
-              />
-            ))}
+            {topicRoutes('flow', (pageSlug) =>
+              pageSlug === 'teams' ? (
+                <FlowTeamsPage completedChapters={completedChapters} onChapterCompleted={handleChapterCompleted} />
+              ) : (
+                <FlowOverviewPage
+                  manifest={manifest}
+                  activeSpecimenId={activeSpecimenId}
+                  onChangeSpecimen={setActiveSpecimenId}
+                  completedChapters={completedChapters}
+                />
+              ),
+            )}
 
             <Route
               path="/learn/transistors/switch"

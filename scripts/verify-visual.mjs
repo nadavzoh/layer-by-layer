@@ -13,6 +13,7 @@ const BASE_URL = `http://127.0.0.1:${PORT}`;
 const ROUTES = [
   '/',
   '/learn/flow/overview',
+  '/learn/flow/teams',
   '/learn/transistors/switch',
   '/learn/transistors/build',
   '/learn/transistors/operate',
@@ -1282,6 +1283,30 @@ async function main() {
     await checkNoOverflow(page, '/learn/tapeout/tapeout-files (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '195-tapeout-files-full.png'), fullPage: true });
     console.log('Captured 179 to 195 tapeout screenshots');
+
+    // 8p. Orientation, second page: the flow by the teams that run it
+    await page.goto(`${BASE_URL}/learn/flow/teams`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('h1');
+    const teamsLab = page.locator('section', { has: page.locator('header h2') }).first();
+    if ((await teamsLab.getByRole('button', { pressed: true }).count()) !== 1) {
+      errors.push('/learn/flow/teams: exactly one team should be selected');
+    }
+    await teamsLab.screenshot({ path: path.join(OUT_DIR, '196-teams-physical-design.png') });
+    await teamsLab.getByRole('button', { name: /Flow and tools/ }).click();
+    await page.waitForTimeout(300);
+    if ((await teamsLab.getByRole('heading', { name: 'Flow and tools' }).count()) !== 1) {
+      errors.push('/learn/flow/teams: selecting a team should show it in the panel');
+    }
+    if ((await teamsLab.getByRole('button', { name: /Receives from it/ }).count()) !== 6) {
+      errors.push('/learn/flow/teams: Flow and tools should hand to six teams');
+    }
+    await teamsLab.screenshot({ path: path.join(OUT_DIR, '197-teams-flow-and-tools.png') });
+    await teamsLab.getByRole('link', { name: /Flow at a Glance/ }).click();
+    await page.waitForURL('**/learn/flow/overview');
+    await page.goBack({ waitUntil: 'networkidle' });
+    await checkNoOverflow(page, '/learn/flow/teams (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '198-teams-full.png'), fullPage: true });
+    console.log('Captured 196 to 198 team screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
