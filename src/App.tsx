@@ -55,6 +55,10 @@ const PowerGatingClockPage = lazy(() => import('./pages/LowPowerClockTopicPages'
 const PowerDomainsPage = lazy(() => import('./pages/LowPowerTopicPages').then((m) => ({ default: m.PowerDomainsPage })));
 const PowerCellChoicePage = lazy(() => import('./pages/LowPowerTopicPages').then((m) => ({ default: m.PowerCellChoicePage })));
 const PowerFilesPage = lazy(() => import('./pages/LowPowerFilesTopicPages').then((m) => ({ default: m.PowerFilesPage })));
+const TestWhyPage = lazy(() => import('./pages/TestWhyTopicPages').then((m) => ({ default: m.TestWhyPage })));
+const TestScanPage = lazy(() => import('./pages/TestScanTopicPages').then((m) => ({ default: m.TestScanPage })));
+const TestCostPage = lazy(() => import('./pages/TestScanTopicPages').then((m) => ({ default: m.TestCostPage })));
+const TestFilesPage = lazy(() => import('./pages/TestFilesTopicPages').then((m) => ({ default: m.TestFilesPage })));
 const ProcessFinsPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessFinsPage })));
 const ProcessScalingPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessScalingPage })));
 const ProcessRulesPage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessRulesPage })));
@@ -342,6 +346,20 @@ export function App() {
                   return <PowerCellChoicePage {...props} />;
                 default:
                   return <PowerFilesPage {...props} />;
+              }
+            })}
+
+            {topicRoutes('test', (pageSlug) => {
+              const props = { completedChapters, onChapterCompleted: handleChapterCompleted };
+              switch (pageSlug) {
+                case 'why-test':
+                  return <TestWhyPage {...props} />;
+                case 'scan-chains':
+                  return <TestScanPage {...props} />;
+                case 'test-cost':
+                  return <TestCostPage {...props} />;
+                default:
+                  return <TestFilesPage {...props} />;
               }
             })}
 

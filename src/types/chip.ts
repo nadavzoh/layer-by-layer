@@ -1919,3 +1919,158 @@ export interface LowPowerData {
   vt: VtData;
   files: Record<'upf' | 'report' | 'netlist' | 'liberty', RtlExcerpt>;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Design for Test                                                             */
+/* -------------------------------------------------------------------------- */
+
+/** How many faults a test has caught after a number of tester clock cycles. */
+export interface FaultPoint {
+  /** Scan patterns applied so far. Absent for a test through the pins. */
+  patterns?: number;
+  cycles: number;
+  caught: number;
+}
+
+/** Stuck-at faults of one routed netlist and what three kinds of test catch, from the course's own simulator. */
+export interface FaultCount {
+  design: string;
+  logicCells: number;
+  flops: number;
+  inputPins: number;
+  outputPins: number;
+  faults: number;
+  /** Clock cycles one scan pattern costs: one for each flip-flop on the longest chain, and one to capture */
+  patternCycles: number;
+  /** Scan with random patterns */
+  random: FaultPoint[];
+  /** Scan with one pattern worked out for each fault still free */
+  computed: { patterns: number; cycles: number; caught: number; /** Faults caught after each pattern */ curve: number[] };
+  /** Random values on the input pins on every cycle, with no scan */
+  functional: FaultPoint[];
+  /** Faults the test through the pins had not caught at its end, although a scan pattern catches them */
+  functionalMissedCatchable: number;
+}
+
+export interface TestFaultsData extends FaultCount {
+  clockCells: number;
+  /** Faults that a solver proved no scan pattern can catch */
+  impossible: { faults: number; neverDiffers: number; tieCells: number; neverSeen: number };
+  /** What the random patterns left, and the computed patterns that finish the job */
+  topUp: {
+    randomPatterns: number;
+    missed: number;
+    catchable: number;
+    patterns: number;
+    hardest: { cell: string; kind: string; faults: number; reads: string[] }[];
+  };
+  scanOnly: number;
+}
+
+export interface CoreFaultsData extends FaultCount {
+  impossible: {
+    faults: number;
+    neverDiffers: number;
+    neverSeen: number;
+    /** Faults on the flip-flops of register 0 and on the cells that tie their enables low */
+    registerZero: number;
+    registerZeroFlops: number;
+  };
+  topUp: { randomPatterns: number; patterns: number };
+}
+
+export interface ScanBuild {
+  id: 'plain' | 'scan';
+  label: string;
+  clockNs: number;
+  minPeriodNs: number;
+  setupSlackNs: number;
+  holdSlackNs: number;
+  /** Least hold margin among paths that end at a data input of a flip-flop */
+  dataHoldNs: number | null;
+  /** Least hold margin among paths that end at a scan input. Null without scan. */
+  scanHoldNs: number | null;
+  /** Setup time of the flip-flop at the end of the slowest path */
+  librarySetupNs: number;
+  worstEndpointCell: string;
+  cells: number;
+  cellAreaUm2: number;
+  utilization: number;
+  wireUm: number;
+  flops: number;
+  flopCells: [string, number][];
+  flopAreaUm2: number;
+  holdBuffers: number;
+  dieNm: [number, number];
+}
+
+export interface ScanPort {
+  name: string;
+  /** Centre of the pin, nm */
+  x: number;
+  y: number;
+  /** For an output: the flip-flop that drives it */
+  from: string;
+  buffers: number;
+  /** True when the chain ends at an output pin the design already had */
+  shared?: boolean;
+}
+
+export interface ScanChain {
+  in: ScanPort;
+  out: ScanPort;
+  /** Flip-flops in chain order, as positions in the flat box list */
+  order: number[];
+  /** Length of the straight hops from flip-flop to flip-flop in chain order, um */
+  hopsUm: number;
+  /** The same flip-flops chained in the order of their names */
+  nameOrder: number[];
+  nameHopsUm: number;
+}
+
+export interface ScanDesign {
+  id: 'gcd' | 'core';
+  design: string;
+  builds: [ScanBuild, ScanBuild];
+  chains: ScanChain[];
+  enable: ScanPort;
+  /** Whether the timer finds any constrained path through the scan enable pins */
+  enableTimed: boolean;
+  chainsAllowed: number;
+  pinsAdded: number;
+  buffersOnChain: number;
+  /** Flat list, six numbers for each flip-flop: x, y, width, height in nm, chain, position on the chain */
+  flopBoxes: number[];
+  flopNames?: string[];
+}
+
+/** One computed pattern taken through the gcd scan chain. Bit lists are in chain order unless noted. */
+export interface ScanPatternData {
+  load: number[];
+  capture: number[];
+  /** Bits in the order they leave the scan output: the last flip-flop on the chain first */
+  stream: number[];
+  inputs: { reqMsg: number; reqVal: number; reset: number; respRdy: number };
+  outputs: { respMsg: number; reqRdy: number; respVal: number };
+  /** Faults that this one pattern exposes by itself */
+  caught: number;
+  cycles: number;
+}
+
+export interface ScanFlopKind {
+  name: string;
+  areaUm2: number;
+  pins: number;
+  nextState: string;
+}
+
+export interface TestData {
+  source: { tools: string; scripts: string[]; note: string };
+  faults: TestFaultsData;
+  coreFaults: CoreFaultsData;
+  flipFlops: { plain: ScanFlopKind; scan: ScanFlopKind }[];
+  designs: ScanDesign[];
+  pattern: ScanPatternData;
+  check: { message: string; inputsBefore: number; inputsAfter: number; matched: number };
+  files: Record<'script' | 'plan' | 'def' | 'liberty', RtlExcerpt>;
+}

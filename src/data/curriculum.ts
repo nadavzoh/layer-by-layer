@@ -632,6 +632,36 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     category: 'Chip & Signoff Basics',
   },
   {
+    term: 'Design for Test',
+    shortForm: 'DFT',
+    definition: 'Everything added to a design so that each manufactured chip can be tested for defects, above all scan. It does nothing in the product and is paid for in area, wire, a little speed and a second mode that every check has to know about.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Stuck-At Fault',
+    shortForm: 'SA0, SA1',
+    definition: 'The standard stand-in for a manufacturing defect: one pin of one gate held at 0 or at 1. A pattern exposes it by driving the pin to the opposite value and letting the difference reach an output or a flip-flop.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Fault Coverage',
+    shortForm: 'test coverage',
+    definition: 'The share of a list of modelled faults that a set of test patterns exposes. It says nothing about how many chips are defective or whether the design is correct. Faults proved impossible to expose are reported apart.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Scan Chain',
+    shortForm: 'scan',
+    definition: 'Flip-flops with a second data input, wired output to input from a scan-in pin to a scan-out pin. With scan enable high they form a shift register that a tester fills and empties. With it low the design works as before.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'Pattern Generation',
+    shortForm: 'ATPG',
+    definition: 'Working out by program the values to shift into the scan chains so that each modelled fault is exposed, together with the answers a good chip gives. Patterns belong to one exact netlist and chain order.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
     term: 'Preferred Direction',
     shortForm: 'wrong-way routing',
     definition: 'The direction in which wires run on a wiring layer, alternating from one layer to the next. On older processes a router may make short steps against it. On the fine layers of leading processes the rules forbid it, and every turn goes through a via.',

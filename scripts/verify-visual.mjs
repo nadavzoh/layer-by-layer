@@ -65,6 +65,10 @@ const ROUTES = [
   '/learn/low-power/power-domains',
   '/learn/low-power/cell-choice',
   '/learn/low-power/power-files',
+  '/learn/test/why-test',
+  '/learn/test/scan-chains',
+  '/learn/test/test-cost',
+  '/learn/test/test-files',
   '/learn/extraction/rc-network',
   '/learn/extraction/wire-delay',
   '/learn/noise/crosstalk',
@@ -1057,6 +1061,119 @@ async function main() {
     await checkNoOverflow(page, '/learn/low-power/power-files (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '158-files-full.png'), fullPage: true });
     console.log('Captured 145 to 158 low-power screenshots');
+
+    // 8n. Design for Test topic (4 pages: why test, scan chains, the cost, the files)
+    await page.goto(`${BASE_URL}/learn/test/why-test`, { waitUntil: 'networkidle' });
+    const faultPatterns = page.getByRole('radiogroup', { name: 'Input pattern, as A B C' });
+    await faultPatterns.waitFor();
+    if ((await faultPatterns.getByRole('radio').count()) !== 8) {
+      errors.push('Defect lab: all eight input patterns should be offered');
+    }
+    const exposing = await faultPatterns.getByText('exposes it').count();
+    if (exposing < 1 || exposing > 7) {
+      errors.push(`Defect lab: some patterns should expose the fault and some should pass, got ${exposing} of 8`);
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '159-test-defect.png') });
+    await page.getByRole('radio', { name: 'Held at 1', exact: true }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '160-test-defect-held-1.png') });
+    const coverageDesign = page.getByRole('radiogroup', { name: 'Design' });
+    await coverageDesign.scrollIntoViewIfNeeded();
+    if ((await page.locator('svg[role="img"] text', { hasText: 'Pins only, random values' }).count()) !== 1) {
+      errors.push('Coverage lab: the chart should carry a key for the test through the pins');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '161-test-coverage-gcd.png') });
+    await coverageDesign.getByRole('radio', { name: 'Processor core', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('heading', { name: 'Quick through the pins, then a crawl', exact: true }).count()) !== 1) {
+      errors.push('Coverage lab: the processor core should report how the test through the pins fares');
+    }
+    if ((await page.getByText('Pins only', { exact: true }).count()) !== 1) {
+      errors.push('Coverage lab: the processor core should give the coverage reached through the pins alone');
+    }
+    await checkNoOverflow(page, '/learn/test/why-test (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '162-test-coverage-core.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '163-test-why-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/test/scan-chains`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('ol[aria-label="Jump to a step"]');
+    if ((await page.locator('svg[role="img"] text', { hasText: /^scan (in|out|enable)$/ }).count()) !== 3) {
+      errors.push('Scan lab: the layout should name the three pins added for scan');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '164-scan-chain.png') });
+    await page.getByRole('radio', { name: 'By name', exact: true }).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '165-scan-chain-by-name.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByRole('slider', { name: 'Clock cycle' }).count()) !== 1) {
+      errors.push('Scan lab: the shift step should offer a slider over the clock cycles');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '166-scan-shift-in.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(2).click();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(OUT_DIR, '167-scan-capture.png') });
+    await page.locator('ol[aria-label="Jump to a step"] button').nth(3).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('What the tester reads on scan out, first bit first').count()) !== 1) {
+      errors.push('Scan lab: the last step should show the bits read on scan out');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '168-scan-shift-out.png') });
+    const scanChain = page.getByRole('radiogroup', { name: 'Scan chain' });
+    await scanChain.scrollIntoViewIfNeeded();
+    await scanChain.getByRole('radio', { name: '6', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('svg[role="img"] text', { hasText: 'pc[16]' }).count()) !== 1) {
+      errors.push('Core chains lab: the sixth chain should end at an output pin the design already had');
+    }
+    await checkNoOverflow(page, '/learn/test/scan-chains (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '169-scan-core-chain.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '170-scan-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/test/test-cost`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="radiogroup"][aria-label="Design"]');
+    if ((await page.getByText('+634', { exact: true }).count()) !== 1) {
+      errors.push('Cost lab: the processor core should gain 634 cells with scan');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '171-test-cost-core.png') });
+    await page.getByRole('radio', { name: 'gcd', exact: true }).click();
+    await page.waitForTimeout(150);
+    if ((await page.getByText('+10', { exact: true }).count()) !== 1) {
+      errors.push('Cost lab: gcd should gain 10 cells with scan');
+    }
+    if ((await page.getByText(/LEC boundary mismatch/).count()) < 1) {
+      errors.push('Cost page: the message of the equivalence check should be quoted');
+    }
+    await checkNoOverflow(page, '/learn/test/test-cost (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '172-test-cost-gcd.png') });
+    await page.screenshot({ path: path.join(OUT_DIR, '173-test-cost-full.png'), fullPage: true });
+
+    await page.goto(`${BASE_URL}/learn/test/test-files`, { waitUntil: 'networkidle' });
+    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
+    if ((await page.getByText('scan_replace').count()) < 1) {
+      errors.push('Test files: the scan script should show the command that swaps the flip-flops');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '174-test-files-script.png') });
+    await page.getByRole('tab', { name: 'Chain report', exact: true }).click();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: path.join(OUT_DIR, '175-test-files-report.png') });
+    await page.getByRole('tab', { name: 'Layout file', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('SCANCHAINS 1 ;', { exact: true }).count()) < 1) {
+      errors.push('Test files: the layout file should show its scan chain section');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '176-test-files-layout.png') });
+    await page.getByRole('tab', { name: 'Scan flip-flop', exact: true }).click();
+    await page.waitForTimeout(200);
+    if ((await page.getByText('test_cell () {').count()) < 1) {
+      errors.push('Test files: the library tab should show the group that describes the scan cell');
+    }
+    await page.screenshot({ path: path.join(OUT_DIR, '177-test-files-library.png') });
+    await page.getByText('Run it yourself (optional)').click();
+    await page.waitForTimeout(200);
+    await checkNoOverflow(page, '/learn/test/test-files (1440px)', errors);
+    await page.screenshot({ path: path.join(OUT_DIR, '178-test-files-full.png'), fullPage: true });
+    console.log('Captured 159 to 178 design for test screenshots');
 
     // 8b. Transistors topic (4 short pages, real SKY130 device curves)
     await page.goto(`${BASE_URL}/learn/transistors/switch`, { waitUntil: 'networkidle' });
