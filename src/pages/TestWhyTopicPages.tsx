@@ -6,6 +6,7 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
+import { DeepDive } from '../components/course/TopicElements';
 import { Choice, LAB_GRID, LAB_LEGEND, LAB_STAGE, LAB_TOOLBAR, LabPanel, NEXT_LINK, Swatch, count, type StepText } from '../components/course/LabParts';
 import { CIRCUIT_SWATCHES, FAULT_SITES, FaultCircuit, PATTERNS, simulate, type Fault, type FaultSite } from '../components/test/FaultCircuit';
 import { CoverageChart, type CoverageSeries } from '../components/test/CoverageChart';
@@ -359,6 +360,28 @@ function WhyFindings({ data }: { data: TestData }) {
           All of this rested on one assumption: that a tester can set and read every flip-flop. On a real chip it
           can only touch the pins. The next page is about the wiring that closes that gap.
         </p>
+
+        <DeepDive
+          title="ATPG fault models: stuck-at vs. at-speed transition faults and SAT search"
+          summary="How automated pattern generators prove a defect is testable and catch timing-related manufacturing defects."
+        >
+          <p>
+            To generate one test pattern for a target stuck-at fault (say, wire{' '}
+            <span className="font-ds-mono font-bold text-ds-ink">w</span> stuck-at-0), an{' '}
+            <strong className="text-ds-ink">ATPG</strong> (Automatic Test Pattern Generation) engine solves two
+            simultaneous constraints using SAT / branch-and-bound search: <strong className="text-ds-ink">excitation</strong>{' '}
+            (drive <span className="font-ds-mono text-ds-ink">w = 1</span> in the good circuit so good and faulty
+            machines differ) and <strong className="text-ds-ink">propagation</strong> (sensitize a path of gates so
+            that single-bit difference reaches an observable flip-flop or output pin).
+          </p>
+          <p>
+            Modern silicon defects often slow a wire down (for example, a resistive partial via) rather than hard-shorting
+            it to 0 or 1. <strong className="text-ds-ink">Transition-delay (at-speed)</strong> ATPG therefore runs
+            two-cycle launch-and-capture tests at the chip&apos;s real functional clock speed, checking that a 0-to-1
+            or 1-to-0 edge actually arrives before the capture edge.
+          </p>
+        </DeepDive>
+
         <p className="mt-8">
           <Link to={`/learn/${TEST_TOPIC.id}/${SCAN_PAGE.slug}`} className={NEXT_LINK}>
             Next: {SCAN_PAGE.title} <ArrowRight className="h-4 w-4" aria-hidden />

@@ -166,7 +166,7 @@ const TEAMS: Team[] = [
     pages: [
       ['hierarchy', 'blocks'],
       ['hierarchy', 'budgets'],
-      ['hierarchy', 'handoffs'],
+      ['hierarchy', 'budgets'],
       ['tapeout', 'stream-out'],
     ],
   },
@@ -247,7 +247,7 @@ const TEAMS: Team[] = [
     pages: [
       ['transistors', 'operate'],
       ['modern-processes', 'rules'],
-      ['modern-processes', 'tech-file'],
+      ['modern-processes', 'rules'],
     ],
   },
   {

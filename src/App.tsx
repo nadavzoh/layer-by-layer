@@ -15,7 +15,6 @@ const ReferencePage = lazy(() => import('./pages/ReferencePage').then((m) => ({ 
 const TimingChapterPage = lazy(() => import('./pages/TimingChapterPage').then((m) => ({ default: m.TimingChapterPage })));
 const TimingCornersPage = lazy(() => import('./pages/TimingCornersTopicPages').then((m) => ({ default: m.TimingCornersPage })));
 const TimingVariationPage = lazy(() => import('./pages/TimingCornersTopicPages').then((m) => ({ default: m.TimingVariationPage })));
-const TimingFilesPage = lazy(() => import('./pages/TimingFilesTopicPages').then((m) => ({ default: m.TimingFilesPage })));
 const ExtractionChapterPage = lazy(() => import('./pages/ExtractionChapterPage').then((m) => ({ default: m.ExtractionChapterPage })));
 const NoiseChapterPage = lazy(() => import('./pages/NoiseChapterPage').then((m) => ({ default: m.NoiseChapterPage })));
 const PowerChapterPage = lazy(() => import('./pages/PowerChapterPage').then((m) => ({ default: m.PowerChapterPage })));
@@ -41,26 +40,21 @@ const ClockTreeTreePage = lazy(() => import('./pages/ClockTreeTopicPages').then(
 const ClockTreeSkewPage = lazy(() => import('./pages/ClockTreeTopicPages').then((m) => ({ default: m.ClockTreeSkewPage })));
 const LateFixesChangePage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesChangePage })));
 const LateFixesRepairPage = lazy(() => import('./pages/LateFixesTopicPages').then((m) => ({ default: m.LateFixesRepairPage })));
-const LateFixesRerunsPage = lazy(() => import('./pages/LateFixesFilesTopicPages').then((m) => ({ default: m.LateFixesRerunsPage })));
 const HierarchyBlocksPage = lazy(() => import('./pages/HierarchyTopicPages').then((m) => ({ default: m.HierarchyBlocksPage })));
 const HierarchyMacrosPage = lazy(() => import('./pages/HierarchyTopicPages').then((m) => ({ default: m.HierarchyMacrosPage })));
 const HierarchyBudgetsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyBudgetsPage })));
-const HierarchyHandoffsPage = lazy(() => import('./pages/HierarchyBudgetTopicPages').then((m) => ({ default: m.HierarchyHandoffsPage })));
 const PowerGatingClockPage = lazy(() => import('./pages/LowPowerClockTopicPages').then((m) => ({ default: m.PowerGatingClockPage })));
 const PowerDomainsPage = lazy(() => import('./pages/LowPowerTopicPages').then((m) => ({ default: m.PowerDomainsPage })));
 const PowerCellChoicePage = lazy(() => import('./pages/LowPowerTopicPages').then((m) => ({ default: m.PowerCellChoicePage })));
-const PowerFilesPage = lazy(() => import('./pages/LowPowerFilesTopicPages').then((m) => ({ default: m.PowerFilesPage })));
 const TestWhyPage = lazy(() => import('./pages/TestWhyTopicPages').then((m) => ({ default: m.TestWhyPage })));
 const TestScanPage = lazy(() => import('./pages/TestScanTopicPages').then((m) => ({ default: m.TestScanPage })));
 const TestCostPage = lazy(() => import('./pages/TestScanTopicPages').then((m) => ({ default: m.TestCostPage })));
-const TestFilesPage = lazy(() => import('./pages/TestFilesTopicPages').then((m) => ({ default: m.TestFilesPage })));
 const TapeoutStreamPage = lazy(() => import('./pages/TapeoutStreamTopicPages').then((m) => ({ default: m.TapeoutStreamPage })));
 const TapeoutMasksPage = lazy(() => import('./pages/TapeoutFabTopicPages').then((m) => ({ default: m.TapeoutMasksPage })));
 const TapeoutWaferPage = lazy(() => import('./pages/TapeoutFabTopicPages').then((m) => ({ default: m.TapeoutWaferPage })));
 const ProcessFinsPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessFinsPage })));
 const ProcessScalingPage = lazy(() => import('./pages/ProcessTopicPages').then((m) => ({ default: m.ProcessScalingPage })));
 const ProcessRulesPage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessRulesPage })));
-const ProcessTechFilePage = lazy(() => import('./pages/ProcessRulesTopicPages').then((m) => ({ default: m.ProcessTechFilePage })));
 const RoutingGlobalPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingGlobalPage })));
 const RoutingDetailedPage = lazy(() => import('./pages/RoutingTopicPages').then((m) => ({ default: m.RoutingDetailedPage })));
 const TransistorSwitchPage = lazy(() => import('./pages/TransistorTopicPages').then((m) => ({ default: m.TransistorSwitchPage })));
@@ -287,10 +281,8 @@ export function App() {
               switch (pageSlug) {
                 case 'change-orders':
                   return <LateFixesChangePage {...props} />;
-                case 'repair':
-                  return <LateFixesRepairPage {...props} />;
                 default:
-                  return <LateFixesRerunsPage {...props} />;
+                  return <LateFixesRepairPage {...props} />;
               }
             })}
 
@@ -301,10 +293,8 @@ export function App() {
                   return <HierarchyBlocksPage {...props} />;
                 case 'macros':
                   return <HierarchyMacrosPage {...props} />;
-                case 'budgets':
-                  return <HierarchyBudgetsPage {...props} />;
                 default:
-                  return <HierarchyHandoffsPage {...props} />;
+                  return <HierarchyBudgetsPage {...props} />;
               }
             })}
 
@@ -315,10 +305,8 @@ export function App() {
                   return <ProcessFinsPage {...props} />;
                 case 'scaling':
                   return <ProcessScalingPage {...props} />;
-                case 'rules':
-                  return <ProcessRulesPage {...props} />;
                 default:
-                  return <ProcessTechFilePage {...props} />;
+                  return <ProcessRulesPage {...props} />;
               }
             })}
 
@@ -329,10 +317,8 @@ export function App() {
                   return <PowerGatingClockPage {...props} />;
                 case 'power-domains':
                   return <PowerDomainsPage {...props} />;
-                case 'cell-choice':
-                  return <PowerCellChoicePage {...props} />;
                 default:
-                  return <PowerFilesPage {...props} />;
+                  return <PowerCellChoicePage {...props} />;
               }
             })}
 
@@ -343,10 +329,8 @@ export function App() {
                   return <TestWhyPage {...props} />;
                 case 'scan-chains':
                   return <TestScanPage {...props} />;
-                case 'test-cost':
-                  return <TestCostPage {...props} />;
                 default:
-                  return <TestFilesPage {...props} />;
+                  return <TestCostPage {...props} />;
               }
             })}
 
@@ -376,8 +360,6 @@ export function App() {
                   return <TimingCornersPage {...props} />;
                 case 'variation':
                   return <TimingVariationPage {...props} />;
-                case 'files':
-                  return <TimingFilesPage {...props} />;
                 default:
                   return (
                     <TimingChapterPage

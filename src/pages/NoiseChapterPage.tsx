@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { ManifestData, ParasiticsData, SpiceSweepsData } from '../types/chip';
 import { loadParasitics, loadSpiceSweeps } from '../data/loader';
-import { DomainDossier } from '../components/DomainDossier';
 import { TopicShell } from '../components/TopicShell';
 import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface NoiseChapterPageProps {
@@ -121,38 +121,13 @@ export function NoiseChapterPage({
             Because modern chip wires are packed side-by-side at sub-micron pitch, a large fraction of every
             wire&apos;s capacitance connects not to ground, but directly to neighboring signal wires. When a fast{' '}
             <strong className="text-ds-ink">aggressor</strong> wire switches, its electric field injects charge
-            into its <strong className="text-ds-ink">victim</strong> neighbor - creating either a voltage{' '}
+            into its <strong className="text-ds-ink">victim</strong> neighbor, creating either a voltage{' '}
             <strong className="text-ds-ink">glitch</strong> on a quiet line or a{' '}
             <strong className="text-ds-ink">crosstalk delta-delay</strong> on a switching line.
           </p>
         ) : undefined
       }
     >
-
-      {isFirst && (
-        <DomainDossier
-          question="Can fast-switching neighbor wires inject a false logic glitch onto a quiet net, or push/pull a switching net's arrival time enough to violate setup or hold?"
-          flowPosition="Runs alongside Static Timing Analysis at formal Signoff using coupled SPEF extraction, feeding crosstalk delta-delays directly back into signoff timing analysis."
-          inputsOutputs={{
-            inputs: [
-              'Coupled SPEF (.spef with neighbor C_c entries)',
-              'Liberty (.lib) with noise data for each cell',
-              'Constraints (.sdc) and the switching times of each net from timing analysis',
-            ],
-            outputs: [
-              'Crosstalk Glitch Violation Report (peak mV, width)',
-              'Crosstalk Delta-Delay Annotations (+/- ps)',
-              'Aggressor-Victim Culprit Lists',
-            ],
-          }}
-          tools={{
-            category: 'Signal Integrity (SI) & Crosstalk Analyzer',
-            openSource: 'OpenRCX (coupled SPEF) + ngspice (no open-source full-chip SI engine yet)',
-            commercialExamples: 'PrimeTime SI (Synopsys), CeltIC / Tempus SI (Cadence)',
-          }}
-          realResults="Per-net worst glitch peaks compared against receiver noise-immunity curves (voltage height vs pulse width), plus worst-case opposite-switching setup pushout and same-direction hold speedup delays."
-        />
-      )}
 
       {/* Section 1: Real ngspice Aggressor-Victim Crosstalk Lab */}
       {page.slug === 'crosstalk' && (
@@ -498,6 +473,33 @@ export function NoiseChapterPage({
               </div>
             )}
           </LabFrame>
+
+          <DeepDive
+            title="Capacitive voltage divider and the 0x to 2x Miller factor"
+            summary="Why coupling share sets the glitch ceiling and why opposite switching can double effective coupling capacitance."
+          >
+            <p>
+              For a quiet victim wire held weakly to ground, an instant aggressor swing{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">VDD</span> splits across the coupling capacitor{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">C_c</span> and ground capacitance{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">C_g</span>, giving an upper-bound peak glitch of{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">V_glitch &lt;= VDD * C_c / (C_c + C_g)</span>. A
+              stronger victim driver bleeds that injected charge to ground faster during the aggressor&apos;s edge,
+              pulling the real pulse height well below the floating divider ceiling.
+            </p>
+            <p>
+              When both wires switch inside the same timing window, the voltage across{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">C_c</span> changes by{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">0</span> (same direction),{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">VDD</span> (quiet neighbor), or{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">2 * VDD</span> (opposite direction), making{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">C_c</span> act as{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">0x</span>,{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">1x</span>, or{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">2x</span> its nominal capacitance (known as the{' '}
+              <strong className="text-ds-ink">Miller effect</strong> in interconnect timing).
+            </p>
+          </DeepDive>
         </section>
       )}
 
@@ -602,6 +604,70 @@ export function NoiseChapterPage({
               </div>
             )}
           </LabFrame>
+
+          <IndustryStandards
+            intro="Signal integrity (SI) analysis runs coupled directly with static timing using two standard inputs."
+            standards={[
+              {
+                name: 'Coupled SPEF',
+                format: '.spef (IEEE 1481)',
+                role: 'Neighbor-to-neighbor coupling caps',
+                contains: (
+                  <p>
+                    Retains explicit net-to-net coupling capacitors (<span className="font-ds-mono text-ds-ink">C_c</span>)
+                    between parallel and crossing wires instead of lumping them to ground, preserving which specific
+                    aggressor nets couple to each victim.
+                  </p>
+                ),
+                writtenBy: 'Parasitic RC extraction (coupled mode)',
+                readBy: 'Signal integrity & crosstalk-aware static timing engines',
+              },
+              {
+                name: 'Liberty (CCS-Noise / ECSM-Noise)',
+                format: '.lib',
+                role: 'Driver impedance & receiver immunity models',
+                contains: (
+                  <p>
+                    Models how strongly each driver holds a quiet line steady against injected charge and how tall
+                    and wide a glitch pulse a receiving gate can absorb without propagating a false logic edge.
+                  </p>
+                ),
+                writtenBy: 'Standard-cell library characterization team',
+                readBy: 'Signal integrity signoff tools',
+              },
+            ]}
+            notStandardized="Crosstalk glitch violation reports, switching-window convergence logs, and aggressor-victim culprit listings vary across commercial SI engines."
+          />
+
+          <DependsOnThis
+            intro="Crosstalk findings feed straight back into timing signoff and late physical fixes."
+            items={[
+              {
+                consumer: 'Timing signoff (STA)',
+                reads: 'Per-net positive (setup pushout) and negative (hold speedup) delta-delays computed from overlapping aggressor switching windows.',
+                rerun: 'STA and SI iterate until switching windows and crosstalk delta-delays converge.',
+              },
+              {
+                consumer: 'Late fixes (ECO) & routing',
+                reads: 'Culprit net pairs where shielding, extra wire spacing, driver upsizing, or buffer insertion is needed.',
+                rerun: 'Any wire spreading or shielding edit requires re-extracting SPEF and rerunning SI + STA.',
+              },
+            ]}
+          />
+
+          <WordsYoullHear
+            intro="Signal integrity and crosstalk terms you will hear during final signoff."
+            terms={[
+              { term: 'SI (Signal Integrity)', meaning: 'Signoff domain checking crosstalk glitches and coupling-induced timing shifts.' },
+              { term: 'Aggressor & victim', meaning: 'The switching wire injecting charge (aggressor) and the neighboring wire receiving it (victim).' },
+              { term: 'Glitch / bump', meaning: 'An unintended voltage pulse coupled onto a quiet logic wire; dangerous if it crosses the receiver threshold.' },
+              { term: 'Crosstalk delta-delay', said: '"SI delay", "delay pushout"', meaning: 'Extra slowdown (opposite switching) or speedup (same-direction switching) added to normal wire delay.' },
+              { term: 'Switching window', meaning: 'The earliest-to-latest time interval in a clock cycle when a net can transition; two nets only fight if their windows overlap.' },
+              { term: 'Shielding', meaning: 'Routing grounded (VSS/VDD) wires alongside sensitive clock or high-speed nets to intercept coupling fields.' },
+              { term: 'Wire spreading / NDR', meaning: 'Widening spacing between adjacent nets during routing or ECO to drop coupling capacitance.' },
+              { term: 'Noise immunity curve', meaning: 'Receiver gate tolerance boundary trading glitch height (mV) against pulse width (ps).' },
+            ]}
+          />
         </section>
       )}
 

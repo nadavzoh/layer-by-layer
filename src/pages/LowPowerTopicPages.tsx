@@ -6,10 +6,9 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import {
-  CAPTION,
   Choice,
-  HEAD_ROW,
   INLINE_LINK,
   LAB_GRID,
   LAB_LEGEND,
@@ -17,7 +16,6 @@ import {
   LAB_TOOLBAR,
   LabPanel,
   NEXT_LINK,
-  NUM,
   StepControls,
   StepPanel,
   Swatch,
@@ -29,7 +27,6 @@ import { SUPPLY_LINES, SupplyChart } from '../components/lowpower/PowerCharts';
 import {
   CELLS_PAGE,
   DOMAINS_PAGE,
-  FILES_PAGE,
   POWER_TOPIC,
   leakage,
   mw,
@@ -41,6 +38,9 @@ import {
 
 const DL = 'mt-6 max-w-4xl divide-y-[1.5px] divide-ds-line border-y-[1.5px] border-ds-line';
 const DL_ROW = 'grid grid-cols-1 gap-x-8 gap-y-1 py-4 md:grid-cols-[260px_minmax(0,1fr)]';
+const NUM = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
+const HEAD_ROW = 'border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted';
+const CAPTION = 'border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink';
 const SMALL_NOTE = 'prose-measure mt-3 text-[14px] leading-relaxed text-ds-muted';
 
 /* -------------------------------------------------------------------------- */
@@ -378,8 +378,9 @@ function DomainFindings({ data }: { data: LowPowerData }) {
           For the tools, every one of these techniques multiplies work. Each domain needs its own rails in the
           floorplan and its own area in placement. Timing must hold for every combination of voltages the chip can
           be in, which is more corners. And a new class of mistake appears, a crossing with no isolation cell or no
-          level shifter, which no logic simulation of the plain code will show. The power intent file exists so
-          that every tool can check for it. The last page of this topic reads one.
+          level shifter, which no logic simulation of the plain code will show. The power intent file (UPF) exists so
+          that every tool can check for it; the next page covers multi-Vt cell swaps and the UPF and Liberty files
+          that carry power intent across the flow.
         </p>
         <p className="mt-8">
           <Link to={`/learn/${POWER_TOPIC.id}/${CELLS_PAGE.slug}`} className={NEXT_LINK}>
@@ -553,140 +554,103 @@ function VtLab({ vt }: { vt: VtData }) {
 function CellFindings({ data }: { data: LowPowerData }) {
   const vt = data.vt;
   const base = vt.flavours[0].inverter;
-  const sameArea = vt.flavours.every((f) => f.inverter.areaUm2 === base.areaUm2);
   return (
     <>
       <section className="mt-14">
-        <SectionHeading>The same cell, three times</SectionHeading>
+        <SectionHeading>Same footprint, wildly different leakage</SectionHeading>
         <p className={PROSE}>
-          The threshold of a transistor, met in the{' '}
+          The threshold of a transistor, met in{' '}
           <Link to="/learn/transistors/switch" className={INLINE_LINK}>
             Transistors
-          </Link>{' '}
-          topic, is the gate voltage at which it starts to conduct. A factory can set it during manufacturing, and
-          a modern process offers several settings. A lower threshold gives more current for the same gate voltage,
-          so the gate switches faster. It also leaves the transistor less firmly off at 0 V, and leakage grows
-          much faster than speed does.
+          </Link>
+          , is the gate voltage at which it starts to conduct. Standard-cell libraries provide every common gate in
+          multiple threshold-voltage flavors (such as HVT, RVT, LVT, and SLVT) that share the exact same cell
+          outline and pin locations. Stepping down one threshold flavor buys a modest speed gain for roughly{' '}
+          {Math.round(vt.flavours[1].inverter.leakagePw / base.leakagePw)}x higher static leakage. Because the
+          outline never changes, tools can swap individual gates late in the flow without moving a single neighbor
+          or rerouting a wire, spending leaky fast cells only on the small fraction of paths that need speed while
+          keeping everything else tight.
         </p>
         <p className={PROSE}>
-          The library carries every cell once for each setting. Here is the smallest inverter of ASAP7 in its
-          three flavours, as its Liberty files describe it.
-        </p>
-        <div className="ds-sheet mt-6 max-w-4xl overflow-x-auto">
-          <table className="w-full min-w-[620px] text-left text-[14px]">
-            <caption className={CAPTION}>
-              One inverter in three threshold flavours, {vt.corner.voltageV} V, {vt.corner.temperatureC} C
-            </caption>
-            <thead>
-              <tr className={HEAD_ROW}>
-                <th scope="col" className="px-4 py-2.5">Flavour</th>
-                <th scope="col" className="px-4 py-2.5">Cell</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Area</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Delay</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Leakage</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Against regular</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y-[1.5px] divide-ds-line">
-              {vt.flavours.map((f) => (
-                <tr key={f.id}>
-                  <th scope="row" className="px-4 py-3 font-semibold text-ds-ink">
-                    {f.name} <span className="font-ds-mono text-[13px] font-normal text-ds-muted">{f.id}</span>
-                  </th>
-                  <td className="px-4 py-3 font-ds-mono text-[13px] text-ds-ink-body">{f.inverter.cell}</td>
-                  <td className={NUM}>{f.inverter.areaUm2.toFixed(3)} um2</td>
-                  <td className={NUM}>{f.inverter.delayPs.toFixed(1)} ps</td>
-                  <td className={NUM}>{count(Math.round(f.inverter.leakagePw))} pW</td>
-                  <td className={NUM}>
-                    {f.id === 'RVT'
-                      ? 'baseline'
-                      : `${((1 - f.inverter.delayPs / base.delayPs) * 100).toFixed(0)}% faster, ${times(f.inverter.leakagePw, base.leakagePw)}x leakage`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={SMALL_NOTE}>
-          Delay is the average of the rising and falling delay in the library's table at a {base.slewPs} ps input
-          edge and a {base.loadFf} fF load. Leakage is the library's figure for the cell at rest.
-        </p>
-        <p className={PROSE}>
-          Each step down in threshold buys a modest gain in speed for about{' '}
-          {Math.round(vt.flavours[1].inverter.leakagePw / base.leakagePw)} times the leakage.{' '}
-          {sameArea
-            ? 'The three cells have the same area and the same pins in the same places, so one can replace another in a finished layout without moving anything. That is what makes the swap cheap enough to do late.'
-            : 'The three cells have the same pins, so one can replace another late in the flow.'}
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>What the four builds show</SectionHeading>
-        <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-[14px]">
-            <caption className={CAPTION}>
-              {vt.design} on {vt.process}, timed at the typical corner
-            </caption>
-            <thead>
-              <tr className={HEAD_ROW}>
-                <th scope="col" className="px-4 py-2.5">Cells offered</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Logic cells</th>
-                {vt.flavours.map((f) => (
-                  <th key={f.id} scope="col" className="px-4 py-2.5 text-right">{f.id}</th>
-                ))}
-                <th scope="col" className="px-4 py-2.5 text-right">Shortest period</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Total power</th>
-                <th scope="col" className="px-4 py-2.5 text-right">Leakage</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y-[1.5px] divide-ds-line">
-              {vt.runs.map((r) => (
-                <tr key={r.id}>
-                  <th scope="row" className="px-4 py-3 font-semibold text-ds-ink">{r.label}</th>
-                  <td className={NUM}>{count(r.cells)}</td>
-                  {vt.flavours.map((f) => (
-                    <td key={f.id} className={NUM}>{count(r.byFlavour[f.id])}</td>
-                  ))}
-                  <td className={NUM}>{r.minPeriodPs.toFixed(0)} ps</td>
-                  <td className={NUM}>{r.powerMw.toFixed(2)} mW</td>
-                  <td className={NUM}>{leakage(r.leakageNw)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={PROSE}>
-          Two things stand out. Leakage spans a factor of {times(vt.runs[2].leakageNw, vt.runs[0].leakageNw)} from
-          the first row to the third, while total power hardly moves, because a design switching at full speed
-          spends almost all its power on switching. Leakage is the bill for the hours a chip spends idle, and it rises steeply as a chip heats up. That is why
-          it is managed separately and why reports give it its own column.
-        </p>
-        <p className={PROSE}>
-          The other is that speed bought with threshold is bought cell by cell. A tool repairing timing can
-          replace one cell on one failing path with its faster twin, and a tool recovering power can go the other
-          way wherever a path has slack to give back. Teams watch the share of leaky cells in a block as a number
-          of its own, often with a limit set for the whole chip.
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>Other choices of the same kind</SectionHeading>
-        <p className={PROSE}>
-          Threshold is one of several dials on a cell. Drive strength, met in{' '}
+          Threshold voltage is one of several dials in a modern library alongside drive strength (met in{' '}
           <Link to="/learn/synthesis/mapping" className={INLINE_LINK}>
             Logic Synthesis
           </Link>
-          , trades area and input load for speed. Some libraries also offer cells with slightly longer gates, which
-          leak less for a small loss of speed, and cells of different heights. Every one of them multiplies the
-          library: the same function in several strengths, each in several flavours. A leading-edge library holds
-          thousands of cells for that reason, and the tools choose among them for every gate in the design.
-        </p>
-        <p className="mt-8">
-          <Link to={`/learn/${POWER_TOPIC.id}/${FILES_PAGE.slug}`} className={NEXT_LINK}>
-            Next: {FILES_PAGE.title} <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          ), slightly longer gate channel lengths, and multi-height cell rows. Combined with clock gating (ICG
+          cells) and switchable power domains, these techniques attack both dynamic and standby power from RTL to
+          signoff.
         </p>
       </section>
+
+      <IndustryStandards
+        intro="Low-power design stays consistent from RTL to signoff through one universal power-intent standard paired with power-aware libraries."
+        standards={[
+          {
+            name: 'UPF',
+            format: '.upf (IEEE 1801)',
+            role: 'Unified Power Format (power intent)',
+            contains: (
+              <p>
+                Declares power domains, supply nets and voltage states, power switches, isolation clamp strategies,
+                level-shifter rules between voltage domains, and retention flip-flop policies without cluttering the
+                functional RTL.
+              </p>
+            ),
+            writtenBy: 'Low-power architecture & RTL design',
+            readBy: 'Power-aware simulation, synthesis, place and route, low-power LEC, signoff',
+          },
+          {
+            name: 'Multi-Vt & Multi-Rail Liberty',
+            format: '.lib',
+            role: 'Power-aware standard-cell libraries',
+            contains: (
+              <p>
+                Separate Liberty characterizations for each Vt flavor (HVT/RVT/LVT), supply voltage corner, and
+                special low-power cells (clock-gating ICGs, power switches, isolation cells, level shifters, and
+                retention registers) including PG pin definitions.
+              </p>
+            ),
+            writtenBy: 'Standard-cell library & foundry teams',
+            readBy: 'Synthesis, place and route, STA, power & rail signoff',
+          },
+        ]}
+        notStandardized="Power-switch placement recipes, Vt-ratio budget limits, legacy CPF scripts, and vendor power breakdown report formats vary by EDA tool and company."
+      />
+
+      <DependsOnThis
+        intro="Power intent and low-power cells travel through every implementation and verification step."
+        items={[
+          {
+            consumer: 'Synthesis & place and route',
+            reads: 'UPF power domains and multi-Vt Liberty libraries to insert ICGs, isolation clamps, level shifters, and power switches.',
+            rerun: 'Changing power domains or adding a voltage island alters floorplan regions, power rails, and routing.',
+          },
+          {
+            consumer: 'Equivalence & low-power verification',
+            reads: 'UPF alongside RTL and post-route netlists to verify no un-isolated signals cross from an off domain to an on domain.',
+            rerun: 'Missing isolation or level shifters are caught by structural low-power checks (CLP) before tapeout.',
+          },
+          {
+            consumer: 'Timing & IR-drop signoff',
+            reads: 'Every active power state (voltage combinations across domains) as separate MCMM timing and power scenarios.',
+            rerun: 'Each new voltage state adds corners that must pass setup, hold, and rail-integrity checks.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Low-power design vocabulary you will hear across mobile, AI, and server chips."
+        terms={[
+          { term: 'UPF (IEEE 1801)', said: '"power intent", "dot upf"', meaning: 'Standard file specifying power domains, voltage states, isolation, level shifters, and retention separately from RTL.' },
+          { term: 'ICG (Integrated Clock Gating)', said: '"clock gater"', meaning: 'Latch-based glitch-free library cell that turns off a clock branch whenever downstream registers are idle.' },
+          { term: 'Power gating / power switch', said: '"header / footer switch"', meaning: 'Large sleep transistor cutting VDD or VSS to an idle block to eliminate standby leakage.' },
+          { term: 'Isolation cell', said: '"ISO clamp"', meaning: 'Special gate at a switchable block\'s output clamping floating wires to a clean 0 or 1 when the block powers off.' },
+          { term: 'Level shifter', meaning: 'Dual-supply buffer translating logic voltage swings safely between blocks running at different VDD levels.' },
+          { term: 'Retention flip-flop', meaning: 'Flip-flop with an always-on shadow latch that saves register state while main logic power is cut.' },
+          { term: 'Multi-Vt (HVT / RVT / LVT)', meaning: 'Same-footprint standard-cell flavors trading higher threshold voltage (low leakage) against lower threshold (higher speed).' },
+          { term: 'Power state table (PST)', meaning: 'Table inside UPF listing all legal combinations of voltages and on/off states across the chip\'s power domains.' },
+        ]}
+      />
     </>
   );
 }

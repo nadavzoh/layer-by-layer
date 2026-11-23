@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, AlertTriangle, RotateCcw } from 'lucide-react';
 import type { ManifestData } from '../types/chip';
-import { DomainDossier } from '../components/DomainDossier';
 import { TopicShell } from '../components/TopicShell';
 import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 
 interface PhysicalVerificationPageProps {
   pageSlug: string;
@@ -137,40 +137,15 @@ export function PhysicalVerificationPage({
       lead={
         isFirst ? (
           <p>
-            Before a chip&apos;s mask blueprint (GDSII) is shipped to a semiconductor foundry, Physical Verification
-            acts as the final manufacturing gatekeeper. It proves three orthogonal things: every drawn shape can
-            actually be printed by lithography (<strong className="text-ds-ink">DRC</strong>), the merged silicon
-            polygons wire up the exact intended transistors (<strong className="text-ds-ink">LVS</strong>), and
-            plasma etching will not damage the thin gate oxides (<strong className="text-ds-ink">Antenna</strong>).
+            Before a chip&apos;s mask blueprint (OASIS / GDSII) is shipped to a semiconductor foundry, Physical
+            Verification acts as the final manufacturing gatekeeper. It proves three orthogonal things: every drawn
+            shape can actually be printed by lithography (<strong className="text-ds-ink">DRC</strong>), the merged
+            silicon polygons wire up the exact intended transistors (<strong className="text-ds-ink">LVS</strong>),
+            and plasma etching will not damage the thin gate oxides (<strong className="text-ds-ink">Antenna</strong>).
           </p>
         ) : undefined
       }
     >
-
-      {isFirst && (
-        <DomainDossier
-          question="Can the foundry reliably print every polygon on our GDSII masks (DRC), does the physical mask match our golden gate-level schematic (LVS), and will plasma etching leave gate oxides undamaged (Antenna)?"
-          flowPosition="The final physical gate right after GDSII Merge & Metal Fill, immediately before Tape-Out delivery to the foundry."
-          inputsOutputs={{
-            inputs: [
-              'Merged Chip GDSII (.gds)',
-              'Golden LVS Netlist (.v / .cdl)',
-              'Foundry DRC / LVS / Antenna Rule Deck (SKY130)',
-            ],
-            outputs: [
-              'DRC Marker Database (0 errors required for tape-out)',
-              'LVS Netlist Graph Isomorphism Report',
-              'Antenna Ratio Audit & Diode/Jumper Fix Log',
-            ],
-          }}
-          tools={{
-            category: 'Physical Verification Suite (DRC, LVS, and electrical rule checks)',
-            openSource: 'Magic, KLayout DRC, Netgen (LVS), OpenROAD Antenna Checker',
-            commercialExamples: 'Calibre (Siemens), Pegasus (Cadence), IC Validator (Synopsys)',
-          }}
-          realResults="Exact polygon-level error markers (x, y coordinates + rule ID), LVS device/net match tables, and metal-to-gate antenna ratio tables. Tape-out requires zero unresolved errors."
-        />
-      )}
 
       {/* Section 1: Interactive SKY130 DRC Grid */}
       {page.slug === 'drc' && (
@@ -783,13 +758,78 @@ export function PhysicalVerificationPage({
                 </div>
 
                 <div className="ds-note mt-4 text-xs leading-relaxed">
-                  OpenROAD&apos;s detailed router checks and reports routing DRC on standard-cell metal tracks. Full
-                  tape-out signoff always runs an independent foundry deck as well (Magic / KLayout
-                  DRC + Netgen LVS on the merged GDSII), which also covers every polygon inside the cells.
+                  A router checks its own abstract routing rules as it wires standard cells. Full tapeout signoff
+                  always runs the foundry&apos;s independent DRC, LVS, and antenna decks on the final merged mask
+                  polygons, covering every transistor and metal shape inside macros, cells, and top-level fill.
                 </div>
               </div>
             </div>
           </LabFrame>
+
+          <IndustryStandards
+            intro="Physical verification compares the final mask polygon file against the golden transistor-level schematic."
+            standards={[
+              {
+                name: 'OASIS & GDSII',
+                format: '.oas, .gds',
+                role: 'Final merged physical mask layout',
+                contains: (
+                  <p>
+                    Complete polygon geometry for every diffusion, polysilicon, contact, via, and metal layer across
+                    all cells, macros, I/O pads, and metal fill, serving as the exact layout checked by DRC, LVS, and
+                    antenna decks.
+                  </p>
+                ),
+                writtenBy: 'Stream-out & full-chip mask merge',
+                readBy: 'DRC / LVS / Antenna signoff tools and the foundry',
+              },
+              {
+                name: 'CDL / SPICE & Gate Verilog',
+                format: '.cdl, .sp, .v',
+                role: 'Golden LVS schematic reference',
+                contains: (
+                  <p>
+                    Transistor-level circuit description (linking the structural gate Verilog netlist with each
+                    standard cell&apos;s CDL/SPICE transistor subcircuit) against which LVS compares the layout
+                    extracted from mask polygons.
+                  </p>
+                ),
+                writtenBy: 'Place and route (final netlist) + library team (CDL)',
+                readBy: 'LVS graph-isomorphism checkers',
+              },
+            ]}
+            notStandardized="Foundry DRC, LVS, ERC, and antenna rule decks (such as SVRF/TVF scripts), violation marker databases, and formal waiver databases are proprietary to each foundry and verification vendor."
+          />
+
+          <DependsOnThis
+            intro="Zero unresolved DRC, LVS, and antenna errors is a hard prerequisite for releasing masks to the foundry."
+            items={[
+              {
+                consumer: 'Tapeout & mask shop',
+                reads: 'Clean signoff verification reports certifying the merged OASIS/GDSII is manufacturable and wired right.',
+                rerun: 'Even a tiny metal-fix ECO requires re-merging polygons and rerunning DRC, LVS, and antenna checks.',
+              },
+              {
+                consumer: 'Foundry incoming check',
+                reads: 'The exact same foundry rule decks independently rerun on the delivered OASIS/GDSII before making masks.',
+                rerun: 'Any discrepancy between designer signoff and foundry incoming DRC halts mask fabrication.',
+              },
+            ]}
+          />
+
+          <WordsYoullHear
+            intro="Physical verification terms you will hear in the final days before tapeout."
+            terms={[
+              { term: 'DRC', said: '"Design Rule Check"', meaning: 'Verifying every polygon width, spacing, enclosure, density, and coloring rule against the foundry rule deck.' },
+              { term: 'LVS', said: '"Layout Versus Schematic"', meaning: 'Extracting transistors and wires back out of mask polygons and proving the connectivity graph matches the golden netlist.' },
+              { term: 'ERC', said: '"Electrical Rule Check"', meaning: 'Checks alongside LVS catching floating wells, unconnected substrates, or missing tie-down taps.' },
+              { term: 'Antenna rule', said: '"process antenna effect"', meaning: 'Foundry limit on metal-area-to-gate-oxide ratio preventing plasma-etch charge from puncturing transistor gates.' },
+              { term: 'Metal jumper / antenna diode', meaning: 'Breaking a long lower-layer wire briefly onto a higher layer, or adding a protective diode near the gate, to fix antenna errors.' },
+              { term: 'CDL', said: '"Circuit Description Language"', meaning: 'SPICE-like transistor-level netlist format used as the golden schematic input to LVS.' },
+              { term: 'Density / CMP fill', meaning: 'Foundry minimum/maximum metal coverage rules per window ensuring chemical-mechanical polishing stays flat.' },
+              { term: 'DRC waiver', meaning: 'Formal written foundry or signoff sign-off documenting an approved exception (for example, inside an analog seal ring).' },
+            ]}
+          />
         </section>
       )}
 

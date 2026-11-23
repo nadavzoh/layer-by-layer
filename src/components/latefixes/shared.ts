@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const LATE_FIXES_TOPIC = findTopic('late-fixes');
-export const [CHANGE_PAGE, REPAIR_PAGE, RERUNS_PAGE] = LATE_FIXES_TOPIC.pages;
+export const [CHANGE_PAGE, REPAIR_PAGE] = LATE_FIXES_TOPIC.pages;
 
 export interface LateFixesPageProps {
   completedChapters: Set<string>;

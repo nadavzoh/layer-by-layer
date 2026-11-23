@@ -209,7 +209,7 @@ function GateFindings({ sweeps, library }: { sweeps: GateSweepsData; library: Ce
           The cell library records the same delay in a table, shown under each reading. The two were produced
           independently, the library from the foundry's characterization of the complete cell layout and this
           one from the bare transistor netlist, and they agree to within {Math.ceil(worstGap * 100)} percent.
-          The last page of this topic opens that table.
+          The last page of this topic covers how Liberty files store those delay tables for every gate in the library.
         </p>
       </section>
 

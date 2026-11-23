@@ -6,12 +6,12 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import { PathTimeline, TIMELINE_SWATCHES, type SegmentKind, type TimelineRow } from '../components/corners/PathTimeline';
 import { INK } from '../design-system';
 import {
   CORNERS_PAGE,
   CORNER_ORDER,
-  TIMING_FILES_PAGE,
   TIMING_TOPIC,
   VARIATION_PAGE,
   byId,
@@ -427,7 +427,6 @@ function SlackByCornerTable({ data }: { data: CornersDesignData }) {
 
 function CornerFindings({ data }: { data: CornersDesignData }) {
   const ss = corner(data, 'ss');
-  const tt = corner(data, 'tt');
   const inv = data.samples.find((s) => s.id === 'inv');
   const flop = data.samples.find((s) => s.id === 'clk2q');
   const core = byId(data, 'riscv32i');
@@ -519,11 +518,9 @@ function CornerFindings({ data }: { data: CornersDesignData }) {
         </p>
         <p className={PROSE}>
           Timing must pass in every mode at every corner. One mode with one cell corner and one wire corner is
-          called a scenario, a view or, in the timer used here, a scene. Three modes, three cell corners and
-          three wire corners already make 27, and real lists are longer. That is where "timed dozens of times"
-          comes from, and why the setup that lists the scenarios is a file teams guard carefully. The three
-          designs of this course have one mode each, named {data.source.mode} in the script on the last page of
-          this topic, so they have {data.corners.length} scenes: {tt.scene} and its two neighbours.
+          called a scenario, a view, or a scene. Three modes, three cell corners, and three wire corners already
+          make 27 scenarios, and production SoC lists are longer. That is why multi-mode multi-corner (MCMM)
+          setup is guarded closely by signoff teams.
         </p>
         <p className={PROSE}>
           Not every combination can be the worst one, and running all of them costs machines and days. Teams
@@ -843,159 +840,124 @@ function MarginLab({ data }: { data: CornersDesignData }) {
   );
 }
 
-function DerateTable({ data }: { data: CornersDesignData }) {
-  const picks = [0, 5, 10];
-  const checks: { id: TimingCheckId; label: string }[] = [
-    { id: 'hold', label: 'Worst hold slack, fast corner' },
-    { id: 'setup', label: 'Worst setup slack, slow corner' },
-  ];
-  return (
-    <div className="ds-sheet mt-6 max-w-5xl overflow-x-auto">
-      <table className="w-full min-w-[820px] border-collapse text-left">
-        <caption className={CAPTION}>Worst slack of each whole design under a flat derate, in ns, with shared-path pessimism removed</caption>
-        <thead>
-          <tr className={HEAD_ROW}>
-            <th scope="col" rowSpan={2} className="px-5 py-2.5 align-bottom font-bold">Design</th>
-            {checks.map((k) => (
-              <th key={k.id} scope="colgroup" colSpan={picks.length} className="border-l-[1.5px] border-ds-line px-4 py-2.5 text-center font-bold">
-                {k.label}
-              </th>
-            ))}
-          </tr>
-          <tr className={HEAD_ROW}>
-            {checks.flatMap((k) =>
-              picks.map((p, i) => (
-                <th key={`${k.id}-${p}`} scope="col" className={`px-4 py-2.5 text-right font-bold ${i === 0 ? 'border-l-[1.5px] border-ds-line' : ''}`}>
-                  {p === 0 ? 'None' : `${p}%`}
-                </th>
-              )),
-            )}
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {data.designs.map((d) => (
-            <tr key={d.id}>
-              <th scope="row" className="px-5 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">{d.designName}</th>
-              {checks.flatMap((k) =>
-                picks.map((p, i) => {
-                  const step = d.variation[k.id].steps.find((s) => s.pct === p);
-                  return (
-                    <td key={`${k.id}-${p}`} className={`${NUM} ${i === 0 ? 'border-l-[1.5px] border-ds-line' : ''}`}>
-                      {step ? `${step.removed.worst >= 0 ? '+' : ''}${step.removed.worst.toFixed(3)}` : ''}
-                    </td>
-                  );
-                }),
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function MarginFindings({ data }: { data: CornersDesignData }) {
-  const gcd = byId(data, 'gcd');
-  const core = byId(data, 'riscv32i');
-  const at = (d: CornersDesign, check: TimingCheckId, pct: number) => d.variation[check].steps.find((s) => s.pct === pct) ?? d.variation[check].steps[0];
-  const coreHold0 = at(core, 'hold', 0);
-  const coreHold5 = at(core, 'hold', 5);
-  const coreSetup0 = at(core, 'setup', 0);
-  const coreSetup5 = at(core, 'setup', 5);
-  const gcdHold5 = at(gcd, 'hold', 5);
-  const gcdParts = pathParts(gcdHold5.path);
+function MarginFindings() {
   return (
     <>
       <section className="mt-12">
-        <SectionHeading>Two copies are never the same</SectionHeading>
+        <SectionHeading>Two copies on the same die are never identical</SectionHeading>
         <p className={PROSE}>
-          A corner moves the whole chip one way: every cell slow, or every cell fast. Inside one chip there is
-          a second, smaller spread. Two copies of the same buffer, a few rows apart, differ because their
-          transistors did not print identically, because one sits where the supply has sagged a little further,
-          and because one is next to something hot. This is on-chip variation, usually shortened to OCV.
+          A PVT corner shifts the entire die together: every gate slow, or every gate fast. Inside a single chip
+          there is a second spread called <strong className="text-ds-ink">on-chip variation (OCV)</strong>: two
+          identical cells a few rows apart still differ slightly in gate length, local voltage drop, and local
+          temperature. Because timing compares a launch path against a capture path, signoff must assume one side
+          leans slightly fast while the other leans slightly slow.
         </p>
         <p className={PROSE}>
-          It matters because every timing check compares two things. If the launching side is a little slower
-          than the library says and the capturing side a little faster, a path that passes at the corner fails
-          on silicon. The timer cannot know which way each cell leans, so it assumes the worst lean for each
-          side of each check.
+          To avoid punishing cells that both clocks physically share, the timer computes{' '}
+          <strong className="text-ds-ink">CPPR / CRPR</strong> (common-path / clock-reconvergence pessimism removal),
+          giving back the impossible delay split on shared clock buffers. Teams also subtract{' '}
+          <strong className="text-ds-ink">clock uncertainty</strong> from every check to reserve room for PLL clock
+          jitter and pre-CTS skew estimates.
         </p>
       </section>
 
-      <section className="mt-12">
-        <SectionHeading>Derates</SectionHeading>
-        <p className={PROSE}>
-          The simplest way to say this to a timer is a pair of factors, one for delays that must be early and
-          one for delays that must be late. They are called derates, and the lab above applies them to one
-          check. Applied to whole designs:
+      <DeepDive
+        title="From flat OCV derates to statistical POCV/LVF and CPPR"
+        summary="Why flat percentage margins over-penalize long paths, and how modern statistical signoff adds variation along a path."
+      >
+        <p>
+          A flat OCV derate (for example, +5% late and -5% early on every cell) scales delay linearly with depth: a
+          40-stage path pays 20 times the margin of a 2-stage path. In real silicon, random transistor variations
+          partially cancel across many stages (scaling roughly with the square root of depth,{' '}
+          <span className="font-ds-mono font-bold text-ds-ink">sqrt(N)</span>, rather than{' '}
+          <span className="font-ds-mono font-bold text-ds-ink">N</span>).
         </p>
-        <DerateTable data={data} />
-        <p className={`${PROSE} !mt-5`}>
-          A derate costs in proportion to the delay it is applied to. The hold slack of the processor core
-          falls by {ps(coreHold0.removed.worst - coreHold5.removed.worst)} at 5%, because hold paths are short.
-          Its setup slack at the slow corner falls by {ps(coreSetup0.removed.worst - coreSetup5.removed.worst)},
-          because the slowest path is long and every cell on it is stretched. Margins of a few percent are
-          paid for in clock frequency.
+        <p>
+          <strong className="text-ds-ink">AOCV</strong> (Advanced OCV) softens the derate using depth-and-distance
+          lookup tables. Modern nodes go further with <strong className="text-ds-ink">POCV</strong> (Parametric OCV),
+          backed by <strong className="text-ds-ink">LVF</strong> (Liberty Variation Format): every cell timing arc
+          carries a statistical standard deviation <span className="font-ds-mono font-bold text-ds-ink">sigma</span>,
+          and the timer combines independent stages in root-sum-square (RSS) while still applying CPPR so shared
+          clock buffers never contribute contradictory early/late variation.
         </p>
-      </section>
+      </DeepDive>
 
-      <section className="mt-12">
-        <SectionHeading>The shared clock path</SectionHeading>
-        <p className={PROSE}>
-          Derating both sides of a check makes the timer contradict itself wherever the two sides pass through
-          the same cell. In gcd, the check in the lab has a flip-flop capturing its own output, so the launch
-          clock and the capture clock are the same edge at the same pin. With a 5% derate the timer still
-          computes two arrival times for it, {ps(gcdParts.launchAt)} and {ps(gcdParts.captureAt - gcdParts.captureEdge)},
-          and then gives the {ps(gcdParts.pessimism)} between them back.
-        </p>
-        <p className={PROSE}>
-          The correction has several names for the same thing: clock reconvergence pessimism removal, common
-          path pessimism removal, CRPR, CPPR. It is why the shape of the{' '}
-          <Link to="/learn/clock-tree/tree" className={INLINE_LINK}>
-            clock tree
-          </Link>{' '}
-          matters beyond skew. Two flip-flops that share most of their clock path lose little to derates. Two
-          that part ways at the root carry the full margin on every buffer.
-        </p>
-      </section>
+      <IndustryStandards
+        intro="Static timing signoff combines four industry-standard files across every active mode and corner."
+        standards={[
+          {
+            name: 'Liberty (NLDM / CCS / LVF)',
+            format: '.lib',
+            role: 'Multi-corner cell delay & variation models',
+            contains: (
+              <p>
+                Pin-to-pin delay, output slew, and setup/hold constraint tables characterized per PVT corner (slow,
+                typical, fast), extended with current-source waveforms (CCS/ECSM) and statistical sigma tables (LVF)
+                on advanced nodes.
+              </p>
+            ),
+            writtenBy: 'Standard-cell & macro library teams',
+            readBy: 'Synthesis, place and route, static timing signoff',
+          },
+          {
+            name: 'SDC',
+            format: '.sdc',
+            role: 'Mode-specific timing constraints',
+            contains: (
+              <p>
+                Clock definitions, propagated clock directives, uncertainty/jitter budgets, I/O boundary delays, and
+                false/multicycle path exceptions for each functional and test mode.
+              </p>
+            ),
+            writtenBy: 'RTL design, DFT, and top-level integration',
+            readBy: 'Static timing analysis across every operating mode',
+          },
+          {
+            name: 'SPEF & Gate Verilog',
+            format: '.spef, .v',
+            role: 'Final netlist & multi-corner RC parasitics',
+            contains: (
+              <p>
+                The post-route structural netlist paired with extracted distributed R and C networks for each metal
+                RC corner so every wire delay and slew degradation is computed from physical geometry.
+              </p>
+            ),
+            writtenBy: 'Place and route (.v) and parasitic extraction (.spef)',
+            readBy: 'Static timing and signal-integrity signoff',
+          },
+        ]}
+        notStandardized="Multi-mode multi-corner (MCMM) scenario setup scripts, derate recipes, timing report text formats (WNS/TNS path dumps), and timing waiver tracking files are tool- and company-specific."
+      />
 
-      <section className="mt-12">
-        <SectionHeading>Clock uncertainty</SectionHeading>
-        <p className={PROSE}>
-          Derates scale delays. One more margin is a plain subtraction. The clock edge itself does not arrive
-          at perfectly even intervals: its source jitters, so one cycle can be a little shorter than the last.
-          The constraints state this as clock uncertainty, in time units, separately for setup and hold, and the
-          timer takes it straight off the slack of every check on that clock. Teams often add a little more on
-          top as margin in hand.
-        </p>
-        <p className={PROSE}>
-          Before the clock tree is built, the same setting does a second job: it stands in for the skew that
-          the tree will have. After the tree is built that part is removed, because the real skew is now in
-          the clock paths.
-        </p>
-      </section>
+      <DependsOnThis
+        intro="Static timing signoff is the primary speed gate of a digital chip; failing endpoints drive late fixes or RTL changes."
+        items={[
+          {
+            consumer: 'Late fixes (ECO)',
+            reads: 'Exact failing setup and hold paths across all scenarios so targeted cell swaps or delay buffers fix one corner without breaking another.',
+            rerun: 'Every timing ECO must re-extract parasitics and rerun full MCMM timing signoff.',
+          },
+          {
+            consumer: 'Chip-level integration',
+            reads: 'Extracted Timing Models (ETMs) or Interface Logic Models (ILMs) summarizing block boundary timing.',
+            rerun: 'Closing block timing enables clean top-level timing assembly across blocks.',
+          },
+        ]}
+      />
 
-      <section className="mt-12">
-        <SectionHeading>Beyond one number</SectionHeading>
-        <p className={PROSE}>
-          A flat derate treats a path of two cells and a path of forty alike. That is too harsh on the long
-          one: random differences between cells partly cancel along a path, so forty cells are never all at
-          their worst together. Later methods take this into account. One gives the timer a table of derates by
-          the number of cells on the path and the distance it covers, known as AOCV. A newer one puts the
-          spread of every cell into the library itself, as a statistical value next to each delay, and lets
-          the timer add them up properly along each path. That is known as POCV, and the library format that
-          carries it as LVF.
-        </p>
-        <p className={PROSE}>
-          On modern processes the statistical form is the normal one, and the flat derate of this page is
-          what it replaced. The SKY130 libraries carry no such data, so this course can show only the flat
-          form.{' '}
-          <Link to={TIMING_FILES_PAGE.path} className={NEXT_LINK}>
-            Next: read the scenes, the margins and the report
-            <ArrowRight className="h-4 w-4" strokeWidth={2} />
-          </Link>
-        </p>
-      </section>
+      <WordsYoullHear
+        intro="Static timing and variation terms you will hear in every signoff review."
+        terms={[
+          { term: 'STA', said: '"static timing"', meaning: 'Graph-based timing verification checking every register-to-register path mathematically without simulation vectors.' },
+          { term: 'WNS / TNS', said: '"worst / total negative slack"', meaning: 'Headline timing health: the single worst failing path (WNS) and the sum of all failing endpoint slacks (TNS).' },
+          { term: 'PVT corner', said: '"SS / TT / FF"', meaning: 'Process, voltage, and temperature combination bracketing slowest and fastest manufactured silicon.' },
+          { term: 'MCMM / scenario / view', meaning: 'One operating mode paired with one PVT cell corner and one metal RC corner.' },
+          { term: 'OCV / AOCV / POCV', meaning: 'On-chip variation margins, evolving from flat percentage derates to depth-aware tables and per-cell statistical sigma.' },
+          { term: 'CPPR / CRPR', meaning: 'Common-path pessimism removal: cancelling contradictory early/late derates on clock buffers shared by launch and capture.' },
+          { term: 'Clock uncertainty', meaning: 'Explicit time margin subtracted for clock source jitter (and pre-CTS skew estimates).' },
+          { term: 'Timing waiver', meaning: 'Documented signoff sign-off accepting a verified harmless violation (such as an asynchronous path) with written justification.' },
+        ]}
+      />
     </>
   );
 }
@@ -1009,16 +971,16 @@ export function TimingVariationPage({ completedChapters, onChapterCompleted }: T
       completedChapters={completedChapters}
       lead={
         <p>
-          Corners cover what differs from chip to chip. They assume that inside one chip every copy of a cell
-          behaves exactly like the library entry. It does not. This page adds the margins that cover the
-          difference, on one real check, and shows what each costs.
+          Corners cover chip-to-chip variation; on-chip variation margins cover differences between neighboring gates
+          on the very same die. Step through derates and shared-path pessimism removal below, then review the
+          industry-standard files behind timing signoff.
         </p>
       }
     >
       {data ? (
         <>
           <MarginLab data={data} />
-          <MarginFindings data={data} />
+          <MarginFindings />
         </>
       ) : (
         <LoadingNote error={error} what="corner data" />

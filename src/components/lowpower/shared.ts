@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const POWER_TOPIC = findTopic('low-power');
-export const [GATING_PAGE, DOMAINS_PAGE, CELLS_PAGE, FILES_PAGE] = POWER_TOPIC.pages;
+export const [GATING_PAGE, DOMAINS_PAGE, CELLS_PAGE] = POWER_TOPIC.pages;
 
 export interface PowerPageProps {
   completedChapters: Set<string>;

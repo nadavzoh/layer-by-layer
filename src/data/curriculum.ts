@@ -775,4 +775,35 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     definition: 'Gradual slowing of transistors over a 5 to 10-year product lifetime from heat and voltage stress (chiefly BTI and HCI). Designers budget an aging guardband of extra Day-1 setup slack so chips still meet speed at end of life.',
     category: 'Chip & Signoff Basics',
   },
+  {
+    term: 'UPF (IEEE 1801)',
+    shortForm: 'Unified Power Format',
+    definition: 'Industry-standard file declaring power domains, supply voltages, power switches, isolation clamps, level shifters, and retention registers separately from functional RTL.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'SAIF & VCD',
+    definition: 'Switching activity files emitted by RTL or gate simulation for dynamic power and IR-drop signoff. SAIF stores compact per-net toggle counts and duty cycles; VCD records full cycle-by-cycle transition timestamps.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'STIL (IEEE 1450) & WGL',
+    definition: 'Industry-standard test pattern interchange formats bridging ATPG software and automated test equipment (ATE), encoding tester pin waveforms, scan shift cycles, capture pulses, and expected pass/fail responses.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'CCS / ECSM & LVF',
+    definition: 'Modern Liberty extensions beyond basic NLDM delay tables: Composite Current Source (CCS) and ECSM model nonlinear driver currents against resistive wires, while Liberty Variation Format (LVF) adds statistical delay/slew distributions for variation-aware signoff.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'DSPF (Detailed Standard Parasitic Format)',
+    definition: 'Transistor-level parasitic RC netlist format preserving exact sub-node coordinates and device connections for SPICE analog simulation, critical clock/custom paths, and detailed EM/IR analysis.',
+    category: 'Chip & Signoff Basics',
+  },
+  {
+    term: 'CDL (Circuit Description Language)',
+    definition: 'SPICE-like transistor-level netlist format derived from the gate netlist and standard-cell schematics, serving as the schematic reference input to Layout Versus Schematic (LVS) signoff.',
+    category: 'Chip & Signoff Basics',
+  },
 ];

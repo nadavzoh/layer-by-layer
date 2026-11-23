@@ -20,7 +20,6 @@ function pageOf(slug: string) {
 
 export const CORNERS_PAGE = pageOf('corners');
 export const VARIATION_PAGE = pageOf('variation');
-export const TIMING_FILES_PAGE = pageOf('files');
 
 export interface TimingPageProps {
   completedChapters: Set<string>;

@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const TEST_TOPIC = findTopic('test');
-export const [WHY_PAGE, SCAN_PAGE, COST_PAGE, FILES_PAGE] = TEST_TOPIC.pages;
+export const [WHY_PAGE, SCAN_PAGE, COST_PAGE] = TEST_TOPIC.pages;
 
 export interface TestPageProps {
   completedChapters: Set<string>;

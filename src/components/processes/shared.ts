@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const PROCESS_TOPIC = findTopic('modern-processes');
-export const [FINS_PAGE, SCALING_PAGE, RULES_PAGE, TECH_FILE_PAGE] = PROCESS_TOPIC.pages;
+export const [FINS_PAGE, SCALING_PAGE, RULES_PAGE] = PROCESS_TOPIC.pages;
 
 export interface ProcessPageProps {
   completedChapters: Set<string>;

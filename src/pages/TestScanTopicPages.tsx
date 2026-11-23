@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import type { ScanBuild, ScanDesign, TestData } from '../types/chip';
+import type { ScanDesign, TestData } from '../types/chip';
 import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import {
   CAPTION,
   Choice,
@@ -26,7 +27,7 @@ import {
   type StepText,
 } from '../components/course/LabParts';
 import { CHAIN_SWATCHES, CoreChainMap, GcdChainMap } from '../components/test/ChainMaps';
-import { COST_PAGE, FILES_PAGE, SCAN_PAGE, TEST_TOPIC, growth, scanDesign, share, useTest, type TestPageProps } from '../components/test/shared';
+import { COST_PAGE, SCAN_PAGE, TEST_TOPIC, growth, scanDesign, share, useTest, type TestPageProps } from '../components/test/shared';
 
 /* -------------------------------------------------------------------------- */
 /* 02  Scan chains                                                             */
@@ -410,7 +411,8 @@ function ScanFindings({ data }: { data: TestData }) {
         <p className={PROSE}>
           A chain can also be wired earlier, in synthesis, before any cell has a place. It then has to be taken
           apart and wired again once the cells are placed, which is why a layout file has a section that lists
-          the chains for the place and route tool. The last page of this topic reads that section.
+          the chains for the place and route tool; the next page measures scan's area and timing costs alongside the
+          STIL/WGL and DEF SCANCHAINS handoff files.
         </p>
       </section>
 
@@ -634,93 +636,113 @@ function CostLab({ data }: { data: TestData }) {
   );
 }
 
-function hold(b: ScanBuild): string {
-  return `${b.holdSlackNs.toFixed(2)} ns`;
-}
-
 function CostFindings({ data }: { data: TestData }) {
-  const gcd = scanDesign(data, 'gcd');
   const core = scanDesign(data, 'core');
   const [corePlain, coreScan] = core.builds;
-  const check = data.check;
-  const gcdPins = data.faults.inputPins + 1;
   return (
     <>
       <section className="mt-14">
-        <SectionHeading>A switch on every path</SectionHeading>
+        <SectionHeading>A switch on every path and a race on every chain hop</SectionHeading>
         <p className={PROSE}>
-          The switch in a scan flip-flop sits between the logic and the storage, so every path in the design now
-          ends with it, in a test or out of one. The library charges for it as setup time, the time data must
-          arrive before the clock edge. At the end of the slowest path of the processor core that was{' '}
-          {corePlain.librarySetupNs.toFixed(2)} ns for the plain flip-flop and is {coreScan.librarySetupNs.toFixed(2)} ns
-          for its scan version, under the conditions of that path.
+          A scan flip-flop puts a 2-to-1 multiplexer right in front of its storage latch, adding setup time on every
+          functional path ({corePlain.librarySetupNs.toFixed(2)} ns to {coreScan.librarySetupNs.toFixed(2)} ns on
+          this processor core) plus area for the larger flip-flops and scan-enable buffers.
         </p>
         <p className={PROSE}>
-          That is {(coreScan.librarySetupNs - corePlain.librarySetupNs).toFixed(2)} ns taken from a clock cycle
-          of {corePlain.clockNs} ns before any logic has run. A block that only just met its timing without scan
-          will not meet it with scan, which is why timing numbers taken before scan goes in are treated as
-          optimistic.
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>The shortest paths on the chip</SectionHeading>
-        <p className={PROSE}>
-          A hop of a scan chain runs from the output of one flip-flop straight to the scan input of the next,
-          with no logic between. Nothing on a chip is faster, and fast paths are the ones that fail hold: the new
-          value must not arrive before the old one has been stored. The{' '}
+          Meanwhile, each hop of a scan chain connects one flip-flop&apos;s output directly to the next flip-flop&apos;s
+          scan input with zero logic in between. Those direct hops are the fastest paths on the chip and prime
+          targets for{' '}
           <Link to="/learn/timing/setup-hold" className={INLINE_LINK}>
-            Timing
-          </Link>{' '}
-          topic covers the check.
-        </p>
-        <p className={PROSE}>
-          In both designs here the path with the least hold margin is now a hop of the chain. In the processor
-          core that margin went from {hold(corePlain)} to {hold(coreScan)}, where the tightest path that ends at
-          a data input has {(coreScan.dataHoldNs ?? 0).toFixed(2)} ns. It is still positive, so the flow added
-          nothing. Where the clock reaches the next flip-flop on a chain later than the one before, the margin
-          goes negative, and tools then put delay cells into the hop. Rows of such cells on scan paths are an
-          ordinary sight in a finished design.
+            hold violations
+          </Link>
+          ; real designs routinely insert hold-delay buffers along scan chains after CTS.
         </p>
       </section>
 
       <section className="mt-14">
-        <SectionHeading>One pin that makes it a different circuit</SectionHeading>
+        <SectionHeading>Separate timing modes and LEC pin constraints</SectionHeading>
         <p className={PROSE}>
-          With scan enable at 0 the chip is the design. With scan enable at 1 it is a set of shift registers. Every
-          tool that reasons about the design has to be told which of the two it is looking at, and here are two
-          that were not.
-        </p>
-        <p className={PROSE}>
-          The timer was given the constraints written for gcd before scan existed. They do not mention the scan
-          enable pin{gcd.enableTimed ? '.' : ', so no path through it was checked at all: asked for one, the timer found none to report.'}{' '}
-          A real constraint set says when scan enable changes, and has a second version for test, with the
-          slower clock that shifting uses. A design with scan is signed off in each of these modes.
-        </p>
-        <p className={PROSE}>
-          The flow also ends with an equivalence check of the finished netlist against the one synthesis wrote,
-          as in the{' '}
-          <Link to="/learn/equivalence/proof" className={INLINE_LINK}>
-            Equivalence
+          With <span className="font-ds-mono text-ds-ink">scan_en = 0</span> the chip executes functional logic;
+          with <span className="font-ds-mono text-ds-ink">scan_en = 1</span> it becomes a bank of shift registers.
+          Signoff therefore times the chip in separate modes (functional mode, slow shift mode, and at-speed capture
+          mode), and{' '}
+          <Link to="/learn/equivalence/miter" className={INLINE_LINK}>
+            Equivalence Checking (LEC)
           </Link>{' '}
-          topic. On the first build of gcd with scan it stopped the run with this:
-        </p>
-        <pre className="mt-4 max-w-4xl overflow-x-auto rounded-[10px] border-[1.5px] border-ds-line bg-ds-draft px-4 py-3 font-ds-mono text-[13px] leading-relaxed text-ds-ink">
-          <code>{check.message}</code>
-        </pre>
-        <p className={PROSE}>
-          The checker counts the places where values enter the logic: the {gcdPins} input pins and the{' '}
-          {data.faults.flops} flip-flops, {check.inputsBefore} in all. It found {check.inputsAfter} in the new
-          netlist, the two extra being scan in and scan enable, and refused to compare. Nothing was wrong with
-          the design. The usual answer is to tell the checker that scan enable is held at 0, under which the two
-          netlists compute the same thing. For the builds on these pages that last check was switched off.
-        </p>
-        <p className="mt-8">
-          <Link to={`/learn/${TEST_TOPIC.id}/${FILES_PAGE.slug}`} className={NEXT_LINK}>
-            Next: {FILES_PAGE.title} <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          constrains <span className="font-ds-mono text-ds-ink">scan_en = 0</span> so it can prove the
+          scan-inserted netlist still computes the exact original RTL function.
         </p>
       </section>
+
+      <IndustryStandards
+        intro="Design for Test links physical place and route directly to factory Automatic Test Equipment (ATE) via two standard handoffs."
+        standards={[
+          {
+            name: 'STIL & WGL',
+            format: '.stil (IEEE 1450), .wgl',
+            role: 'Manufacturing test patterns',
+            contains: (
+              <p>
+                Standard Test Interface Language (and Waveform Generation Language): pin definitions, shift/capture
+                clock timing waveforms, and thousands of scan input bitstreams paired with expected output responses
+                delivered to the factory tester.
+              </p>
+            ),
+            writtenBy: 'ATPG (Automatic Test Pattern Generation)',
+            readBy: 'Gate-level pattern verification & factory ATE test programs',
+          },
+          {
+            name: 'DEF SCANCHAINS & Test-Mode SDC',
+            format: '.def, .sdc',
+            role: 'Physical chain reordering & test timing',
+            contains: (
+              <p>
+                The <span className="font-ds-mono text-ds-ink">SCANCHAINS</span> section of DEF lets placement freely
+                reorder flip-flops inside each chain to minimize scan wirelength; separate test-mode SDC files define
+                shift and at-speed capture clocks for STA.
+              </p>
+            ),
+            writtenBy: 'DFT insertion (then reordered by placement)',
+            readBy: 'Placement, routing, static timing signoff, ATPG',
+          },
+        ]}
+        notStandardized="Scan-insertion scripts, embedded scan-compression codecs (EDT / OPMISR), ATPG fault-coverage logs, and ATE tester-specific binary pattern formats vary by vendor."
+      />
+
+      <DependsOnThis
+        intro="Test logic touches every flip-flop on the chip, creating tight handoffs with implementation, signoff, and manufacturing."
+        items={[
+          {
+            consumer: 'Placement & routing',
+            reads: 'DEF SCANCHAINS so placement can reorder flip-flops along short physical snakes instead of criss-crossing the die.',
+            rerun: 'Reordering changes scan connections in the netlist and DEF, so final ATPG runs only on the post-route netlist.',
+          },
+          {
+            consumer: 'Timing signoff & LEC',
+            reads: 'Test-mode SDCs (shift and capture clocks) and functional-mode LEC pin constraints (scan_en = 0).',
+            rerun: 'Any scan-chain hold fix or ECO must pass both functional and test-mode STA.',
+          },
+          {
+            consumer: 'Wafer sort & package test (ATE)',
+            reads: 'Final verified STIL/WGL patterns (plus memory BIST routines) to screen defective dies before shipping.',
+            rerun: 'Any late functional or scan netlist change requires regenerating and re-simulating manufacturing patterns.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Design-for-test terms you will hear from synthesis through factory bring-up."
+        terms={[
+          { term: 'DFT', said: '"Design for Test"', meaning: 'Extra on-chip structures (scan chains, BIST, boundary scan) built in so factory testers can screen defective silicon rapidly.' },
+          { term: 'Scan chain & scan flip-flop', meaning: 'Replacing flip-flops with muxed scan flip-flops stitched into shift registers so testers can load and read every internal state bit.' },
+          { term: 'Scan reordering', meaning: 'Letting placement re-sort flip-flops inside each scan chain by physical proximity to cut routing congestion and wirelength.' },
+          { term: 'ATPG', said: '"Automatic Test Pattern Generation"', meaning: 'Algorithmic generation of minimal bit patterns maximizing modeled fault coverage.' },
+          { term: 'Stuck-at vs. at-speed fault', meaning: 'Static defect holding a node at 0 or 1 vs. timing defect slowing a rising/falling transition past the functional clock edge.' },
+          { term: 'Scan compression', meaning: 'On-chip decompressor and compactor feeding hundreds of short internal scan chains from a few tester pins to cut test time.' },
+          { term: 'MBIST', said: '"Memory BIST"', meaning: 'Built-In Self-Test controllers placed next to SRAM macros to test millions of memory bitcells at speed.' },
+          { term: 'STIL / WGL & ATE', meaning: 'Standard test pattern formats translated into programs running on million-dollar factory Automatic Test Equipment.' },
+        ]}
+      />
     </>
   );
 }

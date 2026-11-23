@@ -1,20 +1,20 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import type { CornerId, LateFixesData, TimingReportPath } from '../types/chip';
+import type { LateFixesData, TimingReportPath } from '../types/chip';
 import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import { PathTimeline, TIMELINE_SWATCHES, type SegmentKind, type TimelineRow } from '../components/corners/PathTimeline';
-import { CORNER_ORDER, count, ns, pathParts, ps, shortName } from '../components/corners/shared';
+import { count, ns, pathParts, ps, shortName } from '../components/corners/shared';
 import { CHANGE_SWATCHES, ChangeCanvas, type ChangeView } from '../components/latefixes/ChangeCanvas';
 import { CANDIDATE_SWATCHES, CandidateBars } from '../components/latefixes/CandidateBars';
 import {
   CHANGE_PAGE,
   LATE_FIXES_TOPIC,
   REPAIR_PAGE,
-  RERUNS_PAGE,
   pathInstances,
   swappedCells,
   um,
@@ -25,9 +25,7 @@ import {
 
 const NEXT_LINK = 'inline-flex items-center gap-1.5 font-semibold text-ds-mint-deep underline';
 const INLINE_LINK = 'font-semibold text-ds-mint-deep underline';
-const NUM = 'px-4 py-3 text-right font-ds-mono text-[13px] tabular-nums text-ds-ink';
 const HEAD_ROW = 'border-b-[1.5px] border-ds-line font-ds-mono text-xs uppercase tracking-wide text-ds-muted';
-const CAPTION = 'border-b-[1.5px] border-ds-line bg-ds-draft px-5 py-3 text-left text-[14px] font-semibold text-ds-ink';
 
 function StepControls({ steps, index, onChange }: { steps: { id: string; label: string }[]; index: number; onChange: (index: number) => void }) {
   return (
@@ -102,10 +100,6 @@ function StepPanel({ index, total, text }: { index: number; total: number; text:
 
 function plural(n: number, one: string, many = `${one}s`): string {
   return `${count(n)} ${n === 1 ? one : many}`;
-}
-
-function signed(value: number, digits = 2): string {
-  return `${value >= 0 ? '+' : ''}${value.toFixed(digits)}`;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -693,192 +687,106 @@ function RepairLab({ data }: { data: LateFixesData }) {
   );
 }
 
-function SceneTable({ data }: { data: LateFixesData }) {
-  const label = (id: CornerId) => data.corners.find((c) => c.id === id)?.label ?? id;
-  const cell = (check: { worst: number; failing: number }, lead = false) => (
-    <td className={`${NUM} ${lead ? 'border-l-[1.5px] border-ds-line' : ''}`}>
-      <span className="font-bold">{signed(check.worst, 3)}</span>
-      <span className="mt-0.5 block font-ds-sans text-xs text-ds-muted">{check.failing === 0 ? 'none fail' : `${count(check.failing)} fail`}</span>
-    </td>
-  );
-  return (
-    <div className="ds-sheet mt-6 max-w-4xl overflow-x-auto">
-      <table className="w-full min-w-[680px] border-collapse text-left">
-        <caption className={CAPTION}>
-          Worst slack in ns with the {ns(data.request.periodAfterNs, 1)} clock, before and after the repair, in every scene
-        </caption>
-        <thead>
-          <tr className={HEAD_ROW}>
-            <th scope="col" rowSpan={2} className="px-5 py-2.5 align-bottom font-bold">
-              Scene
-            </th>
-            {['Setup', 'Hold'].map((k) => (
-              <th key={k} scope="colgroup" colSpan={2} className="border-l-[1.5px] border-ds-line px-4 py-2.5 text-center font-bold">
-                {k}
-              </th>
-            ))}
-          </tr>
-          <tr className={HEAD_ROW}>
-            {['setup', 'hold'].flatMap((k) =>
-              ['Before', 'After'].map((h, i) => (
-                <th key={`${k}-${h}`} scope="col" className={`px-4 py-2.5 text-right font-bold ${i === 0 ? 'border-l-[1.5px] border-ds-line' : ''}`}>
-                  {h}
-                </th>
-              )),
-            )}
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {CORNER_ORDER.map((c) => (
-            <tr key={c}>
-              <th scope="row" className="px-5 py-3 text-[14.5px] font-bold text-ds-ink">
-                {label(c)}
-              </th>
-              {cell(data.before.scenes[c].setup, true)}
-              {cell(data.after.scenes[c].setup)}
-              {cell(data.before.scenes[c].hold, true)}
-              {cell(data.after.scenes[c].hold)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function CounterTable({ data }: { data: LateFixesData }) {
-  const k = data.counter;
-  const rows: { label: string; worst: number; total: number; failing: number }[] = [
-    { label: 'Before', worst: k.before.worst, total: k.before.total, failing: k.before.failing },
-    { label: 'Expected by the timer', worst: k.change.predictedWorstNs, total: k.change.predictedTotalNs, failing: k.change.predictedFailing },
-    { label: 'Measured on the repaired layout', worst: k.after.worst, total: k.after.total, failing: k.after.failing },
-  ];
-  return (
-    <div className="ds-sheet mt-6 max-w-4xl overflow-x-auto">
-      <table className="w-full min-w-[680px] border-collapse text-left">
-        <caption className={CAPTION}>
-          {k.designName}, typical library, {ns(k.periodNs, 1)} clock: the same two scripts, {plural(k.change.list.length, 'swap')} proposed
-        </caption>
-        <thead>
-          <tr className={HEAD_ROW}>
-            <th scope="col" className="px-5 py-2.5 font-bold">
-              State
-            </th>
-            {['Worst slack, ns', 'Total negative slack, ns', 'Endpoints that fail'].map((h) => (
-              <th key={h} scope="col" className="px-4 py-2.5 text-right font-bold">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y-[1.5px] divide-ds-line">
-          {rows.map((r) => (
-            <tr key={r.label}>
-              <th scope="row" className="px-5 py-3 text-[14.5px] font-bold text-ds-ink">
-                {r.label}
-              </th>
-              <td className={NUM}>{r.worst.toFixed(3)}</td>
-              <td className={NUM}>{r.total.toFixed(1)}</td>
-              <td className={NUM}>
-                {count(r.failing)} of {count(k.before.endpoints)}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
 function RepairFindings({ data }: { data: LateFixesData }) {
-  const k = data.counter;
-  const hold = (c: CornerId) => data.after.scenes[c].hold.worst - data.before.scenes[c].hold.worst;
-  const holdShift = Math.max(...CORNER_ORDER.map((c) => Math.abs(hold(c))));
-  const tightest = CORNER_ORDER.reduce((a, b) => (data.after.scenes[b].hold.worst < data.after.scenes[a].hold.worst ? b : a));
-  const tightestLabel = (data.corners.find((c) => c.id === tightest)?.label ?? tightest).toLowerCase();
   const first = swappedCells(data)[0];
-  const far = k.moved.reduce<(typeof k.moved)[number] | undefined>(
-    (a, b) => (!a || Math.abs(b.shiftUm[0]) + Math.abs(b.shiftUm[1]) > Math.abs(a.shiftUm[0]) + Math.abs(a.shiftUm[1]) ? b : a),
-    undefined,
-  );
-  const farSwapped = far !== undefined && k.change.list.some((c) => c.instance === far.name);
-  const gain = k.change.predictedWorstNs - k.before.worst;
-  const result = k.after.worst - k.before.worst;
   return (
     <>
       <section className="mt-14">
-        <SectionHeading>Judged in every scene</SectionHeading>
+        <SectionHeading>Multi-corner balance and drive-strength cost</SectionHeading>
         <p className={PROSE}>
-          The repair was aimed at one path in one scene. It is judged on every endpoint in all of them, because
-          a change that helps one check can hurt another. Making a path faster is the obvious risk: it moves the
-          path towards a hold violation.
-        </p>
-        <SceneTable data={data} />
-        <p className={PROSE}>
-          Setup now passes in every scene. The hold slacks hardly moved:{' '}
-          {holdShift < 0.0005 ? 'none changed by as much as a picosecond' : `the largest change in any scene is ${ps(holdShift)}`}, and the
-          smallest of them, {ns(data.after.scenes[tightest].hold.worst, 2)} in the {tightestLabel} scene, was{' '}
-          {ns(data.before.scenes[tightest].hold.worst, 2)} before.
+          A late fix aimed at one slow setup path is always judged across every corner and mode. Speeding up a path
+          can push it into a fast-corner hold violation, and a stronger drive-strength cell is not always faster:
+          each swap grows cell width (here from {um(widthOf(first.box))} to {um(widthOf(first.after ?? first.box))}),
+          adds input capacitance to the gate driving it, and may displace neighboring cells if the row is full.
+          Hold violations are repaired in the opposite direction by inserting small delay buffers close to the
+          capturing flip-flop.
         </p>
       </section>
 
       <section className="mt-14">
-        <SectionHeading>What a stronger cell costs</SectionHeading>
+        <SectionHeading>When an ECO is the wrong tool, and what must rerun</SectionHeading>
         <p className={PROSE}>
-          Stronger is not a free choice, and the lab showed it twice. The strongest version of the adder was
-          slower than the weakest in this spot: a cell built to drive a heavy load carries larger transistors
-          of its own, and on a light net those cost more than they give. And every stronger cell has larger
-          input pins, so the cell in front of it slows down a little. The flip-flop that starts the path lost a
-          few picoseconds that way.
+          Engineering Change Orders close the last few percent of slack or patch an isolated late logic bug using
+          reserved spare cells. When hundreds of paths fail by a large fraction of the clock period, local swaps
+          only shuffle congestion around; the fix belongs back in RTL, constraints, or full place and route.
         </p>
         <p className={PROSE}>
-          It also costs area and power. Each swapped cell grew from {um(widthOf(first.box))} to{' '}
-          {um(widthOf(first.after ?? first.box))} wide. That is why a flow does not start with every cell at
-          full strength, and why a repair picks cells one by one.
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>When a late fix is the wrong tool</SectionHeading>
-        <p className={PROSE}>
-          {k.designName} left the flow with {count(k.before.failing)} of {count(k.before.endpoints)} endpoints
-          failing at the typical library, the worst by {ns(-k.before.worst)}. That is a tenth of its{' '}
-          {ns(k.periodNs, 1)} clock. The same two scripts were run on it, unchanged.
-        </p>
-        <CounterTable data={data} />
-        <p className={PROSE}>
-          The timer proposed {plural(k.change.list.length, 'swap')} and expected to gain {ps(gain)}. Applied and
-          measured, the layout is {ps(Math.abs(result))} {result < 0 ? 'worse' : 'better'} than it was
-          {k.after.failing > k.before.failing ? `, and ${plural(k.after.failing - k.before.failing, 'more endpoint fails', 'more endpoints fail')}` : ''}.
-          {far && `One of the ${farSwapped ? 'swapped ' : ''}cells found no room where it stood and was placed ${um(Math.abs(far.shiftUm[0]) + Math.abs(far.shiftUm[1]), 1)} away.`}
-        </p>
-        <p className={PROSE}>
-          The flow's own repair steps had already worked on these paths before routing. What is left is logic
-          that is too deep for its clock, and no swap fixes that. Such a violation goes back to whoever owns
-          the RTL or the clock target, and the flow runs again. Telling the two cases apart early is most of the
-          skill: a late fix closes the last few percent, not the last tenth.
-        </p>
-      </section>
-
-      <section className="mt-14">
-        <SectionHeading>Hold repairs</SectionHeading>
-        <p className={PROSE}>
-          Setup is repaired by making a path faster. A hold violation is repaired the other way, by adding
-          delay: a buffer or a purpose-built delay cell on the short path, close to the flip-flop that
-          captures. Hold repairs are the most common late fix, because hold depends on clock skew, and skew is
-          only known exactly once{' '}
-          <Link to="/learn/clock-tree/skew" className={INLINE_LINK}>
-            the clock tree
+          Even a two-cell swap triggers a disciplined mini-signoff chain: incremental legalization and local
+          rerouting, re-extraction of updated SPEF parasitics, multi-corner STA + SI verification,{' '}
+          <Link to="/learn/equivalence/miter" className={INLINE_LINK}>
+            equivalence checking (LEC)
           </Link>{' '}
-          and the routing are final. None of the three designs of this course has a hold violation, so none is
-          shown here. The steps after the change are the same.
-        </p>
-        <p className={PROSE}>
-          <Link to={`/learn/${LATE_FIXES_TOPIC.id}/${RERUNS_PAGE.slug}`} className={NEXT_LINK}>
-            Next: the files of this change, and everything that had to run again <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
+          against golden RTL, and fresh DRC/LVS before stream-out.
         </p>
       </section>
+
+      <IndustryStandards
+        intro="An ECO patches the same standard handoff files produced by place and route rather than introducing a separate output format."
+        standards={[
+          {
+            name: 'Patched Netlist & DEF / DB',
+            format: '.v, .def / OA DB',
+            role: 'Updated circuit & incremental layout',
+            contains: (
+              <p>
+                The incrementally updated gate-level Verilog netlist (with resized cells, hold delay buffers, or
+                rewired spare cells) paired with the incrementally legalized and rerouted physical layout database.
+              </p>
+            ),
+            writtenBy: 'Physical implementation ECO flow',
+            readBy: 'Parasitic extraction, LEC, LVS, stream-out',
+          },
+          {
+            name: 'Re-extracted SPEF & Re-merged OASIS / GDSII',
+            format: '.spef, .oas, .gds',
+            role: 'Refreshed signoff & tapeout views',
+            contains: (
+              <p>
+                Freshly extracted wire R and C on the modified nets so timing signoff measures real post-ECO silicon
+                delay rather than pre-route predictions, followed by updated mask geometry for DRC/LVS and tapeout.
+              </p>
+            ),
+            writtenBy: 'Incremental extraction & stream-out',
+            readBy: 'Multi-corner STA, SI, DRC, LVS, and the foundry',
+          },
+        ]}
+        notStandardized="ECO change scripts (such as size_cell / insert_buffer Tcl commands), spare-cell selection recipes, metal-only ECO mask rules, and apply logs are vendor- and flow-specific."
+      />
+
+      <DependsOnThis
+        intro="Every ECO loops back through verification so a last-minute fix cannot introduce a hidden failure."
+        items={[
+          {
+            consumer: 'Equivalence checking (LEC)',
+            reads: 'Golden RTL (or patched functional ECO spec) vs. the post-ECO gate netlist.',
+            rerun: 'Proves sizing, buffering, or functional spare-cell rewiring did not accidentally break logic.',
+          },
+          {
+            consumer: 'Extraction, timing & noise signoff',
+            reads: 'Re-extracted SPEF from the incrementally rerouted layout across every corner.',
+            rerun: 'Confirms the measured post-ECO layout actually closed timing without creating new hold or crosstalk bugs.',
+          },
+          {
+            consumer: 'Physical verification (DRC / LVS)',
+            reads: 'Re-merged OASIS/GDSII polygons after local rerouting.',
+            rerun: 'Ensures local reroutes and moved cells remain DRC- and LVS-clean before tapeout.',
+          },
+        ]}
+      />
+
+      <WordsYoullHear
+        intro="Late-fix and ECO vocabulary you will hear during tapeout convergence."
+        terms={[
+          { term: 'ECO', said: '"Engineering Change Order"', meaning: 'A surgical late patch to a finished netlist and layout to avoid restarting full place and route.' },
+          { term: 'Timing ECO vs. functional ECO', meaning: 'Timing ECOs preserve exact logic (sizing, Vt swap, buffering); functional ECOs patch an RTL bug using spare gates.' },
+          { term: 'Metal-only ECO', said: '"base-frozen ECO"', meaning: 'A late fix made after base silicon masks are frozen, rewiring only upper metal layers to pre-placed spare cells.' },
+          { term: 'Spare cells / ECO cells', meaning: 'Extra unused logic gates sprinkled across the die during placement specifically to enable late metal-only bug fixes.' },
+          { term: 'Vt swap', said: '"same-footprint swap"', meaning: 'Swapping a cell to a faster (LVT) or less leaky (HVT) twin with identical size and pin locations so zero wires move.' },
+          { term: 'ECO legalization & incremental route', meaning: 'Locally nudging cells onto legal sites and ripping up/rerouting only touched nets while keeping 99% of the chip frozen.' },
+          { term: 'Signoff loop', meaning: 'The repeating cycle of signoff analysis -> ECO change list -> incremental layout -> re-extraction -> fresh signoff.' },
+          { term: 'Freeze / tapeout lock', meaning: 'Milestone where RTL and then base layers lock so only small verified ECOs are allowed before mask release.' },
+        ]}
+      />
     </>
   );
 }
@@ -892,9 +800,9 @@ export function LateFixesRepairPage({ completedChapters, onChapterCompleted }: L
       completedChapters={completedChapters}
       lead={
         <p>
-          The previous page applied a two-line change and counted what it touched. This page goes back one
-          step: how a repair is found, why most candidates make things worse, and how it is shown to have
-          worked. Then the same recipe on a design it cannot save.
+          How does a timing engine pick which few cells to swap without disturbing the rest of a finished layout,
+          and why do measured post-ECO numbers sometimes disagree with predictions? Walk through a real repair
+          candidate sweep and the verification loop every late fix must rerun.
         </p>
       }
     >

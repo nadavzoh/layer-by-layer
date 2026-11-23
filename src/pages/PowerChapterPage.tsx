@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, FileText } from 'lucide-react';
 import type { Layout2DData, ManifestData, PowerData } from '../types/chip';
 import { loadLayout2D, loadPower } from '../data/loader';
-import { DomainDossier } from '../components/DomainDossier';
 import { TopicShell } from '../components/TopicShell';
 import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 
 interface PowerChapterPageProps {
   pageSlug: string;
@@ -172,31 +172,6 @@ export function PowerChapterPage({
         ) : undefined
       }
     >
-
-      {isFirst && (
-        <DomainDossier
-          question="Does total chip power fit inside our thermal and battery budget, and does voltage drop across the power mesh stay small enough that every transistor still switches at full speed?"
-          flowPosition="Power is estimated early during synthesis and placement; formal Static and Dynamic IR-drop signoff runs after final routing and extraction once exact power straps, vias, and decap cells exist."
-          inputsOutputs={{
-            inputs: [
-              'Post-route DEF Power Grid & Vias (.def)',
-              'Extracted Wire Parasitics (.spef)',
-              'Cell Power Tables (.lib) & Switching Activity (.saif / .vcd)',
-            ],
-            outputs: [
-              'Power Breakdown Report (Internal, Switching, Leakage)',
-              '2D Spatial VDD/VSS IR-Drop Heat Map (mV)',
-              'Power-Grid Hotspot & Missing-Via Diagnostics',
-            ],
-          }}
-          tools={{
-            category: 'Power & Rail Integrity (IR-Drop) Signoff Analyzer',
-            openSource: 'OpenSTA (power) + PDNSim (embedded in OpenROAD)',
-            commercialExamples: 'RedHawk-SC (Ansys, now part of Synopsys), Voltus (Cadence), PrimePower (Synopsys)',
-          }}
-          realResults="Watt/milliwatt totals split by Sequential, Combinational, and Clock groups, paired with a spatial voltage-drop map highlighting the worst-case millivolt drop on the die."
-        />
-      )}
 
       {/* Section 1: Real SKY130 PDNSim 2D Spatial IR-Drop Heat Map */}
       {page.slug === 'ir-drop' && (
@@ -633,6 +608,96 @@ export function PowerChapterPage({
               </div>
             )}
           </LabFrame>
+
+          <DeepDive
+            title="CMOS power equations: V^2 scaling, leakage temperature, and V = IR"
+            summary="The three compact physics relationships driving every power and rail-integrity trade-off."
+          >
+            <p>
+              <strong className="text-ds-ink">Dynamic switching power</strong> scales as{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">P_dyn = alpha * C * V^2 * f</span>, where{' '}
+              <span className="font-ds-mono text-ds-ink">alpha</span> is switching activity per clock cycle,{' '}
+              <span className="font-ds-mono text-ds-ink">C</span> is switched wire and pin capacitance,{' '}
+              <span className="font-ds-mono text-ds-ink">V</span> is supply voltage, and{' '}
+              <span className="font-ds-mono text-ds-ink">f</span> is clock frequency. Cutting{' '}
+              <span className="font-ds-mono text-ds-ink">V</span> by 20% cuts dynamic power by 36%, which is why
+              voltage scaling (DVFS) gives far bigger savings than cutting frequency alone.
+            </p>
+            <p>
+              <strong className="text-ds-ink">Subthreshold leakage</strong> grows exponentially with temperature
+              and lower threshold voltage (<span className="font-ds-mono text-ds-ink">V_th</span>). Meanwhile, peak
+              switching bursts create both resistive{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">I * R</span> voltage drop across metal straps and
+              inductive <span className="font-ds-mono font-bold text-ds-ink">L * di/dt</span> droop across package
+              pins, which local decoupling capacitors (decaps) absorb.
+            </p>
+          </DeepDive>
+
+          <IndustryStandards
+            intro="Power and IR-drop signoff pair workload switching records with cell power tables and physical grid geometry."
+            standards={[
+              {
+                name: 'SAIF & VCD',
+                format: '.saif, .vcd',
+                role: 'Workload switching activity',
+                contains: (
+                  <p>
+                    <strong className="text-ds-ink">SAIF</strong> (Switching Activity Interchange Format) summarizes
+                    toggle counts and static 0/1 duty cycles for average power;{' '}
+                    <strong className="text-ds-ink">VCD</strong> (Value Change Dump, IEEE 1364) and compressed binary
+                    waveforms record cycle-by-cycle transitions needed for peak dynamic IR-drop snapshots.
+                  </p>
+                ),
+                writtenBy: 'RTL or gate-level simulation / emulation',
+                readBy: 'Power analyzers and dynamic IR-drop signoff engines',
+              },
+              {
+                name: 'Liberty, DEF & SPEF',
+                format: '.lib, .def, .spef',
+                role: 'Cell energy tables & physical power mesh',
+                contains: (
+                  <p>
+                    Liberty provides per-cell internal switching energy and state-dependent leakage tables; DEF
+                    provides the physical power straps, rails, vias, and decoupling cells; SPEF supplies signal wire
+                    capacitances.
+                  </p>
+                ),
+                writtenBy: 'Library team, place and route, parasitic extraction',
+                readBy: 'Power and rail-integrity signoff suites',
+              },
+            ]}
+            notStandardized="Vectorless activity propagation defaults, 2D IR-drop heat-map formats, power-grid resistance matrices, and signoff rail reports are tool-specific."
+          />
+
+          <DependsOnThis
+            intro="Power integrity ties directly back into timing speed, electromigration lifetime, and packaging."
+            items={[
+              {
+                consumer: 'Timing signoff (STA)',
+                reads: 'Worst-case IR-drop voltage sag (for IR-aware timing analysis), since lower local VDD slows gates down.',
+                rerun: 'Severe IR hotspots force timing re-checks at reduced local voltage or power-grid reinforcement.',
+              },
+              {
+                consumer: 'Reliability (EM) & thermal packaging',
+                reads: 'Branch current densities across power straps and total chip thermal dissipation (TDP).',
+                rerun: 'Exceeding thermal or EM limits requires power reduction, wider straps, or package redesign.',
+              },
+            ]}
+          />
+
+          <WordsYoullHear
+            intro="Power and rail-integrity terms you will hear during power signoff."
+            terms={[
+              { term: 'Dynamic vs. leakage power', meaning: 'Active power spent switching capacitances and short-circuit currents vs. static power leaking through off transistors.' },
+              { term: 'Internal vs. switching power', meaning: 'Dynamic power split into energy burned inside a gate during switching vs. energy charging external wires and receiver pins.' },
+              { term: 'Static vs. dynamic IR drop', meaning: 'Average DC voltage sag across the power grid vs. sharp transient voltage droop during simultaneous clock-edge switching.' },
+              { term: 'SAIF / VCD', meaning: 'Standard activity files recording average toggle rates (SAIF) or exact timestamped waveforms (VCD) from realistic workloads.' },
+              { term: 'Vectorless analysis', meaning: 'Estimating power and worst-case dynamic IR drop from statistical switching assumptions when real workload traces are unavailable.' },
+              { term: 'Decap cell', said: '"decoupling capacitor"', meaning: 'Filler cell containing a tiny capacitor between VDD and VSS that supplies instant local charge during switching spikes.' },
+              { term: 'DVFS', said: '"dynamic voltage & frequency scaling"', meaning: 'Lowering VDD and clock frequency together during light workloads to exploit V^2 power savings.' },
+              { term: 'PDN / rail analysis', meaning: 'Solving the resistor-capacitor mesh of power straps and vias to verify local VDD and ground bounce across the die.' },
+            ]}
+          />
         </section>
       )}
 

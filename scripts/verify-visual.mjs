@@ -42,26 +42,20 @@ const ROUTES = [
   '/learn/timing/slack',
   '/learn/timing/corners',
   '/learn/timing/variation',
-  '/learn/timing/files',
   '/learn/late-fixes/change-orders',
   '/learn/late-fixes/repair',
-  '/learn/late-fixes/reruns',
   '/learn/hierarchy/blocks',
   '/learn/hierarchy/macros',
   '/learn/hierarchy/budgets',
-  '/learn/hierarchy/handoffs',
   '/learn/modern-processes/fins',
   '/learn/modern-processes/scaling',
   '/learn/modern-processes/rules',
-  '/learn/modern-processes/tech-file',
   '/learn/low-power/clock-gating',
   '/learn/low-power/power-domains',
   '/learn/low-power/cell-choice',
-  '/learn/low-power/power-files',
   '/learn/test/why-test',
   '/learn/test/scan-chains',
   '/learn/test/test-cost',
-  '/learn/test/test-files',
   '/learn/tapeout/stream-out',
   '/learn/tapeout/masks',
   '/learn/tapeout/wafer-to-package',
@@ -621,29 +615,9 @@ async function main() {
     await page.waitForTimeout(150);
     await checkNoOverflow(page, '/learn/timing/variation setup (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '105-variation-full.png'), fullPage: true });
+    console.log('Captured 100 to 105 corner and variation screenshots');
 
-    await page.goto(`${BASE_URL}/learn/timing/files`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.screenshot({ path: path.join(OUT_DIR, '106-scenes-script.png') });
-    await page.getByRole('tab', { name: 'The timing report', exact: true }).click();
-    await page.waitForTimeout(200);
-    await page.getByRole('button', { name: /clock reconvergence pessimism/ }).first().click();
-    await page.waitForTimeout(200);
-    if ((await page.getByRole('heading', { name: 'The shared clock path, given back', exact: true }).count()) !== 1) {
-      errors.push('Timing file viewer did not explain the pessimism line of the report');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '107-scenes-report.png') });
-    await page.getByRole('tab', { name: 'A library header', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/timing/files A library header (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '108-scenes-liberty.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/timing/files (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '109-scenes-files-full.png'), fullPage: true });
-    console.log('Captured 100 to 109 corner and variation screenshots');
-
-    // 8j. Late Fixes topic (3 pages: one change through the layout, the repair in the timer, the files and reruns)
+    // 8j. Late Fixes topic (2 streamlined pages: one change through the layout, the repair + ECO signoff)
     await page.goto(`${BASE_URL}/learn/late-fixes/change-orders`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
@@ -683,26 +657,9 @@ async function main() {
     await checkNoOverflow(page, '/learn/late-fixes/repair measured (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '115-repair-measured.png') });
     await page.screenshot({ path: path.join(OUT_DIR, '116-repair-full.png'), fullPage: true });
+    console.log('Captured 110 to 116 late fix screenshots');
 
-    await page.goto(`${BASE_URL}/learn/late-fixes/reruns`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('tab', { name: 'The change list', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('replace_cell _28_ sky130_fd_sc_hd__fa_2').count()) < 1) {
-      errors.push('Late fix files: the change list tab should show the first line of the change list');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '117-reruns-change-list.png') });
-    await page.getByRole('tab', { name: 'The log', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/late-fixes/reruns The log (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '118-reruns-log.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/late-fixes/reruns (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '119-reruns-full.png'), fullPage: true });
-    console.log('Captured 110 to 119 late fix screenshots');
-
-    // 8k. Big Chips from Blocks topic (4 pages: a block from outside, memory macros, budgets at the pins, handoff files)
+    // 8k. Big Chips from Blocks topic (3 streamlined pages: blocks, macros, budgets + handoffs)
     await page.goto(`${BASE_URL}/learn/hierarchy/blocks`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     await page.locator('ol[aria-label="Jump to a step"] button').nth(1).click();
@@ -757,26 +714,9 @@ async function main() {
     await checkNoOverflow(page, '/learn/hierarchy/budgets micro_pipe (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '128-budget-registered.png') });
     await page.screenshot({ path: path.join(OUT_DIR, '129-budget-full.png'), fullPage: true });
+    console.log('Captured 120 to 129 hierarchy screenshots');
 
-    await page.goto(`${BASE_URL}/learn/hierarchy/handoffs`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    await page.getByRole('tab', { name: 'The abstract', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('SIZE 376.625 BY 376.625 ;').count()) < 1) {
-      errors.push('Handoff files: the abstract tab should show the outline of the block');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '130-handoff-abstract.png') });
-    await page.getByRole('tab', { name: 'The timing model', exact: true }).click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/hierarchy/handoffs The timing model (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '131-handoff-model.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/hierarchy/handoffs (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '132-handoff-full.png'), fullPage: true });
-    console.log('Captured 120 to 132 hierarchy screenshots');
-
-    // 8l. Modern Transistors & Manufacturing Rules topic (4 pages: fins, one design on two processes, rules, technology files)
+    // 8l. Modern Transistors & Manufacturing Rules topic (3 streamlined pages: fins, scaling, rules + Tech LEF)
     await page.goto(`${BASE_URL}/learn/modern-processes/fins`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     await page.getByRole('radio', { name: 'Fin', exact: true }).click();
@@ -826,26 +766,9 @@ async function main() {
     await checkNoOverflow(page, '/learn/modern-processes/rules ASAP7 (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '140-wires-asap7.png') });
     await page.screenshot({ path: path.join(OUT_DIR, '141-rules-full.png'), fullPage: true });
+    console.log('Captured 133 to 141 process screenshots');
 
-    await page.goto(`${BASE_URL}/learn/modern-processes/tech-file`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    if ((await page.getByText('LAYER met1').count()) < 1) {
-      errors.push('Technology files: the first tab should show met1 of SKY130');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '142-tech-sky130.png') });
-    await page.getByRole('tab', { name: 'ASAP7, M2', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('RECTONLY ;').count()) < 1) {
-      errors.push('Technology files: the ASAP7 tab should show the rectangles-only rule of M2');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '143-tech-asap7.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/modern-processes/tech-file (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '144-tech-full.png'), fullPage: true });
-    console.log('Captured 133 to 144 process screenshots');
-
-    // 8m. Low-Power Techniques topic (4 pages: clock gating, power domains and supplies, cell flavours, power files)
+    // 8m. Low-Power Techniques topic (3 streamlined pages: clock gating, power domains, cell flavours + UPF)
     await page.goto(`${BASE_URL}/learn/low-power/clock-gating`, { waitUntil: 'networkidle' });
     await page.waitForSelector('ol[aria-label="Jump to a step"]');
     if ((await page.getByText('19.6 mW', { exact: true }).count()) !== 1) {
@@ -909,31 +832,9 @@ async function main() {
     await checkNoOverflow(page, '/learn/low-power/cell-choice mixed (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '154-flavours-mixed.png') });
     await page.screenshot({ path: path.join(OUT_DIR, '155-flavours-full.png'), fullPage: true });
+    console.log('Captured 145 to 155 low-power screenshots');
 
-    await page.goto(`${BASE_URL}/learn/low-power/power-files`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    if ((await page.getByText('create_power_domain PD_GCD').count()) < 1) {
-      errors.push('Power files: the first tab should show the power intent');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '156-files-intent.png') });
-    await page.getByRole('tab', { name: 'Power report', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('finish report_power').count()) < 1) {
-      errors.push('Power files: the report tab should show the power section of the final report');
-    }
-    await page.getByRole('tab', { name: 'Clock gate in the library', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('clock_gating_integrated_cell').count()) < 1) {
-      errors.push('Power files: the library tab should show the attribute that marks a clock gate');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '157-files-library.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/low-power/power-files (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '158-files-full.png'), fullPage: true });
-    console.log('Captured 145 to 158 low-power screenshots');
-
-    // 8n. Design for Test topic (4 pages: why test, scan chains, the cost, the files)
+    // 8n. Design for Test topic (3 streamlined pages: why test, scan chains, test cost + STIL/WGL)
     await page.goto(`${BASE_URL}/learn/test/why-test`, { waitUntil: 'networkidle' });
     const faultPatterns = page.getByRole('radiogroup', { name: 'Input pattern, as A B C' });
     await faultPatterns.waitFor();
@@ -1012,39 +913,10 @@ async function main() {
     if ((await page.getByText('+10', { exact: true }).count()) !== 1) {
       errors.push('Cost lab: gcd should gain 10 cells with scan');
     }
-    if ((await page.getByText(/LEC boundary mismatch/).count()) < 1) {
-      errors.push('Cost page: the message of the equivalence check should be quoted');
-    }
     await checkNoOverflow(page, '/learn/test/test-cost (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '172-test-cost-gcd.png') });
     await page.screenshot({ path: path.join(OUT_DIR, '173-test-cost-full.png'), fullPage: true });
-
-    await page.goto(`${BASE_URL}/learn/test/test-files`, { waitUntil: 'networkidle' });
-    await page.waitForSelector('[role="tablist"][aria-label="File to read"]');
-    if ((await page.getByText('scan_replace').count()) < 1) {
-      errors.push('Test files: the scan script should show the command that swaps the flip-flops');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '174-test-files-script.png') });
-    await page.getByRole('tab', { name: 'Chain report', exact: true }).click();
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(OUT_DIR, '175-test-files-report.png') });
-    await page.getByRole('tab', { name: 'Layout file', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('SCANCHAINS 1 ;', { exact: true }).count()) < 1) {
-      errors.push('Test files: the layout file should show its scan chain section');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '176-test-files-layout.png') });
-    await page.getByRole('tab', { name: 'Scan flip-flop', exact: true }).click();
-    await page.waitForTimeout(200);
-    if ((await page.getByText('test_cell () {').count()) < 1) {
-      errors.push('Test files: the library tab should show the group that describes the scan cell');
-    }
-    await page.screenshot({ path: path.join(OUT_DIR, '177-test-files-library.png') });
-    await page.getByText('Run it yourself (optional)').click();
-    await page.waitForTimeout(200);
-    await checkNoOverflow(page, '/learn/test/test-files (1440px)', errors);
-    await page.screenshot({ path: path.join(OUT_DIR, '178-test-files-full.png'), fullPage: true });
-    console.log('Captured 159 to 178 design for test screenshots');
+    console.log('Captured 159 to 173 design for test screenshots');
 
     // 8o. Tapeout and Fabrication topic (3 streamlined pages: stream-out + OASIS/GDSII, masks, wafer to package)
     await page.goto(`${BASE_URL}/learn/tapeout/stream-out`, { waitUntil: 'networkidle' });

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { FileText, MapPin } from 'lucide-react';
 import type { Layout2DData, ManifestData, TimingData } from '../types/chip';
 import { loadLayout2D, loadTiming } from '../data/loader';
-import { DomainDossier } from '../components/DomainDossier';
 import { TopicShell } from '../components/TopicShell';
 import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
@@ -128,39 +127,13 @@ export function TimingChapterPage({
         isFirst ? (
           <p>
             Transistors and wires do not switch instantaneously. Static Timing Analysis (STA) checks
-            every possible signal path between flip-flops mathematically - without running simulation test
-            vectors - to prove that every bit arrives before the next clock edge (setup) and never races ahead
+            every possible signal path between flip-flops mathematically, without running simulation test
+            vectors, to prove that every bit arrives before the next clock edge (setup) and never races ahead
             so quickly that it corrupts the previous cycle (hold).
           </p>
         ) : undefined
       }
     >
-
-      {isFirst && (
-        <DomainDossier
-          question="At the target clock frequency, and at every process, voltage, and temperature (PVT) corner the chip must work in, does every signal arrive neither too late (setup) nor too early (hold)?"
-          flowPosition="Runs in fast approximate mode inside synthesis, placement, and routing to guide optimization; runs as a formal golden Signoff Domain after Parasitic Extraction produces the final SPEF network."
-          inputsOutputs={{
-            inputs: [
-              'Post-route Gate Netlist (.v)',
-              'Extracted Parasitics (.spef)',
-              'Timing Constraints (.sdc)',
-              'Standard-Cell Timing Libraries (.lib)',
-            ],
-            outputs: [
-              'Setup & Hold Path Reports (.rpt)',
-              'Worst & Total Negative Slack (WNS / TNS)',
-              'Slew & Max-Capacitance Violation Lists',
-            ],
-          }}
-          tools={{
-            category: 'Static Timing Analyzer',
-            openSource: 'OpenSTA (embedded in OpenROAD)',
-            commercialExamples: 'PrimeTime (Synopsys), Tempus (Cadence)',
-          }}
-          realResults="A ranked list of register-to-register timing paths showing each cell and wire's incremental delay, cumulative arrival time, launch and capture clock latency, clock skew, and final slack in nanoseconds (MET if >= 0, VIOLATED if < 0)."
-        />
-      )}
 
       {/* Section 1: Anatomy of a Synchronous Timing Path */}
       {page.slug === 'paths' && (

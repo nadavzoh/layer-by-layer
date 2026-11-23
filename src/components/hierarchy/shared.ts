@@ -4,7 +4,7 @@ import { findTopic } from '../../data/course';
 import { useLoaded } from '../course/useLoaded';
 
 export const HIERARCHY_TOPIC = findTopic('hierarchy');
-export const [BLOCKS_PAGE, MACROS_PAGE, BUDGETS_PAGE, HANDOFFS_PAGE] = HIERARCHY_TOPIC.pages;
+export const [BLOCKS_PAGE, MACROS_PAGE, BUDGETS_PAGE] = HIERARCHY_TOPIC.pages;
 
 export interface HierarchyPageProps {
   completedChapters: Set<string>;

@@ -8,13 +8,13 @@ import type {
   SpiceSweepsData,
 } from '../types/chip';
 import { loadLayout2D, loadParasitics, loadSpiceSweeps } from '../data/loader';
-import { DomainDossier } from '../components/DomainDossier';
 import { TopicShell } from '../components/TopicShell';
 import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { SiliconViewport2D } from '../components/SiliconViewport2D';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
 import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface ExtractionChapterPageProps {
@@ -454,30 +454,6 @@ export function ExtractionChapterPage({
       }
     >
 
-      {isFirst && (
-        <DomainDossier
-          question="What unintended electrical resistance (R), capacitance to ground (C_gnd), and coupling capacitance to neighbor nets (C_c) did our physical layout create?"
-          flowPosition="The modeling bridge immediately after Detailed Routing (and after metal fill), translating physical geometry into electrical networks for Timing, Noise, Power, and Reliability signoff."
-          inputsOutputs={{
-            inputs: [
-              'Routed DEF (.def) or Merged GDSII (.gds)',
-              'Process Extraction Rules (rcx_patterns.rules / techfile)',
-              'Technology LEF (.lef) metal stack heights',
-            ],
-            outputs: [
-              'Standard Parasitic Exchange Format (.spef)',
-              'Coupled Distributed RC Networks per Net',
-            ],
-          }}
-          tools={{
-            category: 'Parasitic RC extractor (pattern matching, calibrated against a field solver)',
-            openSource: 'OpenRCX (embedded in OpenROAD), Magic',
-            commercialExamples: 'StarRC (Synopsys), Quantus (Cadence)',
-          }}
-          realResults="An IEEE 1481 SPEF file listing every routed net's total capacitance, internal wire segments as discrete resistors (*RES), ground capacitances (*CAP), and lateral/vertical coupling capacitances to adjacent nets."
-        />
-      )}
-
       {/* Section 1: Synced Layout & SPEF RC Graph */}
       {page.slug === 'rc-network' && (
         <section className="mt-8">
@@ -849,6 +825,95 @@ export function ExtractionChapterPage({
               </div>
             )}
           </LabFrame>
+
+          <DeepDive
+            title="Why wire delay scales with length squared (Elmore RC model)"
+            summary="The analytical formula connecting wire length, sheet resistance, capacitance per micron, and repeater buffering."
+          >
+            <p>
+              Model a uniform wire of length <span className="font-ds-mono font-bold text-ds-ink">L</span> with
+              resistance per unit length <span className="font-ds-mono font-bold text-ds-ink">r</span> and
+              capacitance per unit length <span className="font-ds-mono font-bold text-ds-ink">c</span>. Both total
+              resistance (<span className="font-ds-mono text-ds-ink">R = r * L</span>) and total capacitance (
+              <span className="font-ds-mono text-ds-ink">C = c * L</span>) grow linearly with length.
+            </p>
+            <p>
+              In a distributed RC line, charge entering the near end must flow through progressively more resistance
+              to reach far-end segments. Integrating downstream capacitance weighted by upstream resistance yields the
+              Elmore wire delay{' '}
+              <span className="font-ds-mono font-bold text-ds-ink">t_wire = 0.5 * r * c * L^2</span> (about{' '}
+              <span className="font-ds-mono text-ds-ink">0.38 * r * c * L^2</span> for the 50% step response in
+              SPICE). Cutting a wire into <span className="font-ds-mono text-ds-ink">N</span> equal buffered segments
+              turns quadratic <span className="font-ds-mono text-ds-ink">L^2</span> growth back into linear{' '}
+              <span className="font-ds-mono text-ds-ink">N * (L/N)^2 = L^2 / N</span> wire delay plus buffer stages.
+            </p>
+          </DeepDive>
+
+          <IndustryStandards
+            intro="Extraction bridges physical layout polygons and electrical signoff using two standard parasitic netlist formats."
+            standards={[
+              {
+                name: 'SPEF',
+                format: '.spef (IEEE 1481)',
+                role: 'Standard Parasitic Exchange Format',
+                contains: (
+                  <p>
+                    Per-net lumped total capacitance, distributed wire segment resistors (
+                    <span className="font-ds-mono text-ds-ink">*RES</span>), ground capacitances, and lateral/vertical
+                    coupling capacitors (<span className="font-ds-mono text-ds-ink">*CAP</span>) between neighbor
+                    wires across all RC corners (e.g., Cmax, Cmin, RCmax).
+                  </p>
+                ),
+                writtenBy: 'Parasitic RC extraction (signoff extractor)',
+                readBy: 'Static timing (STA), signal integrity (crosstalk), dynamic power, electromigration',
+              },
+              {
+                name: 'DSPF',
+                format: '.dspf',
+                role: 'Detailed Standard Parasitic Format',
+                contains: (
+                  <p>
+                    SPICE-compatible RC netlist preserving exact sub-node coordinates and device pins; used for
+                    transistor-level SPICE simulation of analog macros, SRAM bitcells, clock spines, and critical
+                    digital paths.
+                  </p>
+                ),
+                writtenBy: 'Transistor-level / signoff RC extraction',
+                readBy: 'SPICE circuit simulators and transistor-level timing/reliability checks',
+              },
+            ]}
+            notStandardized="Foundry extraction technology files (.ict, .nxtgrd, QRC techfiles) describing exact dielectric layer thicknesses, etch bias, copper dishing, and 3D field-solver calibration tables are foundry- and vendor-specific."
+          />
+
+          <DependsOnThis
+            intro="Extraction is not a pass/fail gate itself, yet every electrical signoff domain depends on its accuracy."
+            items={[
+              {
+                consumer: 'Timing (STA) & noise (SI)',
+                reads: 'Distributed R, ground C, and neighbor coupling C_c across worst-case RC corners.',
+                rerun: 'Any wire move, buffer insertion, or metal-fill update invalidates SPEF and requires re-extraction.',
+              },
+              {
+                consumer: 'Power & electromigration',
+                reads: 'Net capacitances (which drive switching power) and wire/via resistances.',
+                rerun: 'Re-extraction updates switching power estimates and current density checks.',
+              },
+            ]}
+          />
+
+          <WordsYoullHear
+            intro="Parasitic extraction terms you will hear right after routing closes."
+            terms={[
+              { term: 'SPEF', said: '"spef", "dot spef"', meaning: 'IEEE 1481 text/gzipped standard format carrying extracted R and C networks for every signal net.' },
+              { term: 'Coupling capacitance (C_c)', said: '"cross-cap", "lateral cap"', meaning: 'Capacitance directly between two adjacent signal wires rather than to ground; drives crosstalk.' },
+              { term: 'RC corner', said: '"Cbest / Cworst / RCworst"', meaning: 'Foundry manufacturing extremes of metal thickness, wire width, and oxide height that maximize C or R*C.' },
+              { term: 'Elmore delay', meaning: 'Fast analytical RC delay estimate summing each segment resistance times all downstream capacitance.' },
+              { term: 'Field solver', meaning: '3D electromagnetic Maxwell-equation solver used to calibrate fast pattern-matching extractors.' },
+              { term: 'Dummy metal fill', said: '"CMP fill"', meaning: 'Floating metal squares added in sparse regions for planar polishing; signoff extraction includes their capacitance.' },
+              { term: 'Via resistance', meaning: 'Resistance of the vertical metal plug joining layers; dominates short nets on advanced nodes.' },
+              { term: 'DSPF', meaning: 'SPICE-level parasitic netlist format used when simulating critical paths or macros directly in SPICE.' },
+            ]}
+          />
         </section>
       )}
 
