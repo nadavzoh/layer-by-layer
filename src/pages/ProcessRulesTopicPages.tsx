@@ -5,6 +5,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import {
   LAB_GRID,
   LAB_LEGEND,
@@ -65,9 +66,9 @@ function describeWireStep(data: ProcessesData, id: WireStepId): StepText {
       body: (
         <>
           <p>
-            These are the wires the router drew for gcd on SKY130. Every wiring layer has a preferred direction:{' '}
-            {skyUsed[0].name} runs {skyUsed[0].direction}, {skyUsed[1].name} {skyUsed[1].direction}, and so on
-            up, alternating. A wire that has to turn changes layer through a via.
+            These are the wires the router drew for <Code>gcd</Code> on SKY130. Every wiring layer has a preferred
+            direction: <Code>{skyUsed[0].name}</Code> runs {skyUsed[0].direction}, <Code>{skyUsed[1].name}</Code>{' '}
+            {skyUsed[1].direction}, and so on up, alternating. A wire that has to turn changes layer through a via.
           </p>
           <p>
             That is the convention from the Routing topic. On this process it is a preference. The rules also

@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
 import { DeepDive } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import { Choice, LAB_GRID, LAB_LEGEND, LAB_STAGE, LAB_TOOLBAR, LabPanel, NEXT_LINK, Swatch, count, type StepText } from '../components/course/LabParts';
 import { CIRCUIT_SWATCHES, FAULT_SITES, FaultCircuit, PATTERNS, simulate, type Fault, type FaultSite } from '../components/test/FaultCircuit';
 import { CoverageChart, type CoverageSeries } from '../components/test/CoverageChart';
@@ -305,8 +306,8 @@ function WhyFindings({ data }: { data: TestData }) {
         </p>
         <p className={PROSE}>
           Nobody can list every possible defect, so test works from a stand-in that can be listed. Take each pin
-          of each gate, and suppose it is held at 0, then at 1. gcd, the smallest design of this course, has{' '}
-          {count(f.logicCells)} gates and {f.flops} flip-flops outside its clock network, which makes{' '}
+          of each gate, and suppose it is held at 0, then at 1. <Code>gcd</Code>, the smallest design of this course,
+          has {count(f.logicCells)} gates and {f.flops} flip-flops outside its clock network, which makes{' '}
           {count(f.faults)} such faults. The share of the list that a test catches is its fault coverage, and
           that is the number test teams are held to. The model is crude and it has lasted for decades, because a
           test that catches nearly every fault on the list turns out to catch most real defects as well.
@@ -318,9 +319,9 @@ function WhyFindings({ data }: { data: TestData }) {
       <section className="mt-14">
         <SectionHeading>Why chance is not enough</SectionHeading>
         <p className={PROSE}>
-          Random patterns do most of the work and then stall. After {count(f.topUp.randomPatterns)} of them in
-          gcd, {f.topUp.catchable} faults that can be caught were still free, and {zeroFaults} of those sat on
-          just {hardest.length} gates. Together they check whether one register is zero: each reads{' '}
+          Random patterns do most of the work and then stall. After {count(f.topUp.randomPatterns)} of them in{' '}
+          <Code>gcd</Code>, {f.topUp.catchable} faults that can be caught were still free, and {zeroFaults} of those
+          sat on just {hardest.length} gates. Together they check whether one register is zero: each reads{' '}
           {hardest[0]?.reads.length ?? 0} of its {zeroBits} bits. A fault on one of them only shows when all the
           bits, or all but one, are 0, and a random value has all {zeroBits} at 0 once in{' '}
           {count(2 ** zeroBits)} tries.
@@ -337,8 +338,8 @@ function WhyFindings({ data }: { data: TestData }) {
       <section className="mt-14">
         <SectionHeading>Faults that no test can catch</SectionHeading>
         <p className={PROSE}>
-          For {f.impossible.faults} faults in gcd the solver found no pattern, and that is a proof: no setting
-          of the flip-flops and the pins exposes them. {f.impossible.neverDiffers} sit on wires that carry the
+          For {f.impossible.faults} faults in <Code>gcd</Code> the solver found no pattern, and that is a proof: no
+          setting of the flip-flops and the pins exposes them. {f.impossible.neverDiffers} sit on wires that carry the
           same value whatever the design does, {f.impossible.tieCells} of them the outputs of cells that exist
           to supply a constant. Holding such a wire at the value it always has changes nothing. The other{' '}
           {f.impossible.neverSeen} can take the wrong value, and nothing downstream ever notices.
@@ -366,13 +367,12 @@ function WhyFindings({ data }: { data: TestData }) {
           summary="How automated pattern generators prove a defect is testable and catch timing-related manufacturing defects."
         >
           <p>
-            To generate one test pattern for a target stuck-at fault (say, wire{' '}
-            <span className="font-ds-mono font-bold text-ds-ink">w</span> stuck-at-0), an{' '}
+            To generate one test pattern for a target stuck-at fault (say, wire <Code>w</Code> stuck-at-0), an{' '}
             <strong className="text-ds-ink">ATPG</strong> (Automatic Test Pattern Generation) engine solves two
             simultaneous constraints using SAT / branch-and-bound search: <strong className="text-ds-ink">excitation</strong>{' '}
-            (drive <span className="font-ds-mono text-ds-ink">w = 1</span> in the good circuit so good and faulty
-            machines differ) and <strong className="text-ds-ink">propagation</strong> (sensitize a path of gates so
-            that single-bit difference reaches an observable flip-flop or output pin).
+            (drive <Code>w = 1</Code> in the good circuit so good and faulty machines differ) and{' '}
+            <strong className="text-ds-ink">propagation</strong> (sensitize a path of gates so that single-bit
+            difference reaches an observable flip-flop or output pin).
           </p>
           <p>
             Modern silicon defects often slow a wire down (for example, a resistive partial via) rather than hard-shorting

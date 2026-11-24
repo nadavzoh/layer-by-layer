@@ -6,6 +6,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { PROSE, SectionHeading } from '../components/course/prose';
 import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, Equation, MathFormula } from '../components/course/format';
 import { ACCENTS, INK, SURFACES, TYPOGRAPHY } from '../design-system';
 
 interface LecChapterPageProps {
@@ -347,7 +348,11 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
 
       <DeepDive
         title="Key points, combinational cones, and how SAT proves identity"
-        summary="How formal checkers scale to millions of gates without testing 2^N patterns."
+        summary={
+          <>
+            How formal checkers scale to millions of gates without testing <MathFormula tex="2^N" /> patterns.
+          </>
+        }
       >
         <p>
           Checking an entire sequential chip across all clock cycles at once is intractable. Instead, LEC matches the
@@ -355,14 +360,17 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
           <strong className="text-ds-ink">key points</strong> or <strong className="text-ds-ink">compare points</strong>)
           and cuts the circuit at every register boundary.
         </p>
+        <Equation
+          label="Combinational miter check"
+          tex={String.raw`M(\mathbf{x}) = G(\mathbf{x}) \oplus R(\mathbf{x})`}
+        />
         <p>
           Each register input or output port now depends only on a combinational cone of gates driven by upstream
           registers and inputs. The tool pairs each Golden cone with its Revised cone into a{' '}
-          <strong className="text-ds-ink">Miter XOR</strong> (<span className="font-ds-mono font-bold text-ds-ink">M = G XOR R</span>)
-          and asks a Boolean SAT (or BDD) solver to find any input making <span className="font-ds-mono font-bold text-ds-ink">M = 1</span>.
-          If the solver proves <span className="font-ds-mono font-bold text-ds-ink">UNSAT</span>, no mismatch exists
-          for any possible input vector; if <span className="font-ds-mono font-bold text-ds-ink">SAT</span>, the
-          solver prints the exact failing input bits so engineers can trace the broken gate immediately.
+          <strong className="text-ds-ink">Miter XOR</strong> and asks a Boolean SAT (or BDD) solver to find any input
+          vector <MathFormula tex="\mathbf{x}" /> making <MathFormula tex="M(\mathbf{x}) = 1" />. If the solver
+          proves <Code>UNSAT</Code>, no mismatch exists for any possible input vector; if <Code>SAT</Code>, the solver
+          prints the exact failing input bits so engineers can trace the broken gate immediately.
         </p>
       </DeepDive>
 
@@ -425,7 +433,7 @@ export function LecChapterPage({ pageSlug, completedChapters, onChapterCompleted
           { term: 'Miter circuit', meaning: 'Two circuits driven by identical inputs whose outputs feed an XOR gate that outputs 1 only when they disagree.' },
           { term: 'SAT / UNSAT', meaning: 'SAT means the solver found a failing counterexample input; UNSAT means no disagreement is mathematically possible.' },
           { term: 'Aborted / unproven point', meaning: 'A compare point where the solver hit its complexity or time limit; treated as failing until resolved.' },
-          { term: 'Pin constraint', said: '"tie-off", "scan_en = 0"', meaning: 'Telling LEC to hold test-mode pins inactive when proving functional equivalence against original RTL.' },
+          { term: 'Pin constraint', said: '"tie-off"', meaning: <>Telling LEC to hold test-mode pins inactive (such as <Code>scan_en = 0</Code>) when proving functional equivalence against original RTL.</> },
           { term: 'Low-power LEC', said: '"CLP", "UPF equivalence"', meaning: 'Checking that power switches, isolation clamps, and level shifters match the UPF intent.' },
         ]}
       />

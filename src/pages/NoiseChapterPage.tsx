@@ -8,6 +8,7 @@ import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, Equation, MathFormula } from '../components/course/format';
 import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface NoiseChapterPageProps {
@@ -49,8 +50,13 @@ const NOISE_QUESTIONS: CheckQuestion[] = [
       { id: 'c', label: 'Shrink the victim wire width so it has higher resistance.' },
     ],
     correctId: 'a',
-    explanation:
-      'Glitch amplitude depends on the impedance ratio between the coupling capacitance injection and the victim driver holding the line steady. Stronger victim drivers lower hold-down impedance, while wider spacing or grounded shielding directly shrinks coupling capacitance C_c.',
+    explanation: (
+      <>
+        Glitch amplitude depends on the impedance ratio between the coupling capacitance injection and the victim
+        driver holding the line steady. Stronger victim drivers lower hold-down impedance, while wider spacing or
+        grounded shielding directly shrinks coupling capacitance <MathFormula tex="C_c" />.
+      </>
+    ),
   },
 ];
 
@@ -134,13 +140,13 @@ export function NoiseChapterPage({
         <section className="mt-8">
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
-              The lab below replays precomputed <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">ngspice-36</code> waveforms
-              (modeling a 450 um parallel SKY130 <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met2</code> bus at 1.8 V).
-              First trigger a <strong className="text-ds-ink">Static Victim Glitch</strong> with a weak 1x driver
-              at 75% coupling - watch the spike cross the 630 mV receiver noise budget, then repair it by upsizing
-              the victim driver or widening spacing. Next switch to <strong className="text-ds-ink">Opposite</strong>{' '}
-              and <strong className="text-ds-ink">Same-Direction</strong> switching to compare the shifted victim
-              edge against the dashed quiet baseline.
+              The lab below replays precomputed <Code>ngspice-36</Code> waveforms (modeling a 450 um parallel SKY130{' '}
+              <Code>met2</Code> bus at 1.8 V). First trigger a <strong className="text-ds-ink">Static Victim Glitch</strong>{' '}
+              with a weak 1x driver at 75% coupling - watch the spike cross the 630 mV receiver noise budget, then
+              repair it by upsizing the victim driver or widening spacing. Next switch to{' '}
+              <strong className="text-ds-ink">Opposite</strong> and{' '}
+              <strong className="text-ds-ink">Same-Direction</strong> switching to compare the shifted victim edge
+              against the dashed quiet baseline.
             </p>
             <p className="mt-3 text-[16px] text-ds-ink-body">
               When the neighbor swings the opposite way, the voltage across the coupling capacitor changes by
@@ -480,23 +486,23 @@ export function NoiseChapterPage({
           >
             <p>
               For a quiet victim wire held weakly to ground, an instant aggressor swing{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">VDD</span> splits across the coupling capacitor{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">C_c</span> and ground capacitance{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">C_g</span>, giving an upper-bound peak glitch of{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">V_glitch &lt;= VDD * C_c / (C_c + C_g)</span>. A
-              stronger victim driver bleeds that injected charge to ground faster during the aggressor&apos;s edge,
+              <MathFormula tex="V_{\mathrm{DD}}" /> splits across the coupling capacitor <MathFormula tex="C_c" /> and
+              ground capacitance <MathFormula tex="C_g" />, giving an upper-bound peak glitch of:
+            </p>
+            <Equation
+              label="Capacitive voltage divider ceiling"
+              tex={String.raw`V_{\text{glitch}} \le V_{\mathrm{DD}} \cdot \frac{C_c}{C_c + C_g}`}
+            />
+            <p>
+              A stronger victim driver bleeds that injected charge to ground faster during the aggressor&apos;s edge,
               pulling the real pulse height well below the floating divider ceiling.
             </p>
             <p>
-              When both wires switch inside the same timing window, the voltage across{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">C_c</span> changes by{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">0</span> (same direction),{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">VDD</span> (quiet neighbor), or{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">2 * VDD</span> (opposite direction), making{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">C_c</span> act as{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">0x</span>,{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">1x</span>, or{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">2x</span> its nominal capacitance (known as the{' '}
+              When both wires switch inside the same timing window, the voltage across <MathFormula tex="C_c" />{' '}
+              changes by <MathFormula tex="0" /> (same direction), <MathFormula tex="V_{\mathrm{DD}}" /> (quiet
+              neighbor), or <MathFormula tex="2\,V_{\mathrm{DD}}" /> (opposite direction), making{' '}
+              <MathFormula tex="C_c" /> act as <MathFormula tex="0\times" />, <MathFormula tex="1\times" />, or{' '}
+              <MathFormula tex="2\times" /> its nominal capacitance (known as the{' '}
               <strong className="text-ds-ink">Miller effect</strong> in interconnect timing).
             </p>
           </DeepDive>
@@ -509,8 +515,8 @@ export function NoiseChapterPage({
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
               How much capacitance on a real routed chip actually goes to neighbors rather than ground? Inspect
-              the top coupling-heavy nets parsed directly from OpenRCX{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">6_final.spef</code> across all three SKY130 specimens.
+              the top coupling-heavy nets parsed directly from OpenRCX <Code>6_final.spef</Code> across all three
+              SKY130 specimens.
             </p>
           </div>
 
@@ -614,7 +620,7 @@ export function NoiseChapterPage({
                 role: 'Neighbor-to-neighbor coupling caps',
                 contains: (
                   <p>
-                    Retains explicit net-to-net coupling capacitors (<span className="font-ds-mono text-ds-ink">C_c</span>)
+                    Retains explicit net-to-net coupling capacitors (<MathFormula tex="C_c" />)
                     between parallel and crossing wires instead of lumping them to ground, preserving which specific
                     aggressor nets couple to each victim.
                   </p>

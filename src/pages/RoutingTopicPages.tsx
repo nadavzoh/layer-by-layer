@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import { TileCanvas, TILE_SWATCHES, loadOpacity, type TileView } from '../components/routing/TileCanvas';
 import { NetCanvas, NET_SWATCHES, type NetView } from '../components/routing/NetCanvas';
 import { INK, SURFACES, TYPOGRAPHY } from '../design-system';
@@ -181,8 +182,8 @@ const TILE_STEPS: { id: TileView; label: string; describe: (d: RoutingDesign, la
             </p>
             <p>
               Wires run along evenly spaced lines called tracks, and each metal layer runs one preferred way. On{' '}
-              {layer.name} that is {across}, with a track every {layer.pitchUm} um, so about {usual} tracks cross from
-              one tile into the next.
+              <Code>{layer.name}</Code> that is {across}, with a track every {layer.pitchUm} um, so about {usual}{' '}
+              tracks cross from one tile into the next.
             </p>
           </>
         ),
@@ -237,14 +238,22 @@ const TILE_STEPS: { id: TileView; label: string; describe: (d: RoutingDesign, la
           <>
             <p>
               Once every net has a corridor, the router totals how many tracks are claimed at each tile border. Darker
-              means fuller. On {layer.name}, {pct(stats.takenPct)} of the tracks are claimed, and the fullest crossing
-              sits at {pct(stats.fullestPct)}.
+              means fuller. On <Code>{layer.name}</Code>, {pct(stats.takenPct)} of the tracks are claimed, and the
+              fullest crossing sits at {pct(stats.fullestPct)}.
               {stats.full > 0 && ` ${plural(stats.full, 'crossing has', 'crossings have')} no room left and ${stats.full === 1 ? 'is' : 'are'} marked in amber.`}
             </p>
             <p>
-              {report.demand === 0
-                ? `No signal net climbs to ${layer.name} on this small block: what is taken here belongs to power straps and a headroom reserve kept free for detailed routing.`
-                : `Power rails, straps, and a headroom reserve already claim part of each layer, and signal nets ask for ${pct(report.usagePct, 1)} of the free tracks on ${layer.name}.`}{' '}
+              {report.demand === 0 ? (
+                <>
+                  No signal net climbs to <Code>{layer.name}</Code> on this small block: what is taken here belongs to
+                  power straps and a headroom reserve kept free for detailed routing.
+                </>
+              ) : (
+                <>
+                  Power rails, straps, and a headroom reserve already claim part of each layer, and signal nets ask for{' '}
+                  {pct(report.usagePct, 1)} of the free tracks on <Code>{layer.name}</Code>.
+                </>
+              )}{' '}
               Any crossing asked for more tracks than it holds is overflow. This plan finished with{' '}
               {d.global.total.overflow === 0 ? 'zero overflow' : `${count(d.global.total.overflow)} overflow`}.
             </p>
@@ -466,8 +475,8 @@ const NET_STEPS: { id: NetView; label: string; describe: (d: RoutingDesign) => S
         body: (
           <>
             <p>
-              This net carries the output of one {driver.cell} gate to {d.net.pins.length - 1} inputs. Its corridor
-              covers {tiles} tiles, and each tile names the layers the net may use there.
+              This net carries the output of one <Code>{driver.cell}</Code> gate to {d.net.pins.length - 1} inputs.
+              Its corridor covers {tiles} tiles, and each tile names the layers the net may use there.
             </p>
             <p>
               The grey rectangles are the cell pins sitting on the local wiring layer inside each cell. Detailed
@@ -497,12 +506,13 @@ const NET_STEPS: { id: NetView; label: string; describe: (d: RoutingDesign) => S
         body: (
           <>
             <p>
-              Inside the corridor, the detailed router snaps wires onto tracks: horizontal segments on met1 and
-              vertical segments on met2, stepping onto neighboring tracks where needed to clear pins and other nets.
+              Inside the corridor, the detailed router snaps wires onto tracks: horizontal segments on{' '}
+              <Code>met1</Code> and vertical segments on <Code>met2</Code>, stepping onto neighboring tracks where
+              needed to clear pins and other nets.
             </p>
             <p>
-              Where a met1 wire and a met2 wire cross in this view, they do not touch. Insulator sits between metal
-              layers, so the net is still disconnected until vias drop in.
+              Where a <Code>met1</Code> wire and a <Code>met2</Code> wire cross in this view, they do not touch.
+              Insulator sits between metal layers, so the net is still disconnected until vias drop in.
             </p>
           </>
         ),
@@ -528,8 +538,8 @@ const NET_STEPS: { id: NetView; label: string; describe: (d: RoutingDesign) => S
           <>
             <p>
               A via is a vertical plug of metal through the insulator between two adjacent layers. Circles lift each
-              pin up to met1, and crossed squares connect met1 to met2 wherever the net turns from horizontal to
-              vertical.
+              pin up to <Code>met1</Code>, and crossed squares connect <Code>met1</Code> to <Code>met2</Code>{' '}
+              wherever the net turns from horizontal to vertical.
             </p>
             <p>
               Vias add electrical resistance and manufacturing risk, so routers minimize unnecessary layer changes.
@@ -837,7 +847,12 @@ export function RoutingDetailedPage({ completedChapters, onChapterCompleted }: R
         questions={[
           {
             id: 'crossing',
-            prompt: 'A met1 wire and a met2 wire of the same net cross in the layout, and there is no via at the crossing. Are they connected there?',
+            prompt: (
+              <>
+                A <Code>met1</Code> wire and a <Code>met2</Code> wire of the same net cross in the layout, and there
+                is no via at the crossing. Are they connected there?
+              </>
+            ),
             options: [
               { id: 'a', label: 'Yes. Wires of the same net always connect where they meet.' },
               { id: 'b', label: 'No. The two layers are separated by insulator and connect only through a via.' },

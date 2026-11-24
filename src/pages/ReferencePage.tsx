@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Cpu, ShieldCheck } from 'lucide-react';
 import type { ManifestData } from '../types/chip';
 import { OVERVIEW_ONLY_DISCIPLINES } from '../data/curriculum';
+import { Code } from '../components/course/format';
 
 interface ReferencePageProps {
   manifest: ManifestData;
@@ -39,13 +40,9 @@ export function ReferencePage({ manifest, activeSpecimenId, onChangeSpecimen }: 
             </h2>
             <p className="prose-measure mt-2 text-[15.5px] text-ds-ink-body">
               Every interactive lab draws from three real digital circuits compiled through the identical
-              SkyWater{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">
-                sky130_fd_sc_hd
-              </code>{' '}
-              flow, from a {manifest.specimens[0]?.metrics.cellCount ?? 35}-cell pipeline where every single
-              gate is readable up to a full 32-bit processor core. Selecting a row makes that specimen the
-              active one in every lab.
+              SkyWater <Code>sky130_fd_sc_hd</Code> flow, from a {manifest.specimens[0]?.metrics.cellCount ?? 35}-cell
+              pipeline where every single gate is readable up to a full 32-bit processor core. Selecting a row makes
+              that specimen the active one in every lab.
             </p>
           </div>
           <Link to="/explorer" className="ds-btn ds-btn-compact no-underline">

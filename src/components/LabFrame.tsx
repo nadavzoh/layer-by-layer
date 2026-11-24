@@ -3,8 +3,8 @@ import type { ProvenanceKind } from '../types/chip';
 import { ProvenanceBadge } from './ProvenanceBadge';
 
 interface LabFrameProps {
-  title: string;
-  subtitle?: string;
+  title: ReactNode;
+  subtitle?: ReactNode;
   provenance: ProvenanceKind;
   provenanceDetail: string;
   dark?: boolean;

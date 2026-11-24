@@ -122,6 +122,7 @@ async function main() {
       deviceScaleFactor: 1.5,
     });
     const page = await context.newPage();
+    page.setDefaultTimeout(60000);
 
     page.on('console', (msg) => {
       if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
@@ -208,7 +209,15 @@ async function main() {
     await page.waitForTimeout(250);
     await checkNoOverflow(page, '/learn/extraction/wire-delay (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '12-extraction-ngspice-rc.png'), fullPage: true });
-    console.log('Captured 11-extraction-spef-lab.png & 12-extraction-ngspice-rc.png');
+    await page.getByText('Why wire delay scales with length squared (Elmore RC model)').click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('.ds-equation .katex').count()) < 1) {
+      errors.push('Extraction wire delay: expanding the optional deep dive should render Elmore equation with KaTeX');
+    }
+    await checkNoOverflow(page, '/learn/extraction/wire-delay deep dive (1440px)', errors);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(OUT_DIR, '12b-extraction-deep-dive.png'), fullPage: true });
+    console.log('Captured 11-extraction-spef-lab.png, 12-extraction-ngspice-rc.png, 12b-extraction-deep-dive.png');
 
     // 4. Noise (ngspice aggressor-victim crosstalk with a 75% coupling glitch)
     await page.goto(`${BASE_URL}/learn/noise/crosstalk`, { waitUntil: 'networkidle' });
@@ -218,7 +227,15 @@ async function main() {
     await page.waitForTimeout(250);
     await checkNoOverflow(page, '/learn/noise/crosstalk (1440px)', errors);
     await page.screenshot({ path: path.join(OUT_DIR, '13-noise-crosstalk-lab.png'), fullPage: true });
-    console.log('Captured 13-noise-crosstalk-lab.png');
+    await page.getByText('Capacitive voltage divider and the 0x to 2x Miller factor').click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('.ds-equation .katex').count()) < 1) {
+      errors.push('Noise crosstalk: expanding the optional deep dive should render divider equation with KaTeX');
+    }
+    await checkNoOverflow(page, '/learn/noise/crosstalk deep dive (1440px)', errors);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(OUT_DIR, '13b-noise-deep-dive.png'), fullPage: true });
+    console.log('Captured 13-noise-crosstalk-lab.png & 13b-noise-deep-dive.png');
 
     // 5. Power (PDNSim heat map on the Reference Block)
     await page.goto(`${BASE_URL}/learn/power/ir-drop`, { waitUntil: 'networkidle' });
@@ -237,8 +254,8 @@ async function main() {
     await page.screenshot({ path: path.join(OUT_DIR, '15-reliability-em-lab.png'), fullPage: true });
     await page.getByText("Black's equation: why width and temperature dominate").click();
     await page.waitForTimeout(150);
-    if ((await page.getByText('MTTF = A * J^(-n) * exp(Ea / (k * T))', { exact: true }).count()) !== 1) {
-      errors.push('Reliability EM: expanding the optional deep dive should reveal Black equation');
+    if ((await page.locator('.ds-equation .katex').count()) < 1) {
+      errors.push('Reliability EM: expanding the optional deep dive should render Black equation with KaTeX');
     }
     await checkNoOverflow(page, '/learn/reliability/electromigration deep dive (1440px)', errors);
     await page.evaluate(() => window.scrollTo(0, 0));
@@ -1084,7 +1101,15 @@ async function main() {
     await page.waitForURL('**/learn/power/breakdown');
     await page.waitForTimeout(300);
     await page.screenshot({ path: path.join(OUT_DIR, '14b-power-breakdown-full.png'), fullPage: true });
-    console.log('Captured 01b-home-continue.png, 05-topics-menu.png, 14b-power-breakdown-full.png');
+    await page.locator('details summary', { hasText: 'CMOS power equations' }).click();
+    await page.waitForTimeout(150);
+    if ((await page.locator('.ds-equation .katex').count()) < 1) {
+      errors.push('Power breakdown: expanding the optional deep dive should render CMOS power equation with KaTeX');
+    }
+    await checkNoOverflow(page, '/learn/power/breakdown deep dive (1440px)', errors);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.screenshot({ path: path.join(OUT_DIR, '14c-power-deep-dive.png'), fullPage: true });
+    console.log('Captured 01b-home-continue.png, 05-topics-menu.png, 14b-power-breakdown-full.png, 14c-power-deep-dive.png');
 
     // 8e. Old single-page chapter addresses still resolve
     await page.goto(`${BASE_URL}/chapter/timing`, { waitUntil: 'networkidle' });

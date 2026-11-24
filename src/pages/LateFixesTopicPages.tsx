@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, CodeList } from '../components/course/format';
 import { PathTimeline, TIMELINE_SWATCHES, type SegmentKind, type TimelineRow } from '../components/corners/PathTimeline';
 import { count, ns, pathParts, ps, shortName } from '../components/corners/shared';
 import { CHANGE_SWATCHES, ChangeCanvas, type ChangeView } from '../components/latefixes/ChangeCanvas';
@@ -132,9 +133,9 @@ function describeChangeStep(data: LateFixesData, view: ChangeView): StepText {
       body: (
         <>
           <p>
-            This is {r.design} as the flow left it: {count(c.cells)} cells in rows, {count(c.nets)} nets and{' '}
-            {um(c.wireUmBefore, 0)} of wire. It was built for a {ns(r.periodBeforeNs, 1)} clock and passes setup and
-            hold in all three scenes of the Timing topic.
+            This is <Code>{r.design}</Code> as the flow left it: {count(c.cells)} cells in rows, {count(c.nets)} nets
+            and {um(c.wireUmBefore, 0)} of wire. It was built for a {ns(r.periodBeforeNs, 1)} clock and passes setup
+            and hold in all three scenes of the Timing topic.
           </p>
           <p>
             A layout in this state has been through every check. The rest of this page is about what it costs to
@@ -180,17 +181,30 @@ function describeChangeStep(data: LateFixesData, view: ChangeView): StepText {
       body: (
         <>
           <p>
-            The repair is {plural(swapped.length, 'line')} long: swap {names.join(' and ')} for a stronger version of
-            the same cell, {first.to} for {first.cell}. The next page shows how they were chosen. A stronger cell
-            has wider transistors and is a wider cell, {um(widthOf(first.after ?? first.box))} instead of{' '}
-            {um(widthOf(first.box))}.
+            The repair is {plural(swapped.length, 'line')} long: swap <CodeList items={names} conjunction="and" /> for
+            a stronger version of the same cell, <Code>{first.to}</Code> for <Code>{first.cell}</Code>. The next page
+            shows how they were chosen. A stronger cell has wider transistors and is a wider cell,{' '}
+            {um(widthOf(first.after ?? first.box))} instead of {um(widthOf(first.box))}.
           </p>
           <p>
-            {inPlace.length > 0 && `${inPlace.join(' and ')} had free space beside it and grew into it. `}
-            {shifted.length > 0 && `${shifted.join(' and ')} did not, and shifted ${um(c.maxShiftUm)} along its row. `}
-            {pushed.length > 0
-              ? `To make room, ${pushed.map((p) => p.name).join(' and ')} next to it was pushed along as well, and is drawn in amber. `
-              : 'No other cell had to move. '}
+            {inPlace.length > 0 && (
+              <>
+                <CodeList items={inPlace} conjunction="and" /> had free space beside it and grew into it.{' '}
+              </>
+            )}
+            {shifted.length > 0 && (
+              <>
+                <CodeList items={shifted} conjunction="and" /> did not, and shifted {um(c.maxShiftUm)} along its row.{' '}
+              </>
+            )}
+            {pushed.length > 0 ? (
+              <>
+                To make room, <CodeList items={pushed.map((p) => p.name)} conjunction="and" /> next to it was pushed
+                along as well, and is drawn in amber.{' '}
+              </>
+            ) : (
+              'No other cell had to move. '
+            )}
             Dashed outlines show where cells were.
           </p>
         </>
@@ -519,9 +533,9 @@ function describeRepairStep(data: LateFixesData, id: RepairStepId): StepText {
       body: (
         <>
           <p>
-            The slow scene with the new clock. The slowest path leaves flip-flop {shortName(before.start)}, passes{' '}
-            {pathParts(before).data.length - 1} cells and reaches {shortName(before.end)} at {ns(before.arrival)}.
-            It had to be there by {ns(before.required)}.
+            The slow scene with the new clock. The slowest path leaves flip-flop{' '}
+            <Code>{shortName(before.start)}</Code>, passes {pathParts(before).data.length - 1} cells and reaches{' '}
+            <Code>{shortName(before.end)}</Code> at {ns(before.arrival)}. It had to be there by {ns(before.required)}.
           </p>
           <p>
             Of its {ns(before.arrival - pathParts(before).launchAt)}, the {names.length} cells that will be swapped
@@ -549,8 +563,8 @@ function describeRepairStep(data: LateFixesData, id: RepairStepId): StepText {
           </p>
           <p>
             {w.candidates.length - better.length} of the {w.candidates.length} swaps make the path slower. The
-            best single swap, {best.to} for {best.instance}, leaves it {ns(-best.worstNs)} late. The strongest
-            version of the same cell, {strongest.to}, is worse than no change at all.
+            best single swap, <Code>{best.to}</Code> for <Code>{best.instance}</Code>, leaves it {ns(-best.worstNs)}{' '}
+            late. The strongest version of the same cell, <Code>{strongest.to}</Code>, is worse than no change at all.
           </p>
         </>
       ),

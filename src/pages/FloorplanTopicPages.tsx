@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import {
   FloorplanCanvas,
   GRID_SWATCHES,
@@ -156,8 +157,8 @@ const PLAN_STEPS: LabStep[] = [
             <p>
               Each square on the outline is a pin: a small piece of metal where a signal of the top module crosses
               the edge of the block. Filled squares are inputs, hollow ones outputs. Pins on the top and bottom
-              edges are on met2, whose wires run vertically. Pins on the left and right are on met3, whose wires
-              run horizontally.
+              edges are on <Code>met2</Code>, whose wires run vertically. Pins on the left and right are on{' '}
+              <Code>met3</Code>, whose wires run horizontally.
             </p>
             <p>
               This flow chooses the positions itself, after a rough first placement, so that each pin lands near
@@ -189,8 +190,8 @@ const GRID_STEPS: LabStep[] = [
           <>
             <p>
               Every standard cell has a power pin along one edge and a ground pin along the other, at the same
-              height in every cell. A strip of {rule.layer} laid along each row boundary therefore touches all the
-              cells on both sides of it. These strips are the rails.
+              height in every cell. A strip of <Code>{rule.layer}</Code> laid along each row boundary therefore
+              touches all the cells on both sides of it. These strips are the rails.
             </p>
             <p>
               They alternate, VDD then VSS, which is why every second row is flipped. {d.rowCount} rows need{' '}
@@ -219,7 +220,7 @@ const GRID_STEPS: LabStep[] = [
             <p>
               A rail is thin, and it runs the whole width of the core. Fed from its ends alone, the cells in the
               middle would see a lower voltage than those at the edge. So wide vertical straps are laid over the
-              rails, three layers up on {rule.layer}, to feed each rail at several points along its length.
+              rails, three layers up on <Code>{rule.layer}</Code>, to feed each rail at several points along its length.
             </p>
             <p>
               The recipe asks for a strap of each net every {rule.pitchUm} um, with the two nets interleaved, so a
@@ -246,8 +247,8 @@ const GRID_STEPS: LabStep[] = [
         body: (
           <>
             <p>
-              The top layer, {rule.layer}, is the thickest metal in the process and the best conductor. Straps on
-              it run horizontally across the vertical ones, turning the straps into a mesh.
+              The top layer, <Code>{rule.layer}</Code>, is the thickest metal in the process and the best conductor.
+              Straps on it run horizontally across the vertical ones, turning the straps into a mesh.
             </p>
             <p>
               These top straps are also the power pins of the block. Whatever surrounds this block connects its
@@ -502,15 +503,15 @@ function PlanFindings({ data }: { data: FloorplanDesignData }) {
         <SectionHeading>Deciding the size before knowing the contents</SectionHeading>
         <p className={PROSE}>
           The share of the core covered by cells is called utilization, and it is the main number a floorplan is
-          judged by. The gcd block was floorplanned to be{' '}
+          judged by. The <Code>gcd</Code> block was floorplanned to be{' '}
           {gcd.request.mode === 'utilization' ? gcd.request.utilizationPct.toFixed(0) : ''} percent full, which
           looks wasteful. Follow the same core through the rest of the flow.
         </p>
         <UtilizationTable data={data} />
         <p className={`${PROSE} !mt-5`}>
-          By the end, the cells of gcd cover {end(gcd).utilizationPct.toFixed(0)} percent of a core whose size never
-          changed. Their area grew from {um(gcd.instanceAreaUm2, 0)} to {um(end(gcd).areaUm2, 0)} um2, and the
-          growth began at once. Before the floorplan step had finished, the flow had swapped the adder for a
+          By the end, the cells of <Code>gcd</Code> cover {end(gcd).utilizationPct.toFixed(0)} percent of a core whose
+          size never changed. Their area grew from {um(gcd.instanceAreaUm2, 0)} to {um(end(gcd).areaUm2, 0)} um2, and
+          the growth began at once. Before the floorplan step had finished, the flow had swapped the adder for a
           faster and larger one and enlarged cells on the slowest paths, and the tap cells had taken their share.
           Placement then added buffers, and the clock tree added more. All of it was spent chasing a demanding
           clock. The processor core, with an easier one, grew far less: from{' '}
@@ -758,7 +759,11 @@ export function FloorplanGridPage({ completedChapters, onChapterCompleted }: Flo
         questions={[
           {
             id: 'top-metal',
-            prompt: 'Why are the wide power straps put on the upper metal layers and not on met1?',
+            prompt: (
+              <>
+                Why are the wide power straps put on the upper metal layers and not on <Code>met1</Code>?
+              </>
+            ),
             options: [
               { id: 'a', label: 'The upper layers are thicker and so have a lower resistance per square, and wide shapes there do not get in the way of the pins of the cells.' },
               { id: 'b', label: 'Power can only flow downward through a chip.' },
@@ -770,7 +775,12 @@ export function FloorplanGridPage({ completedChapters, onChapterCompleted }: Flo
           },
           {
             id: 'crossing',
-            prompt: 'A vertical VDD strap on met4 crosses a horizontal VSS strap on met5. What is placed at the crossing?',
+            prompt: (
+              <>
+                A vertical VDD strap on <Code>met4</Code> crosses a horizontal VSS strap on <Code>met5</Code>. What is
+                placed at the crossing?
+              </>
+            ),
             options: [
               { id: 'a', label: 'A via, as at every crossing of two straps.' },
               { id: 'b', label: 'Nothing. Vias join shapes of the same net only. A via here would short power to ground.' },

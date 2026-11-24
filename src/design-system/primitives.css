@@ -146,3 +146,72 @@
   border-color: var(--ds-ink-line);
   color: var(--ds-ink);
 }
+
+/* Inline code tokens for nets, pins, cells, macros, layers, files, and directives */
+.ds-code {
+  font-family: var(--ds-font-mono);
+  font-size: 0.85em;
+  font-weight: 500;
+  color: var(--ds-ink);
+  background: rgba(24, 33, 28, 0.055);
+  border: 1px solid rgba(24, 33, 28, 0.14);
+  border-radius: 5px;
+  padding: 0.07em 0.36em;
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.ds-code-dark {
+  color: #E2E8F0;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* KaTeX math formulas: inline & display equation blocks */
+.ds-math-inline {
+  color: var(--ds-ink);
+}
+
+.ds-math-inline .katex {
+  font-size: 1.04em;
+  line-height: 1.2;
+}
+
+.ds-equation {
+  margin: 12px 0;
+  padding: 14px 18px;
+  border-radius: var(--ds-radius-tile);
+  border: 1.5px solid var(--ds-line);
+  background: var(--ds-draft);
+  color: var(--ds-ink);
+  overflow-x: auto;
+}
+
+.ds-equation-label {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ds-muted);
+  margin-bottom: 6px;
+}
+
+.ds-equation-body .katex-display {
+  margin: 0.15em 0;
+  text-align: left;
+}
+
+.ds-equation-body .katex {
+  font-size: 1.12em;
+}
+
+.ds-equation-note {
+  margin-top: 8px;
+  font-family: var(--ds-font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ds-muted);
+}

@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, CodeList } from '../components/course/format';
 import {
   Choice,
   INLINE_LINK,
@@ -92,8 +93,9 @@ function describeDomainStep(d: PowerDomainsData, view: DomainView): StepText {
         <>
           <p>
             When the tool read the intent it added {c.isolation} cells that are in no line of the logic, one on
-            each output of the block. Each is an AND gate with a second input named {d.pins.filter((p) => p.added).map((p) => p.name).slice(-1)[0]}. While
-            that input is low the output is held at 0, whatever the block does.
+            each output of the block. Each is an AND gate with a second input named{' '}
+            <Code>{d.pins.filter((p) => p.added).map((p) => p.name).slice(-1)[0]}</Code>. While that input is low the
+            output is held at 0, whatever the block does.
           </p>
           <p>
             It also added two input pins to the design for the control signals. Something that stays on, a small
@@ -343,9 +345,9 @@ function DomainFindings({ data }: { data: LowPowerData }) {
         </p>
         <p className={PROSE}>
           The cell that sits on the boundary is a level shifter. It has two supply pins, one for each side. In the
-          SKY130 library the smallest one, {shifter.name.replace('sky130_fd_sc_hd__', '')}, has supply pins{' '}
-          {shifter.supplyPins.join(' and ')}, accepts inputs from {shifter.inputRangeV[0]} to{' '}
-          {shifter.inputRangeV[1]} V, and takes {shifter.areaUm2} um2, {times(shifter.areaUm2, lib.inverterAreaUm2)}{' '}
+          SKY130 library the smallest one, <Code>{shifter.name.replace('sky130_fd_sc_hd__', '')}</Code>, has supply
+          pins <CodeList items={shifter.supplyPins} conjunction="and" />, accepts inputs from {shifter.inputRangeV[0]}{' '}
+          to {shifter.inputRangeV[1]} V, and takes {shifter.areaUm2} um2, {times(shifter.areaUm2, lib.inverterAreaUm2)}{' '}
           times the area of the inverter simulated above. Every signal that crosses pays that area and a gate or
           two of delay, which is a reason to draw domain boundaries where few signals cross.
         </p>

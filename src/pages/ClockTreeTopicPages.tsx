@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, CodeList } from '../components/course/format';
 import { ClockTreeCanvas, CLOCK_TREE_SWATCHES, type ClockTreeView } from '../components/clocktree/ClockTreeCanvas';
 import { INK, SURFACES, TYPOGRAPHY } from '../design-system';
 import {
@@ -316,17 +317,17 @@ function TreeFindings({ data }: { data: ClockTreeDesignData }) {
       <section className="mt-12">
         <SectionHeading>What a tree is made of</SectionHeading>
         <p className={PROSE}>
-          The library has buffers meant for clocks. In these three runs the flow used {cells.join(', ').replace(/, ([^,]*)$/, ' and $1')}.
-          The largest, {top.cell}, may drive {ff(top.maxLoadFf)} and is itself a load of {ff(top.inputFf)} for whatever
-          drives it. That ratio is what makes a tree work: each level multiplies how much the level above it can
-          reach.
+          The library has buffers meant for clocks. In these three runs the flow used{' '}
+          <CodeList items={cells} conjunction="and" />. The largest, <Code>{top.cell}</Code>, may drive{' '}
+          {ff(top.maxLoadFf)} and is itself a load of {ff(top.inputFf)} for whatever drives it. That ratio is what
+          makes a tree work: each level multiplies how much the level above it can reach.
         </p>
         <p className={PROSE}>
-          Two more things come with the tree. The first is the added loads of the second step, {count(gcd.log.dummyLoads)} of
-          them in gcd. The second is an instruction to the router. In gcd, the two clock nets nearest the pin are
-          marked in the DEF to be routed 0.40 um from any neighbour on metal 1, where the normal minimum is 0.14 um. A signal
-          switching right next to a clock wire can shift the clock edge, and every flip-flop below that wire would
-          feel it. The{' '}
+          Two more things come with the tree. The first is the added loads of the second step,{' '}
+          {count(gcd.log.dummyLoads)} of them in <Code>gcd</Code>. The second is an instruction to the router. In{' '}
+          <Code>gcd</Code>, the two clock nets nearest the pin are marked in the DEF to be routed 0.40 um from any
+          neighbour on <Code>met1</Code>, where the normal minimum is 0.14 um. A signal switching right next to a
+          clock wire can shift the clock edge, and every flip-flop below that wire would feel it. The{' '}
           <Link to="/learn/noise/crosstalk" className={INLINE_LINK}>
             Signal Integrity
           </Link>{' '}

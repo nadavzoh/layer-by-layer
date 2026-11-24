@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, Equation, MathFormula } from '../components/course/format';
 import { PathTimeline, TIMELINE_SWATCHES, type SegmentKind, type TimelineRow } from '../components/corners/PathTimeline';
 import { INK } from '../design-system';
 import {
@@ -201,9 +202,15 @@ function describeCornerStep(data: CornersDesignData, d: CornersDesign, id: Corne
             the clock has not waited for it.
           </p>
           <p>
-            {same
-              ? 'It is the same path as before, only slower.'
-              : `It is not even the same path: this one starts at ${shortName(ss.path.start)}, the typical one at ${shortName(tt.path.start)}. Cells do not all slow down by the same factor, so the order of the paths changes from corner to corner.`}
+            {same ? (
+              'It is the same path as before, only slower.'
+            ) : (
+              <>
+                It is not even the same path: this one starts at <Code>{shortName(ss.path.start)}</Code>, the typical
+                one at <Code>{shortName(tt.path.start)}</Code>. Cells do not all slow down by the same factor, so the
+                order of the paths changes from corner to corner.
+              </>
+            )}
           </p>
         </>
       ),
@@ -692,11 +699,20 @@ function MarginLab({ data }: { data: CornersDesignData }) {
           body: (
             <>
               <p>
-                {hold
-                  ? `This is the path with the least hold margin in ${design.designName} at the ${lib.label.toLowerCase()} corner`
-                  : `This is the slowest path between two flip-flops in ${design.designName} at the ${lib.label.toLowerCase()} corner`}
-                , from {shortName(variation.start)} to {self ? 'itself' : shortName(variation.end)}. Two clock paths
-                matter: the one that launches the data and the one that captures it. {sharedText}
+                {hold ? (
+                  <>
+                    This is the path with the least hold margin in <Code>{design.designName}</Code> at the{' '}
+                    {lib.label.toLowerCase()} corner
+                  </>
+                ) : (
+                  <>
+                    This is the slowest path between two flip-flops in <Code>{design.designName}</Code> at the{' '}
+                    {lib.label.toLowerCase()} corner
+                  </>
+                )}
+                , from <Code>{shortName(variation.start)}</Code> to{' '}
+                {self ? 'itself' : <Code>{shortName(variation.end)}</Code>}. Two clock paths matter: the one that
+                launches the data and the one that captures it. {sharedText}
               </p>
               <p>
                 With no margins every buffer has one delay, whichever clock passes through it
@@ -868,17 +884,20 @@ function MarginFindings() {
         <p>
           A flat OCV derate (for example, +5% late and -5% early on every cell) scales delay linearly with depth: a
           40-stage path pays 20 times the margin of a 2-stage path. In real silicon, random transistor variations
-          partially cancel across many stages (scaling roughly with the square root of depth,{' '}
-          <span className="font-ds-mono font-bold text-ds-ink">sqrt(N)</span>, rather than{' '}
-          <span className="font-ds-mono font-bold text-ds-ink">N</span>).
+          partially cancel across many stages, scaling roughly with <MathFormula tex="\sqrt{N}" /> rather than{' '}
+          <MathFormula tex="N" />:
         </p>
+        <Equation
+          label="Statistical path variation (root-sum-square)"
+          tex={String.raw`\sigma_{\text{path}} = \sqrt{\sum_{i=1}^{N} \sigma_i^2}`}
+        />
         <p>
           <strong className="text-ds-ink">AOCV</strong> (Advanced OCV) softens the derate using depth-and-distance
           lookup tables. Modern nodes go further with <strong className="text-ds-ink">POCV</strong> (Parametric OCV),
           backed by <strong className="text-ds-ink">LVF</strong> (Liberty Variation Format): every cell timing arc
-          carries a statistical standard deviation <span className="font-ds-mono font-bold text-ds-ink">sigma</span>,
-          and the timer combines independent stages in root-sum-square (RSS) while still applying CPPR so shared
-          clock buffers never contribute contradictory early/late variation.
+          carries a statistical standard deviation <MathFormula tex="\sigma_i" />, and the timer combines independent
+          stages in root-sum-square (RSS) while still applying CPPR so shared clock buffers never contribute
+          contradictory early/late variation.
         </p>
       </DeepDive>
 

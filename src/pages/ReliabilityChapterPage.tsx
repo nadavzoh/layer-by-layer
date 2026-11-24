@@ -10,6 +10,7 @@ import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { PROSE, SectionHeading } from '../components/course/prose';
 import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Equation, MathFormula } from '../components/course/format';
 import { ACCENTS, INK, SCOPE_DARK, SILICON_MATERIALS, SURFACES, TYPOGRAPHY } from '../design-system';
 
 interface ReliabilityChapterPageProps {
@@ -498,25 +499,25 @@ export function ReliabilityChapterPage({
             <p>
               Foundry electromigration models trace back to <strong className="text-ds-ink">Black&apos;s equation</strong>:
             </p>
-            <p className="rounded-[10px] border-[1.5px] border-ds-line bg-ds-draft px-4 py-3 font-ds-mono text-[13.5px] font-bold text-ds-ink">
-              MTTF = A * J^(-n) * exp(Ea / (k * T))
+            <Equation
+              label="Black's equation"
+              tex={String.raw`\mathrm{MTTF} = A \cdot J^{-n} \cdot \exp\!\left(\frac{E_a}{k\,T}\right)`}
+            />
+            <p>
+              Here <MathFormula tex="\mathrm{MTTF}" /> is mean time to failure,{' '}
+              <MathFormula tex={String.raw`J = \frac{I}{w \cdot t}`} /> is current density (current divided by wire
+              width times thickness), <MathFormula tex="n" /> is an empirical exponent (typically between 1 and 2
+              depending on metal and failure mode; <MathFormula tex="n = 2" /> in the lab above),{' '}
+              <MathFormula tex="E_a" /> is the activation energy of metal diffusion, <MathFormula tex="k" /> is
+              Boltzmann&apos;s constant, and <MathFormula tex="T" /> is wire temperature in kelvin.
             </p>
             <p>
-              Here <span className="font-ds-mono font-bold text-ds-ink">MTTF</span> is mean time to failure,{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">J = I / (width * thickness)</span> is current
-              density, <span className="font-ds-mono font-bold text-ds-ink">n</span> is an empirical exponent
-              (typically between 1 and 2 depending on metal and failure mode; 2 in the lab above),{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">Ea</span> is the activation energy of metal
-              diffusion, <span className="font-ds-mono font-bold text-ds-ink">k</span> is Boltzmann&apos;s constant,
-              and <span className="font-ds-mono font-bold text-ds-ink">T</span> is wire temperature in kelvin.
-            </p>
-            <p>
-              Two levers dominate. Doubling wire width halves <span className="font-ds-mono font-bold text-ds-ink">J</span>{' '}
-              and multiplies lifetime by roughly 4x (for n = 2), while also lowering resistance and{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">I^2 * R</span> Joule self-heating. Because
-              temperature sits inside an exponential, shaving 15 to 20 C off a hot wire can more than double its
-              expected lifetime. Signoff tools check three distinct limits on every wire and via: average DC current
-              (steady atom drift), RMS current (self-heating), and peak current (short high-energy pulses).
+              Two levers dominate. Doubling wire width halves <MathFormula tex="J" /> and multiplies lifetime by
+              roughly 4x (for <MathFormula tex="n = 2" />), while also lowering resistance and{' '}
+              <MathFormula tex="I^2 R" /> Joule self-heating. Because temperature sits inside an exponential, shaving
+              15 to 20 C off a hot wire can more than double its expected lifetime. Signoff tools check three distinct
+              limits on every wire and via: average DC current (steady atom drift), RMS current (self-heating), and
+              peak current (short high-energy pulses).
             </p>
           </DeepDive>
 
@@ -773,7 +774,7 @@ export function ReliabilityChapterPage({
           >
             <p>
               Two physical effects drive most digital transistor aging, both by trapping charge inside or at the
-              boundary of the gate oxide and raising the transistor&apos;s threshold voltage (Vth):
+              boundary of the gate oxide and raising the transistor&apos;s threshold voltage (<MathFormula tex="V_{\text{th}}" />):
             </p>
             <ul className="list-disc space-y-2 pl-5">
               <li>
@@ -789,10 +790,10 @@ export function ReliabilityChapterPage({
             </ul>
             <p>
               Across years of operation, BTI slows a path roughly as a sublinear power law of time (such as{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">t^0.2</span>), with strong acceleration from
-              supply voltage and temperature. In production flows, teams either add a blanket aging timing derate or
-              re-time the chip using <strong className="text-ds-ink">aged Liberty libraries</strong> characterized
-              for the product&apos;s exact lifetime, temperature, and voltage mission profile.
+              <MathFormula tex="t^{0.2}" />), with strong acceleration from supply voltage and temperature. In
+              production flows, teams either add a blanket aging timing derate or re-time the chip using{' '}
+              <strong className="text-ds-ink">aged Liberty libraries</strong> characterized for the product&apos;s
+              exact lifetime, temperature, and voltage mission profile.
             </p>
           </DeepDive>
 

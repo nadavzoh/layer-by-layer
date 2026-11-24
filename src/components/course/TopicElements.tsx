@@ -87,8 +87,8 @@ export function DeepDive({
   summary,
   children,
 }: {
-  title: string;
-  summary: string;
+  title: ReactNode;
+  summary: ReactNode;
   children: ReactNode;
 }) {
   return (

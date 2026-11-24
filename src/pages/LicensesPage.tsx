@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import type { ManifestData } from '../types/chip';
+import { Code } from '../components/course/format';
 
 interface LicensesPageProps {
   manifest: ManifestData;
@@ -20,11 +21,7 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
       <p className="prose-measure mt-3 text-[16px] text-ds-ink-body">
         Layer by Layer uses strictly public open-source chip designs, open Process Design Kits (PDKs),
         open-source Electronic Design Automation (EDA) flows, and permissive frontend libraries. Every
-        bundled dataset was generated offline using pinned Docker image{' '}
-        <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold text-ds-ink">
-          {manifest.orfsImage}
-        </code>
-        .
+        bundled dataset was generated offline using pinned Docker image <Code>{manifest.orfsImage}</Code>.
       </p>
 
       <section className="mt-10">
@@ -50,7 +47,7 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
               </tr>
               <tr>
                 <td className="px-5 py-3.5 font-bold text-ds-ink">
-                  SKY130 transistor device models (sky130_fd_pr)
+                  SKY130 transistor device models (<Code>sky130_fd_pr</Code>)
                 </td>
                 <td className="px-4 py-3.5 text-ds-muted">
                   Google / SkyWater Technology Foundry, simulated offline for the Transistors topic
@@ -59,7 +56,7 @@ export function LicensesPage({ manifest }: LicensesPageProps) {
               </tr>
               <tr>
                 <td className="px-5 py-3.5 font-bold text-ds-ink">
-                  SKY130 high-density standard cell library (sky130_fd_sc_hd)
+                  SKY130 high-density standard cell library (<Code>sky130_fd_sc_hd</Code>)
                 </td>
                 <td className="px-4 py-3.5 text-ds-muted">
                   Google / SkyWater Technology Foundry. Liberty, LEF, GDS, and CDL views as shipped with

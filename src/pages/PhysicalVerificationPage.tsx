@@ -6,6 +6,7 @@ import { findTopicPage, topicPageCheckId } from '../data/course';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, MathFormula } from '../components/course/format';
 
 interface PhysicalVerificationPageProps {
   pageSlug: string;
@@ -33,19 +34,35 @@ const PHYSICAL_QUESTIONS: CheckQuestion[] = [
   },
   {
     id: 'phys-q2',
-    prompt:
-      'During plasma metal etching in the fab, a long floating met1 wire connected to a single MOSFET gate oxide accumulates static charge and violates the SKY130 400:1 antenna ratio. Which physical fix solves it?',
+    prompt: (
+      <>
+        During plasma metal etching in the fab, a long floating <Code>met1</Code> wire connected to a single MOSFET
+        gate oxide accumulates static charge and violates the SKY130 <Code>400:1</Code> antenna ratio. Which
+        physical fix solves it?
+      </>
+    ),
     options: [
       {
         id: 'a',
-        label: 'Break the long met1 segment near the gate with a short bridge ("jumper") up to met3, or attach a reverse-biased antenna protection diode next to the gate.',
+        label: (
+          <>
+            Break the long <Code>met1</Code> segment near the gate with a short bridge (&ldquo;jumper&rdquo;) up to{' '}
+            <Code>met3</Code>, or attach a reverse-biased antenna protection diode next to the gate.
+          </>
+        ),
       },
-      { id: 'b', label: 'Make the met1 wire twice as long to dilute the charge.' },
-      { id: 'c', label: 'Remove the power stripes on met5.' },
+      { id: 'b', label: <>Make the <Code>met1</Code> wire twice as long to dilute the charge.</> },
+      { id: 'c', label: <>Remove the power stripes on <Code>met5</Code>.</> },
     ],
     correctId: 'a',
-    explanation:
-      'Chips are built bottom-up one metal layer at a time. A met3 jumper leaves the long met1 section disconnected from the transistor gate while met1 is etched (it only connects later once the gate is safe). An antenna diode provides a safe discharge path into the silicon substrate during plasma etching.',
+    explanation: (
+      <>
+        Chips are built bottom-up one metal layer at a time. A <Code>met3</Code> jumper leaves the long{' '}
+        <Code>met1</Code> section disconnected from the transistor gate while <Code>met1</Code> is etched (it only
+        connects later once the gate is safe). An antenna diode provides a safe discharge path into the silicon
+        substrate during plasma etching.
+      </>
+    ),
   },
 ];
 
@@ -155,9 +172,9 @@ export function PhysicalVerificationPage({
               Foundries publish hundreds of geometric rules derived from optical lithography wavelengths and etch
               chemistry. Too narrow a wire pinches open; too tight a gap bridges into a short; too thin a via
               overhang breaks when the mask shifts by 15 nanometers. Drag the sliders below against rule values
-              taken from the SKY130 technology LEF (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">sky130_fd_sc_hd.tlef</code>), the
-              router&apos;s short summary of the foundry rules, and watch DRC clean up to zero markers. The full rule
-              deck that signoff DRC runs is far longer.
+              taken from the SKY130 technology LEF (<Code>sky130_fd_sc_hd.tlef</Code>), the router&apos;s short
+              summary of the foundry rules, and watch DRC clean up to zero markers. The full rule deck that signoff
+              DRC runs is far longer.
             </p>
           </div>
 
@@ -603,12 +620,27 @@ export function PhysicalVerificationPage({
                 <div className="ds-note mt-4 text-xs leading-relaxed">
                   {lvsFault === 'clean' &&
                     'Every MOSFET source, drain, gate, bulk connection, and device width/length in the extracted GDSII graph maps 1-to-1 onto the golden schematic.'}
-                  {lvsFault === 'open' &&
-                    'Deleting one contact leaves the NMOS drain floating on an unnamed internal net. The gate can pull OUT high, never low. DRC sees nothing wrong with omitting a contact; LVS catches it immediately.'}
-                  {lvsFault === 'short' &&
-                    'A perfectly legal DRC-clean metal stub bridging OUT to VSS merges two distinct nets into one, dropping net count from 6 to 5 and short-circuiting VDD to ground whenever PMOS turns on.'}
-                  {lvsFault === 'swap' &&
-                    'A two-input gate computes the same function with A and B exchanged, but the layout no longer matches the schematic pin for pin. The delay tables for each pin, and every design that connects to this cell, assume the original order. LVS flags the pin mismatch.'}
+                  {lvsFault === 'open' && (
+                    <>
+                      Deleting one contact leaves the NMOS drain floating on an unnamed internal net. The gate can
+                      pull <Code>OUT</Code> high, never low. DRC sees nothing wrong with omitting a contact; LVS
+                      catches it immediately.
+                    </>
+                  )}
+                  {lvsFault === 'short' && (
+                    <>
+                      A perfectly legal DRC-clean metal stub bridging <Code>OUT</Code> to <Code>VSS</Code> merges two
+                      distinct nets into one, dropping net count from 6 to 5 and short-circuiting VDD to ground
+                      whenever PMOS turns on.
+                    </>
+                  )}
+                  {lvsFault === 'swap' && (
+                    <>
+                      A two-input gate computes the same function with <Code>A</Code> and <Code>B</Code> exchanged,
+                      but the layout no longer matches the schematic pin for pin. The delay tables for each pin, and
+                      every design that connects to this cell, assume the original order. LVS flags the pin mismatch.
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -624,8 +656,8 @@ export function PhysicalVerificationPage({
               During wafer manufacturing, ionized plasma etches metal layers one by one. A long floating metal
               segment connected to a thin MOSFET gate oxide acts like a radio antenna collecting electrical charge
               until voltage punches through the gate oxide. Below, trigger an antenna violation against SKY130&apos;s
-              real <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">400:1</code> side-area ratio limit, apply a standard
-              jumper or diode fix, and review our real OpenROAD routing DRC/antenna counts across all three chips.
+              real <Code>400:1</Code> side-area ratio limit, apply a standard jumper or diode fix, and review our
+              real OpenROAD routing DRC/antenna counts across all three chips.
             </p>
           </div>
 
@@ -709,10 +741,19 @@ export function PhysicalVerificationPage({
                     <div className="absolute bottom-0 top-0 left-[33.3%] w-0.5 bg-ds-ink" />
                   </div>
                   <p className="mt-3 text-xs leading-relaxed text-ds-muted">
-                    {antFix === 'none' &&
-                      'Plasma charge collected along the entire met1 sidewall flows directly into one 0.098 um^2 transistor gate oxide.'}
-                    {antFix === 'jumper' &&
-                      'A short met3 bridge near the gate isolates the long met1 segment while met1 is etched, so only a 12 um stub of metal is connected to the gate during that step.'}
+                    {antFix === 'none' && (
+                      <>
+                        Plasma charge collected along the entire <Code>met1</Code> sidewall flows directly into one{' '}
+                        <MathFormula tex="0.098\text{ um}^2" /> transistor gate oxide.
+                      </>
+                    )}
+                    {antFix === 'jumper' && (
+                      <>
+                        A short <Code>met3</Code> bridge near the gate isolates the long <Code>met1</Code> segment
+                        while <Code>met1</Code> is etched, so only a 12 um stub of metal is connected to the gate
+                        during that step.
+                      </>
+                    )}
                     {antFix === 'diode' &&
                       'An inserted reverse-biased diode next to the gate safely leaks high plasma voltage down into the silicon substrate before oxide breakdown occurs.'}
                   </p>

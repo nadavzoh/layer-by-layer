@@ -8,6 +8,7 @@ import { LabFrame } from '../components/LabFrame';
 import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, Equation, MathFormula } from '../components/course/format';
 
 interface PowerChapterPageProps {
   pageSlug: string;
@@ -27,13 +28,23 @@ const POWER_QUESTIONS: CheckQuestion[] = [
       { id: 'a', label: 'By 20%, because power scales linearly with voltage.' },
       {
         id: 'b',
-        label: 'By 36% (0.8 squared = 0.64), because dynamic power scales with VDD squared (P = alpha * C * V^2 * f).',
+        label: (
+          <>
+            By 36% (<MathFormula tex="0.8^2 = 0.64" />), because dynamic power scales with supply voltage squared (
+            <MathFormula tex="P_{\text{dyn}} = \alpha C V^2 f" />).
+          </>
+        ),
       },
       { id: 'c', label: 'It does not change because capacitance and frequency stayed fixed.' },
     ],
     correctId: 'b',
-    explanation:
-      'Dynamic power is proportional to V squared. That quadratic leverage is why mobile processors aggressively scale down voltage whenever workload permits (dynamic voltage and frequency scaling, DVFS) - trading off slightly slower transistor switching for dramatic battery savings.',
+    explanation: (
+      <>
+        Dynamic power is proportional to <MathFormula tex="V^2" />. That quadratic leverage is why mobile processors
+        aggressively scale down voltage whenever workload permits (dynamic voltage and frequency scaling, DVFS),
+        trading off slightly slower transistor switching for dramatic battery savings.
+      </>
+    ),
   },
   {
     id: 'pwr-q2',
@@ -48,8 +59,14 @@ const POWER_QUESTIONS: CheckQuestion[] = [
       { id: 'c', label: 'IR drop only affects total battery life and never alters logic delay.' },
     ],
     correctId: 'a',
-    explanation:
-      'When metal resistance R in the power mesh drops voltage under heavy current I (V = I * R), standard cells in the hotspot receive less than nominal VDD. Lower gate overdrive reduces drive current, lengthening propagation delay and potentially causing setup failures in real silicon.',
+    explanation: (
+      <>
+        When metal resistance <MathFormula tex="R" /> in the power mesh drops voltage under heavy current{' '}
+        <MathFormula tex="I" /> (<MathFormula tex="V = I R" />), standard cells in the hotspot receive less than
+        nominal VDD. Lower gate overdrive reduces drive current, lengthening propagation delay and potentially causing
+        setup failures in real silicon.
+      </>
+    ),
   },
 ];
 
@@ -165,7 +182,7 @@ export function PowerChapterPage({
           <p>
             Every switching gate pulls bursts of current through the chip&apos;s metal power delivery network (PDN).
             Power verification answers two tightly coupled questions: how much total thermal and battery power
-            the chip dissipates, and whether Ohm&apos;s law (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">V = I * R</code>)
+            the chip dissipates, and whether Ohm&apos;s law (<MathFormula tex="V = I R" />)
             across the metal power grid causes local supply voltage (<strong className="text-ds-ink">IR drop</strong>)
             to sag below safe margins.
           </p>
@@ -178,12 +195,12 @@ export function PowerChapterPage({
         <section className="mt-8">
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
-              OpenROAD&apos;s PDNSim builds a giant resistor matrix of every <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>,{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met4</code>, and <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met1</code>{' '}
-              power stripe plus every via down to each standard cell&apos;s <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">VPWR</code>{' '}
-              tap, then solves for the exact voltage at every coordinate on the die. Toggle the{' '}
-              <strong className="text-ds-ink">met4/met5 Power Mesh</strong> overlay below to see how voltage stays
-              strongest directly beneath thick upper power straps and sags most in dense logic pockets between them.
+              OpenROAD&apos;s PDNSim builds a giant resistor matrix of every <Code>met5</Code>,{' '}
+              <Code>met4</Code>, and <Code>met1</Code> power stripe plus every via down to each standard cell&apos;s{' '}
+              <Code>VPWR</Code> tap, then solves for the exact voltage at every coordinate on the die. Toggle the{' '}
+              <strong className="text-ds-ink">Power Mesh</strong> overlay (<Code>met4</Code>/<Code>met5</Code>) below
+              to see how voltage stays strongest directly beneath thick upper power straps and sags most in dense
+              logic pockets between them.
             </p>
           </div>
 
@@ -358,10 +375,9 @@ export function PowerChapterPage({
                   </div>
 
                   <p className="mt-4 text-xs leading-relaxed text-[#B8C4D8]">
-                    These compact blocks use generous SKY130 <span className="font-ds-mono">met4</span>/
-                    <span className="font-ds-mono">met5</span> power grids, keeping drop under 1 mV. On a
-                    multi-million-gate SoC drawing tens of amps, IR drop reaches 50-100 mV and requires dense
-                    decoupling capacitors (decaps) and wider power straps.
+                    These compact blocks use generous SKY130 <Code dark>met4</Code>/<Code dark>met5</Code> power
+                    grids, keeping drop under 1 mV. On a multi-million-gate SoC drawing tens of amps, IR drop reaches
+                    50-100 mV and requires dense decoupling capacitors (decaps) and wider power straps.
                   </p>
                 </div>
               </div>
@@ -377,7 +393,7 @@ export function PowerChapterPage({
             <p className="text-[16px] text-ds-ink-body">
               Total power breaks into two physics regimes. <strong className="text-ds-ink">Dynamic power</strong>{' '}
               (charging and discharging wire/pin capacitances plus brief short-circuit current inside switching
-              gates) follows <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">P_dyn = alpha * C * V^2 * f</code>.{' '}
+              gates) follows <MathFormula tex="P_{\text{dyn}} = \alpha C V^2 f" />.{' '}
               <strong className="text-ds-ink">Leakage power</strong> is subthreshold current trickling through
               &ldquo;off&rdquo; transistors even when idle. It is small at room temperature on 130 nm silicon, but it
               rises steeply as silicon heats up, and it grew with every smaller planar process until it rivalled
@@ -393,7 +409,12 @@ export function PowerChapterPage({
 
           <LabFrame
             title={`OpenSTA Power Breakdown & Scaling Explorer - ${activeSpecimen.name}`}
-            subtitle="Left: real OpenSTA power report for this specimen. Right: explore V^2 voltage scaling, frequency, activity, and thermal leakage."
+            subtitle={
+              <>
+                Left: real OpenSTA power report for this specimen. Right: explore <MathFormula tex="V^2" /> voltage
+                scaling, frequency, activity, and thermal leakage.
+              </>
+            }
             provenance="Educational Model"
             provenanceDetail={`Left panel values come directly from OpenSTA report_power on ${activeSpecimen.name} (Flow Output); right sliders apply standard CMOS dynamic (alpha*C*V^2*f) and exponential thermal leakage scaling.`}
           >
@@ -610,26 +631,30 @@ export function PowerChapterPage({
           </LabFrame>
 
           <DeepDive
-            title="CMOS power equations: V^2 scaling, leakage temperature, and V = IR"
+            title={
+              <>
+                CMOS power equations: <MathFormula tex="V^2" /> scaling, leakage temperature, and{' '}
+                <MathFormula tex="V = IR" />
+              </>
+            }
             summary="The three compact physics relationships driving every power and rail-integrity trade-off."
           >
+            <Equation
+              label="CMOS dynamic switching power"
+              tex={String.raw`P_{\text{dyn}} = \alpha \cdot C \cdot V^2 \cdot f`}
+            />
             <p>
-              <strong className="text-ds-ink">Dynamic switching power</strong> scales as{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">P_dyn = alpha * C * V^2 * f</span>, where{' '}
-              <span className="font-ds-mono text-ds-ink">alpha</span> is switching activity per clock cycle,{' '}
-              <span className="font-ds-mono text-ds-ink">C</span> is switched wire and pin capacitance,{' '}
-              <span className="font-ds-mono text-ds-ink">V</span> is supply voltage, and{' '}
-              <span className="font-ds-mono text-ds-ink">f</span> is clock frequency. Cutting{' '}
-              <span className="font-ds-mono text-ds-ink">V</span> by 20% cuts dynamic power by 36%, which is why
-              voltage scaling (DVFS) gives far bigger savings than cutting frequency alone.
+              Here <MathFormula tex="\alpha" /> is switching activity per clock cycle, <MathFormula tex="C" /> is
+              switched wire and pin capacitance, <MathFormula tex="V" /> is supply voltage, and{' '}
+              <MathFormula tex="f" /> is clock frequency. Cutting <MathFormula tex="V" /> by 20% cuts dynamic power by
+              36%, which is why voltage scaling (DVFS) gives far bigger savings than cutting frequency alone.
             </p>
             <p>
-              <strong className="text-ds-ink">Subthreshold leakage</strong> grows exponentially with temperature
-              and lower threshold voltage (<span className="font-ds-mono text-ds-ink">V_th</span>). Meanwhile, peak
-              switching bursts create both resistive{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">I * R</span> voltage drop across metal straps and
-              inductive <span className="font-ds-mono font-bold text-ds-ink">L * di/dt</span> droop across package
-              pins, which local decoupling capacitors (decaps) absorb.
+              <strong className="text-ds-ink">Subthreshold leakage</strong> grows exponentially with temperature and
+              lower threshold voltage (<MathFormula tex="V_{\text{th}}" />). Meanwhile, peak switching bursts create
+              both resistive <MathFormula tex="I R" /> voltage drop across metal straps and inductive{' '}
+              <MathFormula tex={String.raw`L\,\frac{di}{dt}`} /> droop across package pins, which local decoupling
+              capacitors (decaps) absorb.
             </p>
           </DeepDive>
 
@@ -694,7 +719,7 @@ export function PowerChapterPage({
               { term: 'SAIF / VCD', meaning: 'Standard activity files recording average toggle rates (SAIF) or exact timestamped waveforms (VCD) from realistic workloads.' },
               { term: 'Vectorless analysis', meaning: 'Estimating power and worst-case dynamic IR drop from statistical switching assumptions when real workload traces are unavailable.' },
               { term: 'Decap cell', said: '"decoupling capacitor"', meaning: 'Filler cell containing a tiny capacitor between VDD and VSS that supplies instant local charge during switching spikes.' },
-              { term: 'DVFS', said: '"dynamic voltage & frequency scaling"', meaning: 'Lowering VDD and clock frequency together during light workloads to exploit V^2 power savings.' },
+              { term: 'DVFS', said: '"dynamic voltage & frequency scaling"', meaning: <>Lowering VDD and clock frequency together during light workloads to exploit <MathFormula tex="V^2" /> power savings.</> },
               { term: 'PDN / rail analysis', meaning: 'Solving the resistor-capacitor mesh of power straps and vias to verify local VDD and ground bounce across the die.' },
             ]}
           />

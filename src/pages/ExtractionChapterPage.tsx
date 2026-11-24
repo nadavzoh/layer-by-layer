@@ -15,6 +15,7 @@ import { SpecimenPillSwitcher } from '../components/SpecimenPillSwitcher';
 import { SiliconViewport2D } from '../components/SiliconViewport2D';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
 import { DeepDive, DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code, Equation, MathFormula } from '../components/course/format';
 import { ACCENTS, INK, SURFACES } from '../design-system';
 
 interface ExtractionChapterPageProps {
@@ -36,12 +37,25 @@ const EXTRACTION_QUESTIONS: CheckQuestion[] = [
       { id: 'b', label: 'It doubles (2x) because capacitance doubles.' },
       {
         id: 'c',
-        label: 'It roughly quadruples (4x) because both total resistance and total capacitance double (R * C scales as length squared).',
+        label: (
+          <>
+            It roughly quadruples (4x) because both total resistance and total capacitance double (
+            <MathFormula tex="R \cdot C \propto L^2" />).
+          </>
+        ),
       },
     ],
     correctId: 'c',
-    explanation:
-      'Wire resistance and wire capacitance each grow in proportion to length, so their product grows with length squared. The lab shows how much of that reaches the total delay. On li1, where the wire dominates, going from 100 um to 200 um takes the delay from 70.7 ps to 213.5 ps (3.0x). On met1 the 240 ohm driver matters more than the wire, and the same doubling gives 6.6 ps to 14.3 ps (2.2x). The square law is why long signals are moved to thick upper metal layers, and why long nets are broken up with buffers, cells that repeat a signal with fresh drive strength.',
+    explanation: (
+      <>
+        Wire resistance and wire capacitance each grow in proportion to length, so their product grows with length
+        squared. The lab shows how much of that reaches the total delay. On <Code>li1</Code>, where the wire
+        dominates, going from 100 um to 200 um takes the delay from 70.7 ps to 213.5 ps (3.0x). On <Code>met1</Code>{' '}
+        the 240 ohm driver matters more than the wire, and the same doubling gives 6.6 ps to 14.3 ps (2.2x). The
+        square law is why long signals are moved to thick upper metal layers, and why long nets are broken up with
+        buffers, cells that repeat a signal with fresh drive strength.
+      </>
+    ),
   },
   {
     id: 'ext-q2',
@@ -574,12 +588,11 @@ export function ExtractionChapterPage({
           <div className="prose-measure">
             <p className="text-[16px] text-ds-ink-body">
               Not all metal layers are created equal. In SkyWater SKY130, narrow local interconnect (
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">li1</code>) has over{' '}
+              <Code>li1</Code>) has over{' '}
               <strong className="text-ds-ink">3,900x higher resistance per micron</strong> than thick top-level{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>, and even{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met1</code> is 65x more resistive than{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">met5</code>. Because a wire&apos;s resistance and capacitance both
-              grow with length, the delay of the wire itself grows with the <em>square</em> of its length.
+              <Code>met5</Code>, and even <Code>met1</Code> is 65x more resistive than <Code>met5</Code>. Because a
+              wire&apos;s resistance and capacitance both grow with length, the delay of the wire itself grows with
+              the <em>square</em> of its length.
             </p>
             <p className="mt-4 text-[16px] text-ds-ink-body">
               The lab puts each wire behind a 240 ohm driver with a small load at the far end, as on a chip. It
@@ -587,8 +600,7 @@ export function ExtractionChapterPage({
               estimate, a hand formula that adds up each resistance times the capacitance beyond it and that
               tools use as a fast first guess. Slew is how long the far-end edge takes to swing from 20% to 80%
               of the supply. Watch which wires follow the square law: on low-resistance layers the driver
-              dominates and delay grows gently, while on{' '}
-              <code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">li1</code> the wire takes over.
+              dominates and delay grows gently, while on <Code>li1</Code> the wire takes over.
             </p>
           </div>
 
@@ -831,21 +843,21 @@ export function ExtractionChapterPage({
             summary="The analytical formula connecting wire length, sheet resistance, capacitance per micron, and repeater buffering."
           >
             <p>
-              Model a uniform wire of length <span className="font-ds-mono font-bold text-ds-ink">L</span> with
-              resistance per unit length <span className="font-ds-mono font-bold text-ds-ink">r</span> and
-              capacitance per unit length <span className="font-ds-mono font-bold text-ds-ink">c</span>. Both total
-              resistance (<span className="font-ds-mono text-ds-ink">R = r * L</span>) and total capacitance (
-              <span className="font-ds-mono text-ds-ink">C = c * L</span>) grow linearly with length.
+              Model a uniform wire of length <MathFormula tex="L" /> with resistance per unit length{' '}
+              <MathFormula tex="r" /> and capacitance per unit length <MathFormula tex="c" />. Both total resistance (
+              <MathFormula tex="R = r L" />) and total capacitance (<MathFormula tex="C = c L" />) grow linearly with
+              length.
             </p>
+            <Equation
+              label="Elmore distributed RC wire delay"
+              tex={String.raw`t_{\text{wire}} = \frac{1}{2}\,r\,c\,L^2 \qquad \left(\approx 0.38\,r\,c\,L^2 \text{ at } 50\% \text{ step}\right)`}
+            />
             <p>
               In a distributed RC line, charge entering the near end must flow through progressively more resistance
-              to reach far-end segments. Integrating downstream capacitance weighted by upstream resistance yields the
-              Elmore wire delay{' '}
-              <span className="font-ds-mono font-bold text-ds-ink">t_wire = 0.5 * r * c * L^2</span> (about{' '}
-              <span className="font-ds-mono text-ds-ink">0.38 * r * c * L^2</span> for the 50% step response in
-              SPICE). Cutting a wire into <span className="font-ds-mono text-ds-ink">N</span> equal buffered segments
-              turns quadratic <span className="font-ds-mono text-ds-ink">L^2</span> growth back into linear{' '}
-              <span className="font-ds-mono text-ds-ink">N * (L/N)^2 = L^2 / N</span> wire delay plus buffer stages.
+              to reach far-end segments. Cutting a long wire into <MathFormula tex="N" /> equal buffered segments
+              turns quadratic <MathFormula tex="L^2" /> growth back into linear{' '}
+              <MathFormula tex={String.raw`N \cdot \left(\frac{L}{N}\right)^2 = \frac{L^2}{N}`} /> wire delay plus
+              buffer stages.
             </p>
           </DeepDive>
 
@@ -858,10 +870,9 @@ export function ExtractionChapterPage({
                 role: 'Standard Parasitic Exchange Format',
                 contains: (
                   <p>
-                    Per-net lumped total capacitance, distributed wire segment resistors (
-                    <span className="font-ds-mono text-ds-ink">*RES</span>), ground capacitances, and lateral/vertical
-                    coupling capacitors (<span className="font-ds-mono text-ds-ink">*CAP</span>) between neighbor
-                    wires across all RC corners (e.g., Cmax, Cmin, RCmax).
+                    Per-net lumped total capacitance, distributed wire segment resistors (<Code>*RES</Code>), ground
+                    capacitances, and lateral/vertical coupling capacitors (<Code>*CAP</Code>) between neighbor wires
+                    across all RC corners (e.g., <Code>Cmax</Code>, <Code>Cmin</Code>, <Code>RCmax</Code>).
                   </p>
                 ),
                 writtenBy: 'Parasitic RC extraction (signoff extractor)',
@@ -890,7 +901,12 @@ export function ExtractionChapterPage({
             items={[
               {
                 consumer: 'Timing (STA) & noise (SI)',
-                reads: 'Distributed R, ground C, and neighbor coupling C_c across worst-case RC corners.',
+                reads: (
+                  <>
+                    Distributed <MathFormula tex="R" />, ground <MathFormula tex="C" />, and neighbor coupling{' '}
+                    <MathFormula tex="C_c" /> across worst-case RC corners.
+                  </>
+                ),
                 rerun: 'Any wire move, buffer insertion, or metal-fill update invalidates SPEF and requires re-extraction.',
               },
               {
@@ -905,7 +921,7 @@ export function ExtractionChapterPage({
             intro="Parasitic extraction terms you will hear right after routing closes."
             terms={[
               { term: 'SPEF', said: '"spef", "dot spef"', meaning: 'IEEE 1481 text/gzipped standard format carrying extracted R and C networks for every signal net.' },
-              { term: 'Coupling capacitance (C_c)', said: '"cross-cap", "lateral cap"', meaning: 'Capacitance directly between two adjacent signal wires rather than to ground; drives crosstalk.' },
+              { term: 'Coupling capacitance', said: '"cross-cap", "lateral cap"', meaning: <>Capacitance (<MathFormula tex="C_c" />) directly between two adjacent signal wires rather than to ground; drives crosstalk.</> },
               { term: 'RC corner', said: '"Cbest / Cworst / RCworst"', meaning: 'Foundry manufacturing extremes of metal thickness, wire width, and oxide height that maximize C or R*C.' },
               { term: 'Elmore delay', meaning: 'Fast analytical RC delay estimate summing each segment resistance times all downstream capacitance.' },
               { term: 'Field solver', meaning: '3D electromagnetic Maxwell-equation solver used to calibrate fast pattern-matching extractors.' },

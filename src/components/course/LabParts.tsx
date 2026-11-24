@@ -108,13 +108,13 @@ export function Swatch({ color, line = false, dashed = false, children }: { colo
 
 export interface PanelMeter {
   label: string;
-  value: string;
-  detail?: string;
+  value: ReactNode;
+  detail?: ReactNode;
   highlight?: boolean;
 }
 
 export interface StepText {
-  title: string;
+  title: ReactNode;
   body: ReactNode;
   meters: PanelMeter[];
 }

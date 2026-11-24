@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import {
   CAPTION,
   Choice,
@@ -287,8 +288,8 @@ function CoreChainsLab({ core }: { core: ScanDesign }) {
         </p>
         {chain.out.shared ? (
           <p>
-            This chain got no output pin of its own. Its last flip-flop already drove {chain.out.name}, an output
-            of the processor, so the tool ended the chain there. During a test that pin is a scan output.
+            This chain got no output pin of its own. Its last flip-flop already drove <Code>{chain.out.name}</Code>,
+            an output of the processor, so the tool ended the chain there. During a test that pin is a scan output.
           </p>
         ) : (
           <p>
@@ -662,15 +663,14 @@ function CostFindings({ data }: { data: TestData }) {
       <section className="mt-14">
         <SectionHeading>Separate timing modes and LEC pin constraints</SectionHeading>
         <p className={PROSE}>
-          With <span className="font-ds-mono text-ds-ink">scan_en = 0</span> the chip executes functional logic;
-          with <span className="font-ds-mono text-ds-ink">scan_en = 1</span> it becomes a bank of shift registers.
-          Signoff therefore times the chip in separate modes (functional mode, slow shift mode, and at-speed capture
-          mode), and{' '}
+          With <Code>scan_en = 0</Code> the chip executes functional logic; with <Code>scan_en = 1</Code> it becomes
+          a bank of shift registers. Signoff therefore times the chip in separate modes (functional mode, slow shift
+          mode, and at-speed capture mode), and{' '}
           <Link to="/learn/equivalence/miter" className={INLINE_LINK}>
             Equivalence Checking (LEC)
           </Link>{' '}
-          constrains <span className="font-ds-mono text-ds-ink">scan_en = 0</span> so it can prove the
-          scan-inserted netlist still computes the exact original RTL function.
+          constrains <Code>scan_en = 0</Code> so it can prove the scan-inserted netlist still computes the exact
+          original RTL function.
         </p>
       </section>
 
@@ -697,9 +697,9 @@ function CostFindings({ data }: { data: TestData }) {
             role: 'Physical chain reordering & test timing',
             contains: (
               <p>
-                The <span className="font-ds-mono text-ds-ink">SCANCHAINS</span> section of DEF lets placement freely
-                reorder flip-flops inside each chain to minimize scan wirelength; separate test-mode SDC files define
-                shift and at-speed capture clocks for STA.
+                The <Code>SCANCHAINS</Code> section of DEF lets placement freely reorder flip-flops inside each chain
+                to minimize scan wirelength; separate test-mode SDC files define shift and at-speed capture clocks for
+                STA.
               </p>
             ),
             writtenBy: 'DFT insertion (then reordered by placement)',
@@ -714,12 +714,22 @@ function CostFindings({ data }: { data: TestData }) {
         items={[
           {
             consumer: 'Placement & routing',
-            reads: 'DEF SCANCHAINS so placement can reorder flip-flops along short physical snakes instead of criss-crossing the die.',
+            reads: (
+              <>
+                DEF <Code>SCANCHAINS</Code> so placement can reorder flip-flops along short physical snakes instead of
+                criss-crossing the die.
+              </>
+            ),
             rerun: 'Reordering changes scan connections in the netlist and DEF, so final ATPG runs only on the post-route netlist.',
           },
           {
             consumer: 'Timing signoff & LEC',
-            reads: 'Test-mode SDCs (shift and capture clocks) and functional-mode LEC pin constraints (scan_en = 0).',
+            reads: (
+              <>
+                Test-mode SDCs (shift and capture clocks) and functional-mode LEC pin constraints (
+                <Code>scan_en = 0</Code>).
+              </>
+            ),
             rerun: 'Any scan-chain hold fix or ECO must pass both functional and test-mode STA.',
           },
           {

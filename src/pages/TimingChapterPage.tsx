@@ -11,6 +11,7 @@ import { TimingPathSchematic } from '../components/TimingPathSchematic';
 import { SetupHoldSandbox } from '../components/SetupHoldSandbox';
 import { SiliconViewport2D } from '../components/SiliconViewport2D';
 import { CheckYourself, type CheckQuestion } from '../components/CheckYourself';
+import { Code, MathFormula } from '../components/course/format';
 
 interface TimingChapterPageProps {
   pageSlug: string;
@@ -143,9 +144,9 @@ export function TimingChapterPage({
               A synchronous chip works in steps, and the clock marks the steps. A flip-flop, also called a
               register, is a one-bit memory that copies its data input to its output on each rising clock edge.
               On that edge, a <strong className="text-ds-ink">launch flip-flop</strong> releases a new bit onto its
-              output pin (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">Q</code>). That electrical transition propagates through a chain of combinational
+              output pin (<Code>Q</Code>). That electrical transition propagates through a chain of combinational
               logic gates (adders, multiplexers, NAND/NOR gates) and resistive-capacitive metal wires before
-              arriving at the data input (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">D</code>) of a <strong className="text-ds-ink">capture flip-flop</strong>.
+              arriving at the data input (<Code>D</Code>) of a <strong className="text-ds-ink">capture flip-flop</strong>.
               The margin by which it arrives in time is the <strong className="text-ds-ink">slack</strong>: the
               time the signal was required by, minus the time it actually arrived. Negative slack is a violation.
             </p>
@@ -347,7 +348,7 @@ export function TimingChapterPage({
             <p className="text-[16px] text-ds-ink-body">
               Timing closure, the work of getting every path to pass, is a balancing act because every fix you apply to help a slow path can
               accidentally hurt a fast path. <strong className="text-ds-ink">Setup</strong> compares a slow signal
-              against the <em>next</em> clock edge (<code className="rounded-[6px] border border-ds-line bg-ds-sheet px-2 py-0.5 font-ds-mono text-xs font-semibold">T_clk</code>).{' '}
+              against the <em>next</em> clock edge (<MathFormula tex="T_{\text{clk}}" />).{' '}
               <strong className="text-ds-ink">Hold</strong> compares a fast signal against the <em>same</em> clock
               edge - ensuring new data does not overwrite the capturing flip-flop before its hold window closes.
             </p>
@@ -389,7 +390,12 @@ export function TimingChapterPage({
 
           <LabFrame
             title="Real SKY130 SDC Constraints & Liberty Delay Table"
-            subtitle="Left: actual constraints governing this specimen. Right: actual 2D delay table from sky130_fd_sc_hd__tt_025C_1v80.lib."
+            subtitle={
+              <>
+                Left: actual constraints governing this specimen. Right: actual 2D delay table from{' '}
+                <Code>sky130_fd_sc_hd__tt_025C_1v80.lib</Code>.
+              </>
+            }
             provenance="Flow Output"
             provenanceDetail={`SDC lines read directly from ${activeSpecimen.designName}'s 6_final.sdc; 2D delay table extracted from SkyWater sky130_fd_sc_hd__tt_025C_1v80.lib.`}
           >

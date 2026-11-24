@@ -6,6 +6,7 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, PROSE, SectionHeading } from '../components/course/prose';
+import { Code } from '../components/course/format';
 import {
   CAPTION,
   Choice,
@@ -480,8 +481,8 @@ function describeDieStep(sky: ProcessGcd, asap: ProcessGcd, sameScale: boolean):
       body: (
         <>
           <p>
-            gcd, the small design from Specification and RTL, went through the same open-source flow twice:
-            once with the SKY130 library and technology file, once with those of ASAP7. The RTL and the tools
+            <Code>gcd</Code>, the small design from Specification and RTL, went through the same open-source flow
+            twice: once with the SKY130 library and technology file, once with those of ASAP7. The RTL and the tools
             are the same in both runs.
           </p>
           <p>

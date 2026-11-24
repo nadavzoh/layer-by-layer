@@ -6,6 +6,7 @@ import { TopicShell, topicPageCheckId } from '../components/TopicShell';
 import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
+import { Code, CodeList } from '../components/course/format';
 import {
   PIPELINE_RESET,
   PipelineDiagram,
@@ -288,16 +289,16 @@ function RegisterFindings({ design }: { design: RtlDesignData }) {
       <section className="mt-12">
         <SectionHeading>A result takes two ticks to come out</SectionHeading>
         <p className={PROSE}>
-          Set a to 5, b to 9, op to 1, and tick twice. The answer, {example[2]}, reaches the output after the second
-          edge: this circuit has a latency of two cycles. You do not have to wait for one calculation to leave before
-          starting the next, though. Change a and b before every tick and a new result comes out on every tick, each
-          one two cycles after its inputs went in. That arrangement is a pipeline, and each rank of registers ends
-          one pipeline stage.
+          Set <Code>a</Code> to 5, <Code>b</Code> to 9, <Code>op</Code> to 1, and tick twice. The answer,{' '}
+          {example[2]}, reaches the output after the second edge: this circuit has a latency of two cycles. You do
+          not have to wait for one calculation to leave before starting the next, though. Change <Code>a</Code> and{' '}
+          <Code>b</Code> before every tick and a new result comes out on every tick, each one two cycles after its
+          inputs went in. That arrangement is a pipeline, and each rank of registers ends one pipeline stage.
         </p>
         <p className={PROSE}>
-          What the logic computes is particular to this small test circuit: with op at 1, the low four bits of a + b
-          + 1, with the fifth bit in carry_out; with op at 0, a scrambled mix of the two inputs. The structure around
-          it is the general part.
+          What the logic computes is particular to this small test circuit: with <Code>op</Code> at 1, the low four
+          bits of <Code>a + b + 1</Code>, with the fifth bit in <Code>carry_out</Code>; with <Code>op</Code> at 0,
+          a scrambled mix of the two inputs. The structure around it is the general part.
         </p>
       </section>
 
@@ -309,11 +310,11 @@ function RegisterFindings({ design }: { design: RtlDesignData }) {
           slowest route through the logic sets the limit, and is called the critical path.
         </p>
         <p className={PROSE}>
-          In the finished layout of this circuit, the critical path starts at the {t.startpoint} register and runs
-          through {t.pathCells.length} cells ({t.pathCells.join(', ')}) to the {t.endpoint} register. The flow's
-          timing report puts it at {used.toFixed(2)} ns, counting the time the launching flip-flop takes to put its
-          value out. The capturing flip-flop then needs the value steady for {t.setupNs.toFixed(2)} ns before the
-          edge, its setup time.
+          In the finished layout of this circuit, the critical path starts at the <Code>{t.startpoint}</Code>{' '}
+          register and runs through {t.pathCells.length} cells (<CodeList items={t.pathCells} />) to the{' '}
+          <Code>{t.endpoint}</Code> register. The flow&apos;s timing report puts it at {used.toFixed(2)} ns, counting
+          the time the launching flip-flop takes to put its value out. The capturing flip-flop then needs the value
+          steady for {t.setupNs.toFixed(2)} ns before the edge, its setup time.
         </p>
         <PeriodBar design={design} />
         <p className={PROSE}>

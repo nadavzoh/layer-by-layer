@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import { PlacementCanvas, PLACEMENT_SWATCHES } from '../components/placement/PlacementCanvas';
 import { INK, SURFACES, TYPOGRAPHY } from '../design-system';
 import {
@@ -344,8 +345,8 @@ function SpreadingFindings({ data }: { data: PlacementDesignData }) {
         <SectionHeading>Two goals that pull against each other</SectionHeading>
         <p className={PROSE}>
           Short wires want the cells in a heap. A layout that can be built wants them spread out. Global placement
-          is a slow negotiation between the two, and its log records it. This is every row that the log of gcd
-          printed.
+          is a slow negotiation between the two, and its log records it. This is every row that the log of{' '}
+          <Code>gcd</Code> printed.
         </p>
         <ConvergenceChart design={gcd} />
         <p className={`${PROSE} !mt-5`}>
@@ -369,21 +370,21 @@ function SpreadingFindings({ data }: { data: PlacementDesignData }) {
           half-perimeter wirelength, written HPWL in every placement log.
         </p>
         <p className={PROSE}>
-          It is a lower bound, and a useful one. Placement finished gcd at {fixed(gcd.legalization.hpwlFinalUm)} um
-          of estimated wire. The router later drew {fixed(gcd.routedWirelengthUm)} um, for a design that by then
-          also had a clock tree. Real wires turn corners, avoid each other, and branch to reach several pins, so
-          the true figure is always higher. What matters to placement is that a change that shortens the estimate
-          nearly always shortens the real thing.
+          It is a lower bound, and a useful one. Placement finished <Code>gcd</Code> at{' '}
+          {fixed(gcd.legalization.hpwlFinalUm)} um of estimated wire. The router later drew{' '}
+          {fixed(gcd.routedWirelengthUm)} um, for a design that by then also had a clock tree. Real wires turn
+          corners, avoid each other, and branch to reach several pins, so the true figure is always higher. What
+          matters to placement is that a change that shortens the estimate nearly always shortens the real thing.
         </p>
       </section>
 
       <section className="mt-12">
         <SectionHeading>How tightly to pack</SectionHeading>
         <p className={PROSE}>
-          The target density is the placer's one important setting: how full each bin is allowed to get. For gcd it
-          was {gcd.targetDensity}, in a core that was {gcd.startUtilizationPct.toFixed(0)} percent full when
-          placement began. A lower target spreads the cells evenly over the whole core, which leaves room for
-          wires and for the buffers that come later, and makes the wires longer. A higher one lets related cells
+          The target density is the placer&apos;s one important setting: how full each bin is allowed to get. For{' '}
+          <Code>gcd</Code> it was {gcd.targetDensity}, in a core that was {gcd.startUtilizationPct.toFixed(0)} percent
+          full when placement began. A lower target spreads the cells evenly over the whole core, which leaves room
+          for wires and for the buffers that come later, and makes the wires longer. A higher one lets related cells
           stay in tight groups, with short wires, and risks regions too crowded to route.
         </p>
         <p className={PROSE}>

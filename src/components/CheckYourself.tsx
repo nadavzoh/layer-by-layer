@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CheckCircle2, XCircle, RotateCcw } from 'lucide-react';
 
 export interface CheckQuestion {
   id: string;
-  prompt: string;
-  options: { id: string; label: string }[];
+  prompt: ReactNode;
+  options: { id: string; label: ReactNode }[];
   correctId: string;
-  explanation: string;
+  explanation: ReactNode;
 }
 
 interface CheckYourselfProps {

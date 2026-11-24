@@ -7,6 +7,7 @@ import { LabFrame } from '../components/LabFrame';
 import { CheckYourself } from '../components/CheckYourself';
 import { LoadingNote, Meter, PROSE, SectionHeading } from '../components/course/prose';
 import { DependsOnThis, IndustryStandards, WordsYoullHear } from '../components/course/TopicElements';
+import { Code } from '../components/course/format';
 import {
   MAPPING_PAGE,
   STAGES_PAGE,
@@ -157,8 +158,8 @@ function describeStage(stage: SynthesisStage): { title: string; body: ReactNode;
               {countOf(stage, 'fa_1')} full adders and {countOf(stage, 'ha_1')} half adders.
             </p>
             <p>
-              Each flip-flop is matched to a library flip-flop with the same behaviour, here dfrtp_1: rising clock
-              edge, reset while a pin is low. {generic} generic gates are left.
+              Each flip-flop is matched to a library flip-flop with the same behaviour, here <Code>dfrtp_1</Code>:
+              rising clock edge, reset while a pin is low. {generic} generic gates are left.
             </p>
           </>
         ),
@@ -172,8 +173,8 @@ function describeStage(stage: SynthesisStage): { title: string; body: ReactNode;
             <p>
               The last generic gates are handed to the mapper, which rebuilds them out of library cells. It used{' '}
               {countWhere(stage, isMappedLogic)} cells of {stage.cells.filter((c) => isMappedLogic(c.type)).length}{' '}
-              types. Several do the work of two or three generic gates at once: a21o_1 is an AND feeding an OR, in
-              one cell.
+              types. Several do the work of two or three generic gates at once: <Code>a21o_1</Code> is an AND
+              feeding an OR, in one cell.
             </p>
             <p>
               This is the netlist: {stage.total} instances of SKY130 cells, the wires between them, and nothing
@@ -593,7 +594,7 @@ function AdderLab({ design }: { design: SynthesisDesignData }) {
               ))}
             </ol>
             <p className="mt-2 text-[13px] leading-snug text-ds-muted">
-              From input {selected.startpoint} to output {selected.endpoint}.
+              From input <Code>{selected.startpoint}</Code> to output <Code>{selected.endpoint}</Code>.
             </p>
           </div>
           <div>
