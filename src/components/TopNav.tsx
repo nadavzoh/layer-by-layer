@@ -52,7 +52,7 @@ export function TopNav({ completedChapters, onOpenGlossary }: TopNavProps) {
             to="/"
             className="flex items-center gap-2.5 text-ds-ink no-underline transition-opacity hover:opacity-85"
           >
-            <img src="/favicon.svg" alt="" width={46} height={46} className="h-[46px] w-[46px] shrink-0" />
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={46} height={46} className="h-[46px] w-[46px] shrink-0" />
             <span className="whitespace-nowrap font-ds-display text-[19px] font-extrabold tracking-tight text-ds-ink">
               Layer by Layer
             </span>

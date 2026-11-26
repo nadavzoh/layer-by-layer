@@ -26,8 +26,10 @@ import type {
 } from '../types/chip';
 
 const jsonCache = new Map<string, Promise<unknown>>();
+const baseUrl = import.meta.env.BASE_URL;
 
-function fetchJson<T>(url: string): Promise<T> {
+function fetchJson<T>(path: string): Promise<T> {
+  const url = `${baseUrl}${path.replace(/^\/+/, '')}`;
   const existing = jsonCache.get(url);
   if (existing) return existing as Promise<T>;
   const promise = fetch(url).then((res) => {
