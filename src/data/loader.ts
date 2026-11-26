@@ -28,8 +28,12 @@ import type {
 const jsonCache = new Map<string, Promise<unknown>>();
 const baseUrl = import.meta.env.BASE_URL;
 
+export function withBaseUrl(path: string): string {
+  return `${baseUrl}${path.replace(/^\/+/, '')}`;
+}
+
 function fetchJson<T>(path: string): Promise<T> {
-  const url = `${baseUrl}${path.replace(/^\/+/, '')}`;
+  const url = withBaseUrl(path);
   const existing = jsonCache.get(url);
   if (existing) return existing as Promise<T>;
   const promise = fetch(url).then((res) => {
@@ -43,7 +47,20 @@ function fetchJson<T>(path: string): Promise<T> {
 }
 
 export function loadManifest(): Promise<ManifestData> {
-  return fetchJson<ManifestData>('/data/manifest.json');
+  return fetchJson<ManifestData>('/data/manifest.json').then((manifest) => ({
+    ...manifest,
+    specimens: manifest.specimens.map((s) => ({
+      ...s,
+      files: {
+        stages: withBaseUrl(s.files.stages),
+        timing: withBaseUrl(s.files.timing),
+        layout2d: withBaseUrl(s.files.layout2d),
+        parasitics: withBaseUrl(s.files.parasitics),
+        power: withBaseUrl(s.files.power),
+        modelGlb: withBaseUrl(s.files.modelGlb),
+      },
+    })),
+  }));
 }
 
 export function loadStages(specimenId: string): Promise<StagesData> {
